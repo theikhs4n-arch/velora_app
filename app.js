@@ -204,8 +204,7 @@ async function persistCreatorWork(nextStatus){
   $("#creatorStatus").textContent="Belum berhasil disimpan: "+(error.message||"Periksa pengaturan basis data.");
  }finally{button.disabled=false;}
 }
-$("#creatorForm").addEventListener("submit",e=>{e.preventDefault();persistCreatorWork("draft");});
-$("#submitWorkBtn").addEventListener("click",()=>persistCreatorWork("submitted"));
+$("#creatorForm").addEventListener("submit",e=>{e.preventDefault();const action=e.submitter?.id==="submitWorkBtn"?"submitted":"draft";persistCreatorWork(action);});
 $("#draftList").addEventListener("click",e=>{
  const edit=e.target.closest("[data-edit-draft]");
  if(edit){
