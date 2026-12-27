@@ -12,3 +12,22 @@
 @media(max-width:680px){body{padding:0 15px 94px}.topbar{height:69px;margin:0 -15px;padding:0 15px}.brand{font-size:19px}.brand-symbol{width:35px;height:35px}.category-nav{padding:14px 0}.hero{min-height:390px;padding:26px 22px;border-radius:19px;background-position:57% center}.hero-shade{background:linear-gradient(90deg,rgba(15,10,22,.96),rgba(19,12,27,.70) 67%,rgba(20,13,27,.25)),linear-gradient(0deg,rgba(12,9,17,.45),transparent)}.hero h1{font-size:clamp(37px,9vw,52px)}.hero p{font-size:13px;max-width:310px}.hero-index{right:18px;bottom:16px}.welcome-strip{padding:22px 0}.catalog-section{padding:30px 0}.story-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 13px}.card img{border-radius:11px}.card b{font-size:13px}.premium{gap:18px;padding:22px 18px}.premium-art{width:92px;height:92px;flex-basis:92px;font-size:45px}.premium-art i{font-size:17px;right:9px;top:5px}.premium p{font-size:11px}.auth-panel,.library-panel{padding:22px 18px}.section-heading h2{font-size:27px}}
 @media(max-width:360px){.premium-art{display:none}.account-btn{padding:0 13px}.hero{min-height:360px}.hero h1{font-size:36px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Login-first experience and restored signature VELORA purple */
+:root{--bg:#100817;--surface:#1b1025;--surface2:#261532;--line:#49305a;--violet:#c99bea;--violet2:#9a67c2}
+body{background:radial-gradient(ellipse at 50% 0%,#40214f 0%,#1b1025 42%,#100817 78%);color:#fbf5ff}
+body.logged-out{padding:0;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 20%,#55316a 0%,#24132f 42%,#100817 82%)}
+body.logged-out #appShell{display:none!important}
+body.logged-out #auth{display:block!important;width:min(100% - 34px,440px);margin:24px auto;padding:clamp(26px,7vw,42px);border:1px solid #805b98;border-radius:27px;background:linear-gradient(150deg,rgba(55,30,70,.98),rgba(25,14,35,.99));box-shadow:0 28px 90px #0008;text-align:center}
+body.logged-out #auth .close-auth{display:none}
+body.logged-out #auth .auth-heading{display:flex;flex-direction:column;gap:18px;justify-content:center;padding:12px 0 30px}
+body.logged-out #auth .auth-mark{width:76px;height:76px;flex-basis:76px;border-radius:23px;font-size:43px;box-shadow:0 0 40px #c99bea33}
+body.logged-out #auth .auth-heading h2{font:700 clamp(30px,8vw,38px) 'Playfair Display',serif;color:#fff;margin:10px 0}
+body.logged-out #auth .auth-heading p{font-size:14px;color:#d7c2e5}
+body.logged-out #auth .eyebrow{color:#d9b5ef}
+body.logged-out #auth .auth-google{min-height:56px;border-radius:15px;box-shadow:0 8px 22px #0003;font-size:15px}
+body.logged-out #auth .google-g{font-size:20px}
+body.logged-out #auth #authStatus{margin-top:16px;color:#eadcf3}
+body.logged-out #auth .signed-in-panel{display:none!important}
+body:not(.logged-out) #auth{display:none!important}
+#appShell[hidden]{display:none!important}
