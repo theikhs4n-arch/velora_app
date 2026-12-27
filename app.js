@@ -60,8 +60,11 @@ async function refreshSession() {
     if (error) console.error(error);
     session = data?.session || null;
     $("#accountBtn").textContent = session ? "Akun" : "Masuk";
+    $("#authMethods").hidden = !!session;
+    $("#signedInPanel").hidden = !session;
     $("#signOut").hidden = !session;
-    if (session) $("#authStatus").textContent = "Masuk sebagai " + (session.user.email || session.user.phone || "pengguna VELORA");
+    $("#signedInIdentity").textContent = session ? (session.user.email || session.user.phone || "Pengguna VELORA") : "";
+    if (session) $("#authStatus").textContent = "";
   });
 }
 function openAuth() {
