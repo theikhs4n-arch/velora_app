@@ -3,8 +3,8 @@
   "short_name": "VELORA",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#100817",
-  "theme_color": "#21122d",
+  "background_color": "#10051f",
+  "theme_color": "#24113e",
   "icons": [
     {
       "src": "assets/velora-mark.svg",
