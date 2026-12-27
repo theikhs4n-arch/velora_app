@@ -78,3 +78,32 @@ body{background:radial-gradient(ellipse at 52% -12%,#4c187b 0,transparent 43%),r
 .premium{border-color:#634080;background:linear-gradient(110deg,#32134c,#190d2b 72%)}
 .premium-art{border-color:#9859c4;background:radial-gradient(circle,#7b31aa,#2a1042 68%);color:#ffe18a}
 #toast{border-color:#9652c4;background:#24113e}
+
+/* Exact reference palette sampled from the supplied VELORA brand board */
+:root{
+ --bg:#220D39;
+ --surface:#2B1744;
+ --surface2:#382052;
+ --line:#583A70;
+ --text:#FCF9FC;
+ --muted:#C9BBD2;
+ --violet:#832DDC;
+ --violet2:#B93BDE;
+ --gold:#EBB068;
+}
+body{
+ background:
+ radial-gradient(ellipse at 50% -12%,rgba(131,45,220,.38),transparent 42%),
+ radial-gradient(ellipse at 8% 46%,rgba(185,59,222,.13),transparent 38%),
+ #220D39;
+}
+.topbar{background:rgba(34,13,57,.96);border-bottom-color:#583A70}
+.brand{font-family:'Playfair Display',serif;color:#FCF9FC;letter-spacing:2px}
+.brand-symbol{width:54px;height:54px;padding:0;object-fit:contain;border:0;border-radius:0;background:transparent;box-shadow:none}
+.auth-mark{width:90px;height:90px;object-fit:contain;border:0;border-radius:0;background:transparent;box-shadow:0 0 26px rgba(131,45,220,.25)}
+.category-nav button.selected{background:linear-gradient(110deg,#832DDC,#B93BDE);color:#fff;box-shadow:0 5px 20px rgba(185,59,222,.32)}
+.primary-cta,.creator-save{background:linear-gradient(110deg,#832DDC,#B93BDE);color:#fff;box-shadow:0 8px 24px rgba(131,45,220,.3)}
+.hero{border-color:#70488B}
+.hero h1 em{color:#D9A5FF}
+.premium{border-color:#583A70;background:linear-gradient(110deg,#382052,#24113B 72%)}
+.premium-art{border-color:#8356A5;background:radial-gradient(circle,#832DDC,#382052 68%);color:#EBB068}
