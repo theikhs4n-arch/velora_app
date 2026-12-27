@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">VELORA mark</title>
+<defs>
+ <linearGradient id="g" x1="18" y1="12" x2="108" y2="118" gradientUnits="userSpaceOnUse"><stop stop-color="#F0D8FF"/><stop offset=".48" stop-color="#C78BEE"/><stop offset="1" stop-color="#8550B7"/></linearGradient>
+ <linearGradient id="p" x1="35" y1="24" x2="92" y2="105" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF4FF"/><stop offset="1" stop-color="#D9B0F5"/></linearGradient>
+</defs>
+<rect x="5" y="5" width="118" height="118" rx="34" fill="#21122D"/>
+<path d="M25 29c13-7 26-7 39 1v68c-13-8-26-8-39-1V29Z" fill="url(#g)" opacity=".96"/>
+<path d="M103 29c-13-7-26-7-39 1v68c13-8 26-8 39-1V29Z" fill="url(#p)" opacity=".96"/>
+<path d="m32 43 25 12M32 56l25 12M96 43 71 55M96 56 71 68" fill="none" stroke="#56366F" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+<path d="m64 15 4.2 10.8L79 30l-10.8 4.2L64 45l-4.2-10.8L49 30l10.8-4.2L64 15Z" fill="#FFF0B8"/>
+<path d="M64 98v12" stroke="#E8C9FA" stroke-width="4" stroke-linecap="round"/>
+</svg>
