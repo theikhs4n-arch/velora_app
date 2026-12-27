@@ -135,3 +135,59 @@ body{
 #workCover{padding:10px!important;background:#1c1028!important;border:1px dashed #76558b!important}
 .creator-submit{width:100%;padding:14px;border:1px solid #a66bc9;border-radius:12px;background:linear-gradient(100deg,#4b2868,#342047);color:#f8eaff;font-weight:800}
 .creator-save:disabled,.creator-submit:disabled{opacity:.55;cursor:wait}
+
+
+/* VELORA refined dark-purple and restrained-gold palette — color-only override */
+:root{
+ --bg:#0D0618;
+ --surface:#1A0F2E;
+ --surface2:#24143B;
+ --line:#3B2853;
+ --text:#F5F0FF;
+ --muted:#A99BC2;
+ --violet:#7C3AED;
+ --violet2:#6D28D9;
+ --gold:#D4AF37;
+}
+html,body{background-color:#0D0618;color:#F5F0FF}
+body{
+ background:linear-gradient(180deg,#3B1470 0%,#1E0A3D 13%,rgba(30,10,61,.82) 22%,rgba(13,6,24,.96) 37%,#0D0618 49%,#0D0618 100%)!important;
+}
+.topbar{
+ background:linear-gradient(110deg,rgba(59,20,112,.98),rgba(30,10,61,.98))!important;
+ border-bottom-color:rgba(212,175,55,.16)!important;
+}
+.category-nav{background:linear-gradient(180deg,rgba(30,10,61,.94),rgba(30,10,61,.38) 78%,transparent)}
+.brand{color:#F5F0FF}
+.brand-symbol{color:#D4AF37;border-color:rgba(212,175,55,.45)}
+.brand small,.strip-kicker,.eyebrow.muted,.section-heading p,.story-count,.status{color:#A99BC2}
+.hero{background-color:#1A0F2E;border-color:#49336A}
+.hero-shade{background:linear-gradient(90deg,rgba(13,6,24,.97) 0%,rgba(13,6,24,.84) 43%,rgba(13,6,24,.22) 100%),linear-gradient(0deg,rgba(13,6,24,.58),transparent 55%)}
+.hero h1{color:#F5F0FF}
+.hero h1 em,.premium h2 em{color:#D4AF37}
+.welcome-strip strong,.section-heading h2,.premium h2,.library-panel h2,.creator-studio h2{color:#F5F0FF}
+.strip-star,.premium-art,.premium-art i{color:#D4AF37}
+.card{background:#1A0F2E;border-radius:13px}
+.card img{background:#1A0F2E;border-color:#3B2853}
+.card b{color:#F5F0FF}
+.card small{color:#A99BC2}
+.category-nav button{color:#A99BC2}
+.category-nav button.selected{background:#7C3AED!important;color:#F5F0FF!important;box-shadow:0 4px 14px rgba(124,58,237,.18)!important}
+.primary-cta,.creator-save{background:#7C3AED!important;color:#F5F0FF!important;box-shadow:0 5px 16px rgba(124,58,237,.18)!important}
+.account-btn,.icon-btn{background:rgba(26,15,46,.78);border-color:#60457D;color:#F5F0FF}
+.premium{background:linear-gradient(110deg,#1A0F2E,#0D0618 78%);border-color:#49336A}
+.premium-art{background:radial-gradient(circle,#24143B,#0D0618 70%);border-color:#D4AF37}
+.premium p,.detail p,.creator-studio>p{color:#A99BC2}
+.text-cta{color:#D4AF37}
+.search-box,.detail,.auth-panel,.library-panel,.creator-studio{background:#1A0F2E;border-color:#3B2853}
+.search-box input,#creatorForm input,#creatorForm textarea,#creatorForm select{color:#F5F0FF;background:#12091F;border-color:#3B2853}
+#creatorForm{background:#12091F;border-color:#3B2853}
+#creatorForm label{color:#F5F0FF}
+#creatorStatus,.draft-heading p,.empty-drafts,.draft-card small{color:#A99BC2}
+.draft-card{background:#1A0F2E;border-color:#3B2853}
+.draft-card button,.creator-cancel,.detail button{border-color:#60457D;color:#F5F0FF}
+.bottom-nav{background:rgba(13,6,24,.96);border-top-color:#3B2853}
+.bottom-nav button{color:#A99BC2}
+.bottom-nav button.active{color:#D4AF37}
+.bottom-nav button.active span{filter:none}
+#toast{background:#1A0F2E;border-color:#60457D;color:#F5F0FF}
