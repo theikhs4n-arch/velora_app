@@ -129,6 +129,7 @@ $("#searchBtn").addEventListener("click", () => {
   $("#searchBox").hidden = !$("#searchBox").hidden;
   if (!$("#searchBox").hidden) $("#searchInput").focus();
 });
+$("#clearSearch").addEventListener("click", () => { $("#searchInput").value = ""; render(stories); $("#searchInput").focus(); });
 $("#searchInput").addEventListener("input", (event) => {
   const query = event.target.value.toLowerCase();
   render(stories.filter((story) => (story.title + " " + (story.genre || []).join(" ")).toLowerCase().includes(query)));
