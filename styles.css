@@ -107,3 +107,7 @@ body{
 .hero h1 em{color:#D9A5FF}
 .premium{border-color:#583A70;background:linear-gradient(110deg,#382052,#24113B 72%)}
 .premium-art{border-color:#8356A5;background:radial-gradient(circle,#832DDC,#382052 68%);color:#EBB068}
+
+/* Hilangkan elemen dekoratif hero yang tidak diperlukan */
+.hero-index{display:none!important}
+.primary-cta span{display:none!important}
