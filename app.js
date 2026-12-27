@@ -44,13 +44,13 @@ function render(items) {
 async function loadStories() {
   $("#status").textContent = "Menghubungkan ke database VELORA...";
   try {
-    const { data, error } = await supabase.from("stories")
-      .select("id,slug,title,synopsis,kind,genre,cover_path,status")
-      .eq("status", "published").order("created_at", { ascending: false }).limit(60);
+    const { data, error } = await supabase.from("works")
+      .select("id,slug,title,synopsis,kind,genre,cover_url,status,created_at,published_at")
+      .eq("status", "published").order("published_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).limit(60);
     if (error) throw error;
-    stories = data || [];
-    $("#status").textContent = stories.length ? "Cerita berhasil dimuat." : "Belum ada cerita terbit. Menampilkan contoh.";
-    render(stories.length ? stories : demo);
+    stories = (data || []).map(work => ({...work, cover_path:work.cover_url, rating:"Baru"}));
+    $("#status").textContent = stories.length ? "Cerita kreator berhasil dimuat." : "Belum ada cerita terbit.";
+    render(stories);
   } catch (error) {
     console.error("VELORA stories:", error);
     stories = demo;
@@ -87,9 +87,16 @@ function showDetail(story) {
       <img src="${esc(cover(story))}" alt="">
       <small>${esc((story.kind || "STORY").toUpperCase())}</small>
       <h2>${esc(story.title)}</h2><p>${esc(story.synopsis || "Sinopsis belum tersedia.")}</p>
+      <div id="storyReading"><p>Memuat isi cerita...</p></div>
       <button id="saveStory">♡ Simpan ke Koleksi</button><div style="clear:both"></div>
     </article>`;
   $("#closeDetail").onclick = () => { $("#detail").hidden = true; };
+  if(story.id && !String(story.id).startsWith("demo-") && story.kind==="novel"){
+    supabase.from("work_chapters").select("chapter_number,title,body").eq("work_id",story.id).eq("status","published").order("chapter_number",{ascending:true}).then(({data,error})=>{
+      const target=$("#storyReading");if(!target)return;
+      target.innerHTML=error?'<p>Isi cerita belum dapat dimuat.</p>':(data||[]).map(ch=>'<section class="reading-chapter"><h3>'+esc(ch.title||("Bab "+ch.chapter_number))+'</h3><p style="white-space:pre-wrap;line-height:1.8">'+esc(ch.body)+'</p></section>').join("")||'<p>Belum ada bab yang diterbitkan.</p>';
+    });
+  }else{$("#storyReading").innerHTML=story.kind==="novel"?"<p>Ini contoh cerita.</p>":"<p>Konten komik/video akan ditampilkan di sini setelah unggahan medianya tersedia.</p>";}
   $("#saveStory").onclick = async () => {
     if (!session) { toast("Masuk dahulu untuk menyimpan cerita."); openAuth(); return; }
     if (String(story.id).startsWith("demo-")) { toast("Cerita contoh belum dapat disimpan."); return; }
