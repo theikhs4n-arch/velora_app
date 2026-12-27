@@ -147,6 +147,17 @@ $("#googleLogin").addEventListener("click", async () => {
   } catch (error) { $("#authStatus").textContent = error.message || "Login Google gagal."; }
   finally { $("#googleLogin").disabled = false; }
 });
+$("#facebookLogin").addEventListener("click", async () => {
+  $("#facebookLogin").disabled = true;
+  try {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "facebook",
+      options: { redirectTo: window.location.origin + window.location.pathname }
+    });
+    if (error) $("#authStatus").textContent = error.message;
+  } catch (error) { $("#authStatus").textContent = error.message || "Login Facebook gagal."; }
+  finally { $("#facebookLogin").disabled = false; }
+});
 $("#signOut").addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
   $("#authStatus").textContent = error ? error.message : "Kamu sudah keluar.";
