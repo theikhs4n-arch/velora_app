@@ -191,3 +191,81 @@ body{
 .bottom-nav button.active{color:#D4AF37}
 .bottom-nav button.active span{filter:none}
 #toast{background:#1A0F2E;border-color:#60457D;color:#F5F0FF}
+
+
+/* VELORA layout polish: spacing, hero image, catalog cards and bottom navigation */
+.hero{
+ min-height:clamp(330px,42vw,430px)!important;
+ background-position:center center!important;
+ background-size:cover!important;
+}
+.hero-shade{
+ background:linear-gradient(90deg,rgba(13,6,24,.94) 0%,rgba(13,6,24,.78) 38%,rgba(13,6,24,.34) 68%,rgba(13,6,24,.16) 100%),linear-gradient(0deg,rgba(13,6,24,.26),rgba(13,6,24,.08))!important;
+}
+.hero-copy{position:relative;z-index:1;max-width:570px;padding:10px 0}
+.welcome-strip{padding:20px 2px 18px!important}
+.catalog-section{padding:24px 0 24px!important}
+.section-heading{margin-bottom:12px!important}
+.story-grid{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ align-items:start;
+ gap:14px!important;
+}
+.card{min-width:0!important;align-self:start}
+.card img{width:100%;aspect-ratio:3/4.15!important;object-fit:cover!important;border-radius:12px!important}
+.card div{padding:8px 1px 0!important;display:flex;flex-direction:column;align-items:stretch;gap:4px}
+.card b{min-height:2.8em;line-height:1.35!important}
+.card small{line-height:1.45!important;margin-top:0!important}
+.premium{
+ min-height:118px!important;
+ gap:22px!important;
+ padding:17px 22px!important;
+ margin:0 0 20px!important;
+ border-radius:17px!important;
+}
+.premium-art{width:82px!important;height:82px!important;flex:0 0 82px!important;font-size:42px!important}
+.premium-art i{font-size:17px!important}
+.premium-copy{max-width:none!important;display:flex;flex-direction:column;justify-content:center}
+.premium h2{font-size:clamp(18px,2.5vw,25px)!important;line-height:1.18!important;margin:2px 0!important}
+.premium p{font-size:11px!important;margin:4px 0!important}
+.text-cta{font-size:11px!important}
+.bottom-nav{align-items:center!important;gap:0!important;padding-top:8px!important;padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
+.bottom-nav button{align-content:center;min-height:48px;gap:3px!important}
+.bottom-nav button span{line-height:1!important}
+.bottom-nav button small{line-height:1.2!important}
+@media(max-width:680px){
+ body{padding-left:15px!important;padding-right:15px!important;padding-bottom:88px!important}
+ .topbar{margin-left:-15px!important;margin-right:-15px!important;padding-left:15px!important;padding-right:15px!important}
+ .hero{min-height:365px!important;border-radius:18px!important;background-position:58% center!important}
+ .hero-shade{background:linear-gradient(90deg,rgba(13,6,24,.94) 0%,rgba(13,6,24,.78) 52%,rgba(13,6,24,.30) 100%),linear-gradient(0deg,rgba(13,6,24,.20),transparent 60%)!important}
+ .hero-copy{max-width:82%;padding:4px 0}
+ .hero h1{font-size:clamp(35px,8.5vw,48px)!important}
+ .welcome-strip{padding:18px 0 16px!important}
+ .catalog-section{padding:22px 0 18px!important}
+ .story-grid{
+  grid-template-columns:repeat(4,minmax(145px,1fr))!important;
+  gap:12px!important;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory;
+  padding:2px 1px 8px;
+  scrollbar-width:thin;
+ }
+ .card{scroll-snap-align:start}
+ .card img{aspect-ratio:3/4.15!important}
+ .card b{font-size:12px!important;min-height:2.7em}
+ .card small{font-size:10px!important}
+ .premium{min-height:100px!important;padding:13px 14px!important;gap:13px!important;margin:0 0 14px!important}
+ .premium-art{width:64px!important;height:64px!important;flex-basis:64px!important;font-size:34px!important}
+ .premium-art i{font-size:14px!important;right:7px!important;top:4px!important}
+ .premium h2{font-size:18px!important}
+ .premium p{display:none}
+ .text-cta{margin-top:4px;text-align:left}
+ .bottom-nav button{width:20%!important;min-height:46px!important}
+}
+@media(max-width:380px){
+ .hero{min-height:340px!important}
+ .story-grid{grid-template-columns:repeat(4,minmax(135px,1fr))!important}
+ .premium-art{display:grid!important;width:58px!important;height:58px!important;flex-basis:58px!important}
+}
