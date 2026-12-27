@@ -2,15 +2,15 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#220D39"><meta name="description" content="VELORA — Baca, tulis, dan tonton cerita. Rumah bagi pembaca dan kreator."><link rel="icon" type="image/svg+xml" href="assets/velora-mark.svg?v=13">
+<meta name="theme-color" content="#220D39"><meta name="description" content="VELORA — Baca, tulis, dan tonton cerita. Rumah bagi pembaca dan kreator."><link rel="icon" type="image/svg+xml" href="assets/velora-mark.svg?v=14">
 <link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=13"><title>VELORA — Enter a World of Stories</title>
+<link rel="stylesheet" href="styles.css?v=14"><title>VELORA — Enter a World of Stories</title>
 </head>
 <body class="logged-out">
 <div id="appShell" hidden>
 <header class="topbar">
- <a class="brand" href="#" aria-label="VELORA Beranda"><img class="brand-symbol" src="assets/velora-mark.svg?v=13" alt=""><span>VELORA<small>ENTER A WORLD OF STORIES</small></span></a>
+ <a class="brand" href="#" aria-label="VELORA Beranda"><img class="brand-symbol" src="assets/velora-mark.svg?v=14" alt=""><span>VELORA<small>ENTER A WORLD OF STORIES</small></span></a>
  <div class="top-actions"><button id="searchBtn" class="icon-btn" aria-label="Cari">⌕</button><button id="accountBtn" class="account-btn">Masuk</button></div>
 </header>
 <nav class="category-nav" aria-label="Kategori cerita">
@@ -41,7 +41,7 @@
 </div>
  <section id="auth" hidden class="auth-panel">
   <button id="closeAuth" class="close-auth">Tutup</button>
-  <div id="authMethods"><div class="auth-heading"><img class="auth-mark" src="assets/velora-mark.svg?v=13" alt="VELORA"><div><span class="eyebrow">AKUN VELORA</span><h2>Selamat datang.</h2><p>Masuk untuk menyimpan cerita favoritmu.</p></div></div>
+  <div id="authMethods"><div class="auth-heading"><img class="auth-mark" src="assets/velora-mark.svg?v=14" alt="VELORA"><div><span class="eyebrow">AKUN VELORA</span><h2>Selamat datang.</h2><p>Masuk untuk menyimpan cerita favoritmu.</p></div></div>
    <button id="googleLogin" class="auth-google"><span class="google-g">G</span>Lanjutkan dengan Google</button>
   </div>
   <div id="signedInPanel" hidden class="signed-in-panel"><span class="auth-mark">V</span><span class="eyebrow">AKUN VELORA</span><h2>Kamu sudah masuk.</h2><p id="signedInIdentity" class="identity"></p><p class="auth-note">Koleksi ceritamu menunggumu.</p><button id="signOut" class="auth-secondary">Keluar dari akun</button></div>
@@ -50,5 +50,5 @@
 
 <div id="toast" role="status"></div>
 <script>(async()=>{try{if("serviceWorker"in navigator){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.unregister()));}if("caches"in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}}catch(e){console.warn("Pembersihan cache:",e)}})();</script>
-<script type="module" src="app.js?v=13"></script>
+<script type="module" src="app.js?v=14"></script>
 </body></html>
