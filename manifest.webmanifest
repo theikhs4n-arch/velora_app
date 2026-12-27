@@ -1,0 +1,8 @@
+{
+  "name": "VELORA \u2014 Enter a World of Stories",
+  "short_name": "VELORA",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d0917",
+  "theme_color": "#100b1d"
+}
