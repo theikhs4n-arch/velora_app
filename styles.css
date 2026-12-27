@@ -49,3 +49,18 @@ body:not(.logged-out) #auth{display:none!important}
 .draft-card button{padding:7px 10px;border:1px solid #76558b;border-radius:9px;background:transparent;color:#e3c8f0;font-size:11px}
 .bottom-nav button{width:min(20%,130px)}
 @media(max-width:380px){.bottom-nav button small{font-size:9px}.bottom-nav button span{font-size:20px}}
+
+/* VELORA visual identity refresh */
+:root{--bg:#100817;--surface:#1b1025;--surface2:#291735;--line:#4b315d;--text:#fff9ff;--muted:#b9a8c5;--violet:#d3a2f3;--violet2:#985fc5;--gold:#f0d49a}
+body{background:radial-gradient(ellipse at 78% -8%,#49265e 0,transparent 36%),radial-gradient(ellipse at 8% 48%,#24132f 0,transparent 45%),var(--bg)}
+.topbar{background:rgba(16,8,23,.94);border-bottom-color:#493054}
+.brand{gap:12px;letter-spacing:2.3px}
+.brand-symbol{width:43px;height:43px;object-fit:cover;border:1px solid #9468ae;border-radius:14px;background:#21122d;box-shadow:0 0 22px #b47bd333}
+.auth-mark{object-fit:cover;border:1px solid #b78ad1;box-shadow:0 0 35px #c78bEE44}
+.category-nav button.selected{background:linear-gradient(120deg,#efd9ff,#c99bea);color:#271533;box-shadow:0 5px 18px #bd8be533}
+.primary-cta,.creator-save{background:linear-gradient(110deg,#f0d9ff,#c48be9 58%,#a56bcf);box-shadow:0 8px 24px #9b63bd33}
+.hero{border-color:#79538e}
+.hero h1 em{color:#e1c0fa}
+.premium{border-color:#634675;background:linear-gradient(110deg,#30203d,#1b1025 72%)}
+.premium-art{border-color:#8b63a3;background:radial-gradient(circle,#694780,#2a1937 68%);color:#f0d8ff}
+#toast{border-color:#9166ab;background:#291a38}
