@@ -111,3 +111,11 @@ body{
 /* Hilangkan elemen dekoratif hero yang tidak diperlukan */
 .hero-index{display:none!important}
 .primary-cta span{display:none!important}
+
+
+/* VELORA published root: remove old floating notification pill completely */
+#toast, #toast[hidden], #toast:empty, #toast:not(:empty) {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
