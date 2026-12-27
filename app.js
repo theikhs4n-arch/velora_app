@@ -189,7 +189,7 @@ async function persistCreatorWork(nextStatus){
    const body=$("#workBody").value.trim();
    if(body){
     const {error}=await supabase.from("work_chapters").upsert({
-     work_id:saved.id,chapter_number:1,title:"Bab 1",body,status:"draft"
+     work_id:saved.id,chapter_number:1,title:"Bab 1",body,status:nextStatus==="published"?"published":"draft"
     },{onConflict:"work_id,chapter_number"});
     if(error)throw error;
    }
@@ -198,13 +198,13 @@ async function persistCreatorWork(nextStatus){
   if(index===null)drafts.unshift(item);else drafts[index]=item;
   saveDrafts();editingDraftIndex=null;$("#creatorForm").reset();updateCreatorType();
   $("#saveDraftBtn").textContent="Simpan draf ke akun";$("#cancelEditDraft").hidden=true;
-  $("#creatorStatus").textContent=nextStatus==="submitted"?"Karya sudah dikirim dan menunggu peninjauan admin.":"Draf berhasil disimpan ke akun VELORA.";
+  $("#creatorStatus").textContent=nextStatus==="published"?"Karya berhasil diterbitkan dan sekarang tersedia untuk dibaca.":"Draf berhasil disimpan ke akun VELORA.";
  }catch(error){
   console.error("VELORA creator save:",error);
   $("#creatorStatus").textContent="Belum berhasil disimpan: "+(error.message||"Periksa pengaturan basis data.");
  }finally{button.disabled=false;}
 }
-$("#creatorForm").addEventListener("submit",e=>{e.preventDefault();const action=e.submitter?.id==="submitWorkBtn"?"submitted":"draft";persistCreatorWork(action);});
+$("#creatorForm").addEventListener("submit",e=>{e.preventDefault();const action=e.submitter?.id==="submitWorkBtn"?"published":"draft";persistCreatorWork(action);});
 $("#draftList").addEventListener("click",e=>{
  const edit=e.target.closest("[data-edit-draft]");
  if(edit){
