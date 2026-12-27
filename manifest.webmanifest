@@ -3,11 +3,11 @@
   "short_name": "VELORA",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#10051f",
-  "theme_color": "#24113e",
+  "background_color": "#220D39",
+  "theme_color": "#220D39",
   "icons": [
     {
-      "src": "assets/velora-mark.svg",
+      "src": "assets/velora-mark.svg?v=13",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
