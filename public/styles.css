@@ -127,3 +127,13 @@ body{
 /* Toast harus benar-benar tersembunyi saat kosong; JS menampilkannya saat ada pesan */
 #toast:empty { display: none !important; }
 #toast:not(:empty) { display: block; }
+
+
+/* Force hidden notification to stay out of layout even when old inline styles remain */
+#toast[hidden],
+#toast[hidden]:empty,
+#toast[hidden]:not(:empty) {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
