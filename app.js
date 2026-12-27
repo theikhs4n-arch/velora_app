@@ -55,7 +55,7 @@ async function loadStories() {
   } catch (error) {
     console.error("VELORA stories:", error);
     stories = demo;
-    $("#status").textContent =  " + (error.message || "koneksi gagal");
+    $("#status").textContent = "Mode pratinjau aktif. Basis data belum siap: " + (error.message || "koneksi gagal");
     render(demo);
   }
 }
