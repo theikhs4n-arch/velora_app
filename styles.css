@@ -276,3 +276,7 @@ body.logged-out #auth{position:relative;z-index:100;pointer-events:auto!importan
 body.logged-out #auth *{pointer-events:auto}
 body.logged-out #googleLogin{position:relative;z-index:101;display:block;width:100%;cursor:pointer;touch-action:manipulation;pointer-events:auto!important}
 body.logged-out #googleLogin:disabled{opacity:.75;cursor:wait}
+
+/* Anchor-based Google sign-in control */
+#googleLogin.auth-google{box-sizing:border-box;min-height:56px;cursor:pointer;touch-action:manipulation;pointer-events:auto!important;position:relative;z-index:120}
+#googleLogin.auth-google:active{transform:scale(.99)}
