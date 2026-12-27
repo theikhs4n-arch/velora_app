@@ -5,3 +5,10 @@
 #accountBtn, #searchBtn, [data-tab], nav button, .card { cursor: pointer; touch-action: manipulation; }
 button:disabled { opacity: .55; cursor: wait; }
 #authStatus { overflow-wrap: anywhere; }
+
+/* Authentication methods */
+.auth-note{font-size:13px;color:#d8c8e2}
+.auth-google{width:100%;background:#fff!important;color:#25212a!important;border:0!important;font-weight:700}
+.auth-divider{text-align:center;color:#bca9c9;font-size:11px;margin:16px 0}
+#phoneOtp{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+#authStatus{line-height:1.6}
