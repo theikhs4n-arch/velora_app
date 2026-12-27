@@ -109,16 +109,32 @@ function showDetail(story) {
 
 $("#accountBtn").addEventListener("click", (event) => { event.preventDefault(); openAuth(); });
 $("#closeAuth").addEventListener("click", closeAuth);
-$("#googleLogin").addEventListener("click", async () => {
-  $("#googleLogin").disabled = true;
+$("#googleLogin").addEventListener("click", async (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  const button=$("#googleLogin");
+  const status=$("#authStatus");
+  if(!supabase){
+    status.textContent="Layanan masuk belum siap. Muat ulang halaman dan coba kembali.";
+    return;
+  }
+  button.disabled=true;
+  button.textContent="Menghubungkan ke Google...";
+  status.textContent="Membuka halaman masuk Google...";
   try {
-    const { error } = await supabase.auth.signInWithOAuth({
+    const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: VELORA_REDIRECT_URL }
+      options: { redirectTo: VELORA_REDIRECT_URL, skipBrowserRedirect:false }
     });
-    if (error) $("#authStatus").textContent = error.message;
-  } catch (error) { $("#authStatus").textContent = error.message || "Login Google gagal."; }
-  finally { $("#googleLogin").disabled = false; }
+    if(error) throw error;
+    if(data?.url) window.location.assign(data.url);
+    else status.textContent="Permintaan masuk dikirim. Jika halaman Google belum terbuka, coba tekan tombol sekali lagi.";
+  } catch (error) {
+    console.error("VELORA Google sign-in:",error);
+    status.textContent="Gagal membuka masuk Google: "+(error.message||"Periksa koneksi internet.");
+    button.disabled=false;
+    button.innerHTML='<span class="google-g">G</span>Masuk dengan Google';
+  }
 });
 $("#signOut").addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
