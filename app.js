@@ -55,12 +55,13 @@ async function loadStories() {
 }
 async function refreshSession() {
   if (!supabase) return;
-  const { data, error } = await supabase.auth.getSession();
-  if (error) console.error(error);
-  session = data?.session || null;
-  $("#accountBtn").textContent = session ? "Akun" : "Masuk";
-  $("#signOut").hidden = !session;
-  if (session) $("#authStatus").textContent = "Masuk sebagai " + (session.user.email || "pengguna VELORA");
+  return supabase.auth.getSession().then(({ data, error }) => {
+    if (error) console.error(error);
+    session = data?.session || null;
+    $("#accountBtn").textContent = session ? "Akun" : "Masuk";
+    $("#signOut").hidden = !session;
+    if (session) $("#authStatus").textContent = "Masuk sebagai " + (session.user.email || session.user.phone || "pengguna VELORA");
+  });
 }
 function openAuth() {
   $("#auth").hidden = false;
@@ -97,7 +98,7 @@ $("#signIn").addEventListener("click", async () => {
   try {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     $("#authStatus").textContent = error ? error.message : "Berhasil masuk ke VELORA.";
-    if (!error) { await refreshSession(); }
+    if (!error) await refreshSession();
   } catch (error) { $("#authStatus").textContent = error.message || "Gagal masuk."; }
   finally { $("#signIn").disabled = false; }
 });
@@ -107,10 +108,44 @@ $("#signUp").addEventListener("click", async () => {
   if (!email || password.length < 6) { $("#authStatus").textContent = "Isi email dan password minimal 6 karakter."; return; }
   $("#signUp").disabled = true;
   try {
-    const { error } = await supabase.auth.signUp({ email, password });
-    $("#authStatus").textContent = error ? error.message : "Pendaftaran berhasil dikirim. Periksa email jika verifikasi diminta.";
+    const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
+    $("#authStatus").textContent = error ? error.message : "Pendaftaran dikirim. Periksa email untuk konfirmasi akun.";
   } catch (error) { $("#authStatus").textContent = error.message || "Pendaftaran gagal."; }
   finally { $("#signUp").disabled = false; }
+});
+$("#sendPhoneOtp").addEventListener("click", async () => {
+  const phone = $("#phone").value.trim();
+  if (!/^\\+[1-9]\\d{7,14}$/.test(phone)) { $("#authStatus").textContent = "Gunakan format internasional, contoh: +6281234567890."; return; }
+  $("#sendPhoneOtp").disabled = true;
+  try {
+    const { error } = await supabase.auth.signInWithOtp({ phone, options: { channel: "sms" } });
+    $("#authStatus").textContent = error ? error.message : "Kode OTP dikirim melalui SMS. Masukkan kode di bawah.";
+    if (!error) $("#phoneOtp").hidden = false;
+  } catch (error) { $("#authStatus").textContent = error.message || "Gagal mengirim OTP."; }
+  finally { $("#sendPhoneOtp").disabled = false; }
+});
+$("#verifyPhoneOtp").addEventListener("click", async () => {
+  const phone = $("#phone").value.trim();
+  const token = $("#phoneToken").value.trim();
+  if (!token) { $("#authStatus").textContent = "Masukkan kode OTP dari SMS."; return; }
+  $("#verifyPhoneOtp").disabled = true;
+  try {
+    const { error } = await supabase.auth.verifyOtp({ phone, token, type: "sms" });
+    $("#authStatus").textContent = error ? error.message : "Nomor HP berhasil diverifikasi. Selamat datang di VELORA!";
+    if (!error) await refreshSession();
+  } catch (error) { $("#authStatus").textContent = error.message || "Verifikasi OTP gagal."; }
+  finally { $("#verifyPhoneOtp").disabled = false; }
+});
+$("#googleLogin").addEventListener("click", async () => {
+  $("#googleLogin").disabled = true;
+  try {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin + window.location.pathname }
+    });
+    if (error) $("#authStatus").textContent = error.message;
+  } catch (error) { $("#authStatus").textContent = error.message || "Login Google gagal."; }
+  finally { $("#googleLogin").disabled = false; }
 });
 $("#signOut").addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
