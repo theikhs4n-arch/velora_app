@@ -22,7 +22,7 @@ $("#signOut").onclick=async()=>{await supabase.auth.signOut();await refreshSessi
 supabase.auth.onAuthStateChange(()=>refreshSession());
 document.addEventListener("click",e=>{const c=e.target.closest("[data-id]");if(c){const s=stories.find(x=>String(x.id)===c.dataset.id);if(s)detail(s)}const k=e.target.closest("[data-kind]");if(k){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("selected",b===k));const v=k.dataset.kind;render(v==="comic"||v==="novel"?stories.filter(s=>s.kind===v):v==="ranking"?[...stories].sort((a,b)=>(b.rating||0)-(a.rating||0)):stories)}});
 $("#searchBtn").onclick=()=>{$("#searchBox").hidden=!$("#searchBox").hidden;$("#searchInput").focus()};
-$("#searchInput").addEventListener("input",e=>{const q=e.target.value.toLowerCase();render(stories.filter(s=>(s.title+" "+(s.genre||[]).join(" ")).toLowerCase().includes(q))});
+$("#searchInput").addEventListener("input",e=>{const q=e.target.value.toLowerCase();render(stories.filter(s=>(s.title+" "+(s.genre||[]).join(" ")).toLowerCase().includes(q)));});
 $("#featured").onclick=()=>window.scrollTo({top:400,behavior:"smooth"});
 $("#premiumBtn").onclick=()=>toast("Pembayaran premium belum diaktifkan.");
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=async()=>{if(b.dataset.tab==="library"){if(!session){$("#auth").hidden=false;return}const {data,error}=await supabase.from("library_items").select("story_id,stories(id,title,synopsis,kind,genre,cover_path)").eq("user_id",session.user.id);if(error){toast(error.message);return}render((data||[]).map(x=>x.stories).filter(Boolean));window.scrollTo({top:400,behavior:"smooth"})}else loadStories()});
