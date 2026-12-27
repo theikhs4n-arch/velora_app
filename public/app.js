@@ -1,29 +1,195 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-const $=s=>document.querySelector(s),toast=t=>{const e=$("#toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2300)};
-let stories=[],session=null;
-const demo=[
-{id:"demo-romance",title:"Kontrak Pernikahan Rahasia",kind:"comic",genre:["Romantis","Drama"],synopsis:"Contoh cerita untuk pratinjau tampilan VELORA.",cover_path:"https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600",rating:"4.9"},
-{id:"demo-fantasy",title:"Warisan Sang Naga",kind:"comic",genre:["Fantasi"],synopsis:"Contoh cerita fantasi untuk pratinjau.",cover_path:"https://images.unsplash.com/photo-1518709594023-6eab9bab7b23?w=600",rating:"4.8"},
-{id:"demo-novel",title:"Langit Setelah Hujan",kind:"novel",genre:["Drama"],synopsis:"Contoh novel untuk pratinjau.",cover_path:"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=600",rating:"4.9"}
+
+const $ = (s) => document.querySelector(s);
+const VELORA_REDIRECT_URL = "https://theikhs4n-arch.github.io/velora_app/";
+const toast = (message) => {
+  const el = $("#toast");
+  if (!el) return;
+  el.textContent = message;
+  el.style.display = "block";
+  window.clearTimeout(toast.timer);
+  toast.timer = window.setTimeout(() => { el.style.display = "none"; }, 2800);
+};
+
+let supabase;
+let stories = [];
+let session = null;
+const DRAFTS_KEY='velora_creator_drafts_v1';
+let drafts=[];
+try{drafts=JSON.parse(localStorage.getItem(DRAFTS_KEY)||'[]')}catch{drafts=[]}
+function renderDrafts(){const count=document.querySelector('#draftCount');const list=document.querySelector('#draftList');if(!count||!list)return;count.textContent=drafts.length;list.innerHTML=drafts.length?drafts.map((d,i)=>'<article class="draft-card"><div><b>'+esc(d.title)+'</b><small>'+esc(d.typeLabel)+' · '+esc(d.genre||'Tanpa genre')+' · Draf</small></div><button type="button" data-delete-draft="'+i+'">Hapus</button></article>').join(''):'<p>Belum ada draf. Karya pertamamu bisa dimulai sekarang.</p>';}
+function saveDrafts(){localStorage.setItem(DRAFTS_KEY,JSON.stringify(drafts));renderDrafts();}
+const demo = [
+  { id: "demo-romance", title: "Kontrak Pernikahan Rahasia", kind: "comic", genre: ["Romantis", "Drama"], synopsis: "Contoh cerita untuk pratinjau VELORA.", cover_path: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600", rating: "4.9" },
+  { id: "demo-fantasy", title: "Warisan Sang Naga", kind: "comic", genre: ["Fantasi"], synopsis: "Contoh cerita fantasi untuk pratinjau.", cover_path: "https://images.unsplash.com/photo-1518709594023-6eab9bab7b23?w=600", rating: "4.8" },
+  { id: "demo-novel", title: "Langit Setelah Hujan", kind: "novel", genre: ["Drama"], synopsis: "Contoh novel untuk pratinjau.", cover_path: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=600", rating: "4.9" }
 ];
-function cover(s){return s.cover_path||"https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600"}
-function render(items){$("#count").textContent=items.length+" cerita";$("#catalog").innerHTML=items.map(s=>`<article class="card" data-id="${s.id}"><img src="${cover(s)}" alt=""><div><b>${esc(s.title)}</b><small>${esc((s.genre||[]).join(" · ")||s.kind||"Cerita")} · ★ ${s.rating||"Baru"}</small></div></article>`).join("")||"<p>Belum ada cerita terbit.</p>"}
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-async function loadStories(){ $("#status").textContent="Mengambil cerita dari database VELORA...";const {data,error}=await supabase.from("stories").select("id,slug,title,synopsis,kind,genre,cover_path,status").eq("status","published").order("created_at",{ascending:false}).limit(60);if(error){console.warn(error);stories=demo;$("#status").textContent="Database terhubung atau tabel belum cocok/izin baca belum tersedia. Menampilkan konten demo sementara.";render(stories);return}stories=data||[];$("#status").textContent=stories.length?"Cerita dimuat dari database VELORA.":"Database siap. Belum ada cerita berstatus published.";render(stories.length?stories:demo)}
-function detail(s){$("#detail").hidden=false;$("#detail").innerHTML=`<article class="detail"><button id="closeDetail">‹ Kembali</button><img src="${cover(s)}" alt=""><small>${esc(s.kind||"STORY").toUpperCase()}</small><h2>${esc(s.title)}</h2><p>${esc(s.synopsis||"Sinopsis belum tersedia.")}</p><button id="saveStory">♡ Simpan ke Koleksi</button><div style="clear:both"></div></article>`;$("#closeDetail").onclick=()=>$("#detail").hidden=true;$("#saveStory").onclick=async()=>{if(!session){toast("Masuk dahulu untuk menyimpan koleksi.");return}const {error}=await supabase.from("library_items").upsert({user_id:session.user.id,story_id:s.id});toast(error?"Gagal menyimpan: "+error.message:"Disimpan ke koleksi akun.")};$("#detail").scrollIntoView({behavior:"smooth"})}
-async function refreshSession(){const {data}=await supabase.auth.getSession();session=data.session;$("#accountBtn").textContent=session?"Akun":"Masuk";$("#signOut").hidden=!session}
-$("#accountBtn").onclick=()=>{$("#auth").hidden=!$("#auth").hidden};
-$("#closeAuth").onclick=()=>$("#auth").hidden=true;
-$("#signIn").onclick=async()=>{const {error}=await supabase.auth.signInWithPassword({email:$("#email").value,password:$("#password").value});$("#authStatus").textContent=error?error.message:"Berhasil masuk.";await refreshSession()};
-$("#signUp").onclick=async()=>{const {error}=await supabase.auth.signUp({email:$("#email").value,password:$("#password").value});$("#authStatus").textContent=error?error.message:"Pendaftaran diterima. Periksa email untuk verifikasi jika diminta."};
-$("#signOut").onclick=async()=>{await supabase.auth.signOut();await refreshSession();$("#authStatus").textContent="Kamu sudah keluar."};
-supabase.auth.onAuthStateChange(()=>refreshSession());
-document.addEventListener("click",e=>{const c=e.target.closest("[data-id]");if(c){const s=stories.find(x=>String(x.id)===c.dataset.id);if(s)detail(s)}const k=e.target.closest("[data-kind]");if(k){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("selected",b===k));const v=k.dataset.kind;render(v==="comic"||v==="novel"?stories.filter(s=>s.kind===v):v==="ranking"?[...stories].sort((a,b)=>(b.rating||0)-(a.rating||0)):stories)}});
-$("#searchBtn").onclick=()=>{$("#searchBox").hidden=!$("#searchBox").hidden;$("#searchInput").focus()};
-$("#searchInput").addEventListener("input",e=>{const q=e.target.value.toLowerCase();render(stories.filter(s=>(s.title+" "+(s.genre||[]).join(" ")).toLowerCase().includes(q))});
-$("#featured").onclick=()=>window.scrollTo({top:400,behavior:"smooth"});
-$("#premiumBtn").onclick=()=>toast("Pembayaran premium belum diaktifkan.");
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=async()=>{if(b.dataset.tab==="library"){if(!session){$("#auth").hidden=false;return}const {data,error}=await supabase.from("library_items").select("story_id,stories(id,title,synopsis,kind,genre,cover_path)").eq("user_id",session.user.id);if(error){toast(error.message);return}render((data||[]).map(x=>x.stories).filter(Boolean));window.scrollTo({top:400,behavior:"smooth"})}else loadStories()});
-await refreshSession();await loadStories();
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+function cover(story) {
+  return story.cover_path || "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600";
+}
+function render(items) {
+  $("#count").textContent = items.length + " cerita";
+  $("#catalog").innerHTML = items.map((story) => `
+    <article class="card" data-id="${esc(story.id)}">
+      <img src="${esc(cover(story))}" alt="">
+      <div><b>${esc(story.title)}</b><small>${esc((story.genre || []).join(" · ") || story.kind || "Cerita")} · ★ ${esc(story.rating || "Baru")}</small></div>
+    </article>`).join("") || "<p>Belum ada cerita terbit.</p>";
+}
+async function loadStories() {
+  $("#status").textContent = "Menghubungkan ke database VELORA...";
+  try {
+    const { data, error } = await supabase.from("stories")
+      .select("id,slug,title,synopsis,kind,genre,cover_path,status")
+      .eq("status", "published").order("created_at", { ascending: false }).limit(60);
+    if (error) throw error;
+    stories = data || [];
+    $("#status").textContent = stories.length ? "Cerita berhasil dimuat." : "Belum ada cerita terbit. Menampilkan contoh.";
+    render(stories.length ? stories : demo);
+  } catch (error) {
+    console.error("VELORA stories:", error);
+    stories = demo;
+    $("#status").textContent = "Mode pratinjau aktif. Database belum siap: " + (error.message || "koneksi gagal");
+    render(demo);
+  }
+}
+async function refreshSession() {
+  if (!supabase) return;
+  return supabase.auth.getSession().then(({ data, error }) => {
+    if (error) console.error(error);
+    session = data?.session || null;
+    $("#accountBtn").textContent = "Akun";
+    document.body.classList.toggle("logged-out", !session);
+    $("#appShell").hidden = !session;
+    $("#auth").hidden = !!session;
+    $("#authMethods").hidden = !!session;
+    $("#signedInPanel").hidden = !session;
+    $("#signOut").hidden = !session;
+    $("#signedInIdentity").textContent = session ? (session.user.email || session.user.phone || "Pengguna VELORA") : "";
+    if (session) $("#authStatus").textContent = "";
+  });
+}
+function openAuth() {
+  if (session) { $("#auth").hidden = false; $("#auth").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  $("#auth").hidden = false;
+}
+function closeAuth() { if (!session) return; $("#auth").hidden = true; }
+function showDetail(story) {
+  $("#detail").hidden = false;
+  $("#detail").innerHTML = `
+    <article class="detail">
+      <button id="closeDetail">‹ Kembali</button>
+      <img src="${esc(cover(story))}" alt="">
+      <small>${esc((story.kind || "STORY").toUpperCase())}</small>
+      <h2>${esc(story.title)}</h2><p>${esc(story.synopsis || "Sinopsis belum tersedia.")}</p>
+      <button id="saveStory">♡ Simpan ke Koleksi</button><div style="clear:both"></div>
+    </article>`;
+  $("#closeDetail").onclick = () => { $("#detail").hidden = true; };
+  $("#saveStory").onclick = async () => {
+    if (!session) { toast("Masuk dahulu untuk menyimpan cerita."); openAuth(); return; }
+    if (String(story.id).startsWith("demo-")) { toast("Cerita contoh belum dapat disimpan."); return; }
+    const { error } = await supabase.from("library_items").upsert({ user_id: session.user.id, story_id: story.id });
+    toast(error ? "Gagal menyimpan: " + error.message : "Berhasil disimpan ke Koleksi Saya.");
+  };
+  $("#detail").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+$("#accountBtn").addEventListener("click", (event) => { event.preventDefault(); openAuth(); });
+$("#closeAuth").addEventListener("click", closeAuth);
+$("#googleLogin").addEventListener("click", async () => {
+  $("#googleLogin").disabled = true;
+  try {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: VELORA_REDIRECT_URL }
+    });
+    if (error) $("#authStatus").textContent = error.message;
+  } catch (error) { $("#authStatus").textContent = error.message || "Login Google gagal."; }
+  finally { $("#googleLogin").disabled = false; }
+});
+$("#signOut").addEventListener("click", async () => {
+  const { error } = await supabase.auth.signOut();
+  $("#authStatus").textContent = error ? error.message : "Kamu sudah keluar.";
+  await refreshSession();
+  if (!session) { $("#auth").hidden = false; document.body.classList.add("logged-out"); $("#appShell").hidden = true; }
+});
+
+document.addEventListener("click", (event) => {
+  const card = event.target.closest("[data-id]");
+  if (card) {
+    const story = stories.find((item) => String(item.id) === card.dataset.id) || demo.find((item) => item.id === card.dataset.id);
+    if (story) showDetail(story);
+  }
+  const category = event.target.closest("[data-kind]");
+  if (category) {
+    document.querySelectorAll("nav button").forEach((button) => button.classList.toggle("selected", button === category));
+    const kind = category.dataset.kind;
+    render(kind === "comic" || kind === "novel" ? stories.filter((story) => story.kind === kind) :
+      kind === "ranking" ? [...stories].sort((a, b) => Number(b.rating || 0) - Number(a.rating || 0)) : stories);
+  }
+});
+$("#searchBtn").addEventListener("click", () => {
+  $("#searchBox").hidden = !$("#searchBox").hidden;
+  if (!$("#searchBox").hidden) $("#searchInput").focus();
+});
+$("#clearSearch").addEventListener("click", () => { $("#searchInput").value = ""; render(stories); $("#searchInput").focus(); });
+$("#searchInput").addEventListener("input", (event) => {
+  const query = event.target.value.toLowerCase();
+  render(stories.filter((story) => (story.title + " " + (story.genre || []).join(" ")).toLowerCase().includes(query)));
+});
+$("#featured").addEventListener("click", () => $("#catalog").scrollIntoView({ behavior: "smooth" }));
+$("#premiumBtn").addEventListener("click", () => toast("Fitur pembayaran premium sedang disiapkan."));
+const workType=$("#workType");
+function updateCreatorType(){const t=workType.value;$("#novelEditor").hidden=t!=="novel";$("#mediaNotice").hidden=t==="novel";$("#mediaNotice").textContent=t==="comic"?"Pengunggahan halaman komik akan diaktifkan setelah penyimpanan gambar VELORA terhubung.":"Pengunggahan dan pemutaran video akan diaktifkan setelah layanan video VELORA terhubung.";}
+workType.addEventListener("change",updateCreatorType);
+$("#creatorForm").addEventListener("submit",e=>{e.preventDefault();const title=$("#workTitle").value.trim();if(!title)return;const t=workType.value;drafts.unshift({title:title,typeLabel:t==="novel"?"Novel":t==="comic"?"Komik":"Video",genre:$("#workGenre").value.trim(),synopsis:$("#workSynopsis").value.trim(),body:t==="novel"?$("#workBody").value:"",savedAt:new Date().toISOString()});saveDrafts();$("#creatorForm").reset();updateCreatorType();$("#creatorStatus").textContent="Draf berhasil disimpan di perangkat ini. Belum diterbitkan.";});
+$("#draftList").addEventListener("click",e=>{const b=e.target.closest("[data-delete-draft]");if(!b)return;drafts.splice(Number(b.dataset.deleteDraft),1);saveDrafts();});
+renderDrafts();updateCreatorType();
+document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListener("click", async () => {
+  if (button.dataset.tab === "account") { openAuth(); return; }
+  if (button.dataset.tab === "creator") { $("#library").hidden=true; $("#detail").hidden=true; $("#creatorStudio").hidden=false; renderDrafts(); $("#creatorStudio").scrollIntoView({behavior:"smooth",block:"start"}); return; }
+  $("#creatorStudio").hidden=true;
+  if (button.dataset.tab === "library") {
+    if (!session) { openAuth(); return; }
+    try {
+      const { data, error } = await supabase.from("library_items")
+        .select("story_id,stories(id,title,synopsis,kind,genre,cover_path)").eq("user_id", session.user.id);
+      if (error) throw error;
+      const saved = (data || []).map((row) => row.stories).filter(Boolean);
+      render(saved);
+      $("#status").textContent = saved.length ? "Koleksi akun kamu." : "Koleksi masih kosong.";
+      window.scrollTo({ top: 400, behavior: "smooth" });
+    } catch (error) { toast("Koleksi belum bisa dimuat: " + error.message); }
+  } else {
+    $("#auth").hidden = true;
+    $("#creatorStudio").hidden = true;
+    $("#library").hidden = true;
+    $("#detail").hidden = true;
+    await loadStories();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}));
+
+(async function init() {
+  try {
+    if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) throw new Error("Konfigurasi Supabase belum lengkap.");
+    supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    supabase.auth.onAuthStateChange(() => refreshSession());
+    await refreshSession();
+  } catch (error) {
+    console.error("VELORA init:", error);
+    $("#status").textContent = "Mode pratinjau: " + (error.message || "konfigurasi belum siap");
+    $("#accountBtn").disabled = true;
+    document.body.classList.add("logged-out");
+    $("#appShell").hidden = true;
+    $("#auth").hidden = false;
+  }
+  if (supabase) await loadStories();
+  else { stories = demo; render(demo); }
+})();
