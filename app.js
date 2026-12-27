@@ -8,7 +8,7 @@ const toast = (_message) => {};
 let supabase;
 let stories = [];
 let session = null;
-const DRAFTS_KEY='velora_creator_drafts_v2';
+const DRAFTS_KEY='velora_creator_drafts_v1';
 let drafts=[];
 let editingDraftIndex=null;
 try{drafts=JSON.parse(localStorage.getItem(DRAFTS_KEY)||'[]')}catch{drafts=[]}
