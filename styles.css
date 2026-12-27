@@ -269,3 +269,10 @@ body{
  .story-grid{grid-template-columns:repeat(4,minmax(135px,1fr))!important}
  .premium-art{display:grid!important;width:58px!important;height:58px!important;flex-basis:58px!important}
 }
+
+
+/* Ensure login controls remain visible and tappable on mobile */
+body.logged-out #auth{position:relative;z-index:100;pointer-events:auto!important}
+body.logged-out #auth *{pointer-events:auto}
+body.logged-out #googleLogin{position:relative;z-index:101;display:block;width:100%;cursor:pointer;touch-action:manipulation;pointer-events:auto!important}
+body.logged-out #googleLogin:disabled{opacity:.75;cursor:wait}
