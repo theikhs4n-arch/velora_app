@@ -59,7 +59,10 @@ async function refreshSession() {
   return supabase.auth.getSession().then(({ data, error }) => {
     if (error) console.error(error);
     session = data?.session || null;
-    $("#accountBtn").textContent = session ? "Akun" : "Masuk";
+    $("#accountBtn").textContent = "Akun";
+    document.body.classList.toggle("logged-out", !session);
+    $("#appShell").hidden = !session;
+    $("#auth").hidden = !!session;
     $("#authMethods").hidden = !!session;
     $("#signedInPanel").hidden = !session;
     $("#signOut").hidden = !session;
@@ -68,10 +71,10 @@ async function refreshSession() {
   });
 }
 function openAuth() {
+  if (session) { $("#auth").hidden = false; $("#auth").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   $("#auth").hidden = false;
-  $("#auth").scrollIntoView({ behavior: "smooth", block: "center" });
 }
-function closeAuth() { $("#auth").hidden = true; }
+function closeAuth() { if (!session) return; $("#auth").hidden = true; }
 function showDetail(story) {
   $("#detail").hidden = false;
   $("#detail").innerHTML = `
@@ -109,6 +112,7 @@ $("#signOut").addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
   $("#authStatus").textContent = error ? error.message : "Kamu sudah keluar.";
   await refreshSession();
+  if (!session) { $("#auth").hidden = false; document.body.classList.add("logged-out"); $("#appShell").hidden = true; }
 });
 
 document.addEventListener("click", (event) => {
@@ -167,6 +171,9 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
     console.error("VELORA init:", error);
     $("#status").textContent = "Mode pratinjau: " + (error.message || "konfigurasi belum siap");
     $("#accountBtn").disabled = true;
+    document.body.classList.add("logged-out");
+    $("#appShell").hidden = true;
+    $("#auth").hidden = false;
   }
   if (supabase) await loadStories();
   else { stories = demo; render(demo); }
