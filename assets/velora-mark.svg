@@ -1,17 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-labelledby="title">
-<title id="title">VELORA original V emblem</title>
+<title id="title">VELORA — lambang V ungu dengan aksen emas</title>
 <defs>
  <linearGradient id="v" x1="28" y1="35" x2="128" y2="155" gradientUnits="userSpaceOnUse"><stop stop-color="#F5E8FF"/><stop offset=".24" stop-color="#D8A2FF"/><stop offset=".57" stop-color="#9A45E8"/><stop offset=".82" stop-color="#7131C4"/><stop offset="1" stop-color="#4B247F"/></linearGradient>
  <linearGradient id="flame" x1="104" y1="10" x2="151" y2="85" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF2B5"/><stop offset=".48" stop-color="#F4C66F"/><stop offset="1" stop-color="#E99A4E"/></linearGradient>
  <linearGradient id="shine" x1="32" y1="30" x2="81" y2="135" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7FF"/><stop offset="1" stop-color="#D6A6FF" stop-opacity="0"/></linearGradient>
 </defs>
-<!-- Broad calligraphic V silhouette -->
 <path d="M15 37 C34 30 52 38 64 56 L100 119 C104 126 111 127 116 119 C126 101 139 72 158 57 C147 85 132 119 119 143 C108 164 85 165 72 144 L31 76 C23 61 18 48 15 37Z" fill="url(#v)"/>
-<!-- Inner reflective edge -->
 <path d="M24 42 C42 40 52 51 63 70 L97 130" fill="none" stroke="url(#shine)" stroke-width="5" stroke-linecap="round"/>
-<!-- Golden flame / feather at the upper right -->
 <path d="M104 82 C108 54 123 25 158 8 C151 38 135 63 112 89 C109 92 104 88 104 82Z" fill="url(#flame)"/>
 <path d="M111 79 C124 56 139 35 154 17" fill="none" stroke="#FFF0BC" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
-<!-- Signature star -->
-<path d="M158 92 L164 107 L179 113 L164 119 L158 134 L152 119 L137 113 L152 107Z" fill="#FFE18A"/>
 </svg>
