@@ -2,6 +2,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 
 const $ = (s) => document.querySelector(s);
+const VELORA_REDIRECT_URL = "https://theikhs4n-arch.github.io/velora_app/";
 const toast = (message) => {
   const el = $("#toast");
   if (!el) return;
@@ -108,7 +109,7 @@ $("#signUp").addEventListener("click", async () => {
   if (!email || password.length < 6) { $("#authStatus").textContent = "Isi email dan password minimal 6 karakter."; return; }
   $("#signUp").disabled = true;
   try {
-    const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
+    const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: VELORA_REDIRECT_URL } });
     $("#authStatus").textContent = error ? error.message : "Pendaftaran dikirim. Periksa email untuk konfirmasi akun.";
   } catch (error) { $("#authStatus").textContent = error.message || "Pendaftaran gagal."; }
   finally { $("#signUp").disabled = false; }
@@ -141,7 +142,7 @@ $("#googleLogin").addEventListener("click", async () => {
   try {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.origin + window.location.pathname }
+      options: { redirectTo: VELORA_REDIRECT_URL }
     });
     if (error) $("#authStatus").textContent = error.message;
   } catch (error) { $("#authStatus").textContent = error.message || "Login Google gagal."; }
