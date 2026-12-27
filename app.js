@@ -63,7 +63,7 @@ async function refreshSession() {
   return supabase.auth.getSession().then(({ data, error }) => {
     if (error) console.error(error);
     session = data?.session || null;
-    $("#accountBtn").textContent = "Akun";
+    $("#accountBtn").textContent = session ? "Akun ✓" : "Masuk";
     document.body.classList.toggle("logged-out", !session);
     $("#appShell").hidden = !session;
     $("#auth").hidden = !!session;
