@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#220D39"><meta name="description" content="VELORA — Baca, tulis, dan tonton cerita. Rumah bagi pembaca dan kreator."><link rel="icon" type="image/svg+xml" href="assets/velora-mark.svg?v=14">
 <link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=36"><title>VELORA — Masuk ke Dunia Cerita</title>
+<link rel="stylesheet" href="styles.css?v=37"><title>VELORA — Masuk ke Dunia Cerita</title>
 </head>
 <body class="logged-out">
 <div id="appShell" hidden>
@@ -42,11 +42,11 @@
  <section id="auth" hidden class="auth-panel">
   <button id="closeAuth" class="close-auth">Tutup</button>
   <div id="authMethods"><div class="auth-heading"><img class="auth-mark" src="assets/velora-mark.svg?v=14" alt="VELORA"><div><span class="eyebrow">AKUN VELORA</span><h2>Selamat datang.</h2><p>Masuk untuk menyimpan cerita favoritmu.</p></div></div>
-   <button id="googleLogin" class="auth-google"><span class="google-g">G</span>Lanjutkan dengan Google</button>
+   <a id="googleLogin" class="auth-google" href="https://hhtdjjvmsoblxohyudwz.supabase.co/auth/v1/authorize?provider=google&redirect_to=https%3A%2F%2Ftheikhs4n-arch.github.io%2Fvelora_app%2F" role="button" style="display:flex;align-items:center;justify-content:center;text-decoration:none"><span class="google-g">G</span>Lanjutkan dengan Google</a>
   </div>
   <div id="signedInPanel" hidden class="signed-in-panel"><span class="auth-mark">V</span><span class="eyebrow">AKUN VELORA</span><h2>Kamu sudah masuk.</h2><p id="signedInIdentity" class="identity"></p><p class="auth-note">Koleksi ceritamu menunggumu.</p><button id="signOut" class="auth-secondary">Keluar dari akun</button></div>
   <p id="authStatus" class="status" aria-live="polite"></p>
  </section>
 <script>(async()=>{try{if("serviceWorker"in navigator){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.unregister()));}if("caches"in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}}catch(e){console.warn("Pembersihan cache:",e)}})();</script>
-<script type="module" src="app.js?v=36"></script>
+<script type="module" src="app.js?v=37"></script>
 </body></html>
