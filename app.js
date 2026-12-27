@@ -3,14 +3,7 @@ import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 
 const $ = (s) => document.querySelector(s);
 const VELORA_REDIRECT_URL = "https://theikhs4n-arch.github.io/velora_app/";
-const toast = (message) => {
-  const el = $("#toast");
-  if (!el) return;
-  el.textContent = message;
-  el.style.display = "block";
-  window.clearTimeout(toast.timer);
-  toast.timer = window.setTimeout(() => { el.style.display = "none"; }, 2800);
-};
+const toast = (_message) => {};
 
 let supabase;
 let stories = [];
