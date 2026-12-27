@@ -4,5 +4,13 @@
   "start_url": "./",
   "display": "standalone",
   "background_color": "#100817",
-  "theme_color": "#261532"
+  "theme_color": "#21122d",
+  "icons": [
+    {
+      "src": "assets/velora-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
