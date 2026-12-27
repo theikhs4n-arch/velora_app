@@ -226,7 +226,15 @@ async function loadCreatorWorks(){
  $("#creatorStatus").textContent="Memuat karya dari akun...";
  const {data,error}=await supabase.from("works").select("id,slug,title,kind,genre,status,synopsis,cover_url,updated_at").eq("creator_id",session.user.id).order("updated_at",{ascending:false});
  if(error){$("#creatorStatus").textContent="Belum dapat memuat karya akun: "+error.message;return;}
- const cloud=(data||[]).map(w=>({cloudId:w.id,slug:w.slug,title:w.title,type:w.kind,typeLabel:w.kind==="novel"?"Novel":w.kind==="comic"?"Komik":"Video",genre:(w.genre||[]).join(", "),synopsis:w.synopsis||"",body:"",coverUrl:w.cover_url,status:w.status,savedAt:w.updated_at}));
+ const works=data||[];
+ const workIds=works.map(w=>w.id);
+ let chapterBodies={};
+ if(workIds.length){
+  const {data:chapters,error:chapterError}=await supabase.from("work_chapters").select("work_id,body,chapter_number").in("work_id",workIds).order("chapter_number",{ascending:true});
+  if(chapterError){$("#creatorStatus").textContent="Karya dimuat, tetapi isi bab belum bisa dibaca: "+chapterError.message;return;}
+  for(const chapter of (chapters||[])){if(chapter.chapter_number===1&&!chapterBodies[chapter.work_id])chapterBodies[chapter.work_id]=chapter.body||"";}
+ }
+ const cloud=works.map(w=>({cloudId:w.id,slug:w.slug,title:w.title,type:w.kind,typeLabel:w.kind==="novel"?"Novel":w.kind==="comic"?"Komik":"Video",genre:(w.genre||[]).join(", "),synopsis:w.synopsis||"",body:chapterBodies[w.id]||"",coverUrl:w.cover_url,status:w.status,savedAt:w.updated_at}));
  const localOnly=drafts.filter(d=>!d.cloudId);
  drafts=[...cloud,...localOnly];saveDrafts();
  $("#creatorStatus").textContent="Karya akun berhasil dimuat. Draf tersimpan aman di basis data.";
