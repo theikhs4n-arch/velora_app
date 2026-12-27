@@ -131,3 +131,7 @@ body{
 .draft-card .draft-info{min-width:0}
 .draft-card .draft-info b{overflow-wrap:anywhere}
 @media(max-width:380px){.draft-card{align-items:flex-start}.draft-actions{flex-direction:column}.creator-actions{flex-direction:column}}
+
+#workCover{padding:10px!important;background:#1c1028!important;border:1px dashed #76558b!important}
+.creator-submit{width:100%;padding:14px;border:1px solid #a66bc9;border-radius:12px;background:linear-gradient(100deg,#4b2868,#342047);color:#f8eaff;font-weight:800}
+.creator-save:disabled,.creator-submit:disabled{opacity:.55;cursor:wait}
