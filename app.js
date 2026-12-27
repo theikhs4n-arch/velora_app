@@ -15,6 +15,11 @@ const toast = (message) => {
 let supabase;
 let stories = [];
 let session = null;
+const DRAFTS_KEY='velora_creator_drafts_v1';
+let drafts=[];
+try{drafts=JSON.parse(localStorage.getItem(DRAFTS_KEY)||'[]')}catch{drafts=[]}
+function renderDrafts(){const count=document.querySelector('#draftCount');const list=document.querySelector('#draftList');if(!count||!list)return;count.textContent=drafts.length;list.innerHTML=drafts.length?drafts.map((d,i)=>'<article class="draft-card"><div><b>'+esc(d.title)+'</b><small>'+esc(d.typeLabel)+' · '+esc(d.genre||'Tanpa genre')+' · Draf</small></div><button type="button" data-delete-draft="'+i+'">Hapus</button></article>').join(''):'<p>Belum ada draf. Karya pertamamu bisa dimulai sekarang.</p>';}
+function saveDrafts(){localStorage.setItem(DRAFTS_KEY,JSON.stringify(drafts));renderDrafts();}
 const demo = [
   { id: "demo-romance", title: "Kontrak Pernikahan Rahasia", kind: "comic", genre: ["Romantis", "Drama"], synopsis: "Contoh cerita untuk pratinjau VELORA.", cover_path: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600", rating: "4.9" },
   { id: "demo-fantasy", title: "Warisan Sang Naga", kind: "comic", genre: ["Fantasi"], synopsis: "Contoh cerita fantasi untuk pratinjau.", cover_path: "https://images.unsplash.com/photo-1518709594023-6eab9bab7b23?w=600", rating: "4.8" },
@@ -140,8 +145,16 @@ $("#searchInput").addEventListener("input", (event) => {
 });
 $("#featured").addEventListener("click", () => $("#catalog").scrollIntoView({ behavior: "smooth" }));
 $("#premiumBtn").addEventListener("click", () => toast("Fitur pembayaran premium sedang disiapkan."));
+const workType=$("#workType");
+function updateCreatorType(){const t=workType.value;$("#novelEditor").hidden=t!=="novel";$("#mediaNotice").hidden=t==="novel";$("#mediaNotice").textContent=t==="comic"?"Pengunggahan halaman komik akan diaktifkan setelah penyimpanan gambar VELORA terhubung.":"Pengunggahan dan pemutaran video akan diaktifkan setelah layanan video VELORA terhubung.";}
+workType.addEventListener("change",updateCreatorType);
+$("#creatorForm").addEventListener("submit",e=>{e.preventDefault();const title=$("#workTitle").value.trim();if(!title)return;const t=workType.value;drafts.unshift({title:title,typeLabel:t==="novel"?"Novel":t==="comic"?"Komik":"Video",genre:$("#workGenre").value.trim(),synopsis:$("#workSynopsis").value.trim(),body:t==="novel"?$("#workBody").value:"",savedAt:new Date().toISOString()});saveDrafts();$("#creatorForm").reset();updateCreatorType();$("#creatorStatus").textContent="Draf berhasil disimpan di perangkat ini. Belum diterbitkan.";});
+$("#draftList").addEventListener("click",e=>{const b=e.target.closest("[data-delete-draft]");if(!b)return;drafts.splice(Number(b.dataset.deleteDraft),1);saveDrafts();});
+renderDrafts();updateCreatorType();
 document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListener("click", async () => {
   if (button.dataset.tab === "account") { openAuth(); return; }
+  if (button.dataset.tab === "creator") { $("#library").hidden=true; $("#detail").hidden=true; $("#creatorStudio").hidden=false; renderDrafts(); $("#creatorStudio").scrollIntoView({behavior:"smooth",block:"start"}); return; }
+  $("#creatorStudio").hidden=true;
   if (button.dataset.tab === "library") {
     if (!session) { openAuth(); return; }
     try {
@@ -155,6 +168,8 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
     } catch (error) { toast("Koleksi belum bisa dimuat: " + error.message); }
   } else {
     $("#auth").hidden = true;
+    $("#creatorStudio").hidden = true;
+    $("#library").hidden = true;
     $("#detail").hidden = true;
     await loadStories();
     window.scrollTo({ top: 0, behavior: "smooth" });
