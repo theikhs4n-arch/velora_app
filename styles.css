@@ -12,3 +12,45 @@ button:disabled { opacity: .55; cursor: wait; }
 .auth-divider{text-align:center;color:#bca9c9;font-size:11px;margin:16px 0}
 #phoneOtp{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 #authStatus{line-height:1.6}
+
+
+/* Refined, responsive authentication panel */
+#auth.panel{
+  width:min(100%,520px);
+  margin:22px auto;
+  padding:26px clamp(18px,5vw,30px);
+  border:1px solid rgba(211,160,255,.32);
+  border-radius:24px;
+  background:linear-gradient(145deg,rgba(65,25,94,.97),rgba(28,15,43,.98));
+  box-shadow:0 18px 55px rgba(0,0,0,.34);
+  overflow:hidden;
+}
+#auth h2{font:700 27px 'Playfair Display',serif;margin:0 0 8px}
+#auth .auth-note{margin:0 0 22px;font-size:14px;color:#dfd0e8}
+#auth button{min-height:46px;font:600 14px 'DM Sans',sans-serif;transition:transform .15s ease,opacity .15s ease}
+#auth button:active{transform:scale(.985)}
+#auth .auth-google,#auth .auth-facebook{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;margin:10px 0;padding:12px 16px;border-radius:13px;
+}
+#auth .auth-google{background:#fff!important;color:#26232b!important;border:1px solid #fff!important}
+#auth .auth-facebook{background:#1877f2!important;color:#fff!important;border:1px solid #1877f2!important}
+#auth .auth-divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:#cbb7d8;font-size:12px}
+#auth .auth-divider:before,#auth .auth-divider:after{content:"";height:1px;flex:1;background:rgba(222,190,241,.22)}
+#auth label{display:block;margin:14px 0;font-size:13px;font-weight:600;color:#f1e7f7}
+#auth input{min-height:48px;padding:13px 14px;border-radius:12px;font-size:14px;background:#100b19;border:1px solid #624775}
+#auth input:focus{outline:2px solid #bd82ed;outline-offset:1px}
+#auth .actions{display:grid;grid-template-columns:1fr 1.35fr;gap:10px;margin-top:16px}
+#auth .actions button{width:100%;padding:11px 10px;border-radius:12px}
+#auth #signIn{background:#c58aff;border-color:#c58aff;color:#24132d}
+#auth #signUp{background:transparent;border-color:#c58aff;color:#fff}
+#auth #signOut{grid-column:1/-1}
+#auth #sendPhoneOtp,#auth #verifyPhoneOtp{width:100%;border-radius:12px;margin-top:4px}
+#auth #phoneOtp{padding-top:12px}
+#auth #authStatus{padding:10px 0 0;font-size:13px;line-height:1.55}
+#auth .close{float:right;min-height:38px;padding:7px 14px;border-radius:20px}
+@media(max-width:380px){
+  #auth.panel{padding:20px 16px}
+  #auth .actions{grid-template-columns:1fr}
+  #auth .actions button{width:100%}
+}
