@@ -7,9 +7,10 @@ const toast = (message) => {
   const el = $("#toast");
   if (!el) return;
   el.textContent = message;
+  el.hidden = false;
   el.style.display = "block";
   window.clearTimeout(toast.timer);
-  toast.timer = window.setTimeout(() => { el.style.display = "none"; }, 2800);
+  toast.timer = window.setTimeout(() => { el.hidden = true; el.style.display = "none"; el.textContent = ""; }, 2800);
 };
 
 let supabase;
