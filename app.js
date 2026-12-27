@@ -10,8 +10,14 @@ let stories = [];
 let session = null;
 const DRAFTS_KEY='velora_creator_drafts_v1';
 let drafts=[];
+let editingDraftIndex=null;
 try{drafts=JSON.parse(localStorage.getItem(DRAFTS_KEY)||'[]')}catch{drafts=[]}
-function renderDrafts(){const count=document.querySelector('#draftCount');const list=document.querySelector('#draftList');if(!count||!list)return;count.textContent=drafts.length;list.innerHTML=drafts.length?drafts.map((d,i)=>'<article class="draft-card"><div><b>'+esc(d.title)+'</b><small>'+esc(d.typeLabel)+' · '+esc(d.genre||'Tanpa genre')+' · Draf</small></div><button type="button" data-delete-draft="'+i+'">Hapus</button></article>').join(''):'<p>Belum ada draf. Karya pertamamu bisa dimulai sekarang.</p>';}
+function renderDrafts(){
+ const count=document.querySelector('#draftCount'),list=document.querySelector('#draftList');
+ if(!count||!list)return;
+ count.textContent=drafts.length;
+ list.innerHTML=drafts.length?drafts.map((d,i)=>'<article class="draft-card"><div class="draft-info"><b>'+esc(d.title)+'</b><small>'+esc(d.typeLabel)+' · '+esc(d.genre||'Tanpa genre')+' · Draf lokal</small></div><div class="draft-actions"><button type="button" data-edit-draft="'+i+'">Lanjutkan</button><button type="button" data-delete-draft="'+i+'">Hapus</button></div></article>').join(''):'<p class="empty-drafts">Belum ada draf. Karya pertamamu bisa dimulai sekarang.</p>';
+}
 function saveDrafts(){localStorage.setItem(DRAFTS_KEY,JSON.stringify(drafts));renderDrafts();}
 const demo = [
   { id: "demo-romance", title: "Kontrak Pernikahan Rahasia", kind: "comic", genre: ["Romantis", "Drama"], synopsis: "Contoh cerita untuk pratinjau VELORA.", cover_path: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600", rating: "4.9" },
@@ -141,8 +147,31 @@ $("#premiumBtn").addEventListener("click", () => toast("Fitur pembayaran premium
 const workType=$("#workType");
 function updateCreatorType(){const t=workType.value;$("#novelEditor").hidden=t!=="novel";$("#mediaNotice").hidden=t==="novel";$("#mediaNotice").textContent=t==="comic"?"Pengunggahan halaman komik akan diaktifkan setelah penyimpanan gambar VELORA terhubung.":"Pengunggahan dan pemutaran video akan diaktifkan setelah layanan video VELORA terhubung.";}
 workType.addEventListener("change",updateCreatorType);
-$("#creatorForm").addEventListener("submit",e=>{e.preventDefault();const title=$("#workTitle").value.trim();if(!title)return;const t=workType.value;drafts.unshift({title:title,typeLabel:t==="novel"?"Novel":t==="comic"?"Komik":"Video",genre:$("#workGenre").value.trim(),synopsis:$("#workSynopsis").value.trim(),body:t==="novel"?$("#workBody").value:"",savedAt:new Date().toISOString()});saveDrafts();$("#creatorForm").reset();updateCreatorType();$("#creatorStatus").textContent="Draf berhasil disimpan di perangkat ini. Belum diterbitkan.";});
-$("#draftList").addEventListener("click",e=>{const b=e.target.closest("[data-delete-draft]");if(!b)return;drafts.splice(Number(b.dataset.deleteDraft),1);saveDrafts();});
+$("#creatorForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const title=$("#workTitle").value.trim(),t=workType.value;
+ if(!title){$("#workTitle").focus();return;}
+ const item={title,type:t,typeLabel:t==="novel"?"Novel":t==="comic"?"Komik":"Video",genre:$("#workGenre").value.trim(),synopsis:$("#workSynopsis").value.trim(),body:t==="novel"?$("#workBody").value:"",savedAt:new Date().toISOString()};
+ if(editingDraftIndex===null)drafts.unshift(item);else drafts[editingDraftIndex]=item;
+ saveDrafts();editingDraftIndex=null;$("#creatorForm").reset();updateCreatorType();$("#saveDraftBtn").textContent="Simpan sebagai draf";$("#cancelEditDraft").hidden=true;
+ $("#creatorStatus").textContent="Draf berhasil disimpan di perangkat ini. Belum diterbitkan.";
+});
+$("#draftList").addEventListener("click",e=>{
+ const edit=e.target.closest("[data-edit-draft]");
+ if(edit){
+  editingDraftIndex=Number(edit.dataset.editDraft);const d=drafts[editingDraftIndex];
+  workType.value=d.type||"novel";$("#workTitle").value=d.title||"";$("#workGenre").value=d.genre||"";$("#workSynopsis").value=d.synopsis||"";$("#workBody").value=d.body||"";
+  updateCreatorType();$("#saveDraftBtn").textContent="Perbarui draf";$("#cancelEditDraft").hidden=false;
+  $("#creatorStatus").textContent="Kamu sedang melanjutkan draf. Simpan untuk memperbarui perubahan.";
+  $("#creatorStudio").scrollIntoView({behavior:"smooth",block:"start"});$("#workTitle").focus();return;
+ }
+ const del=e.target.closest("[data-delete-draft]");if(!del)return;
+ const index=Number(del.dataset.deleteDraft);drafts.splice(index,1);
+ if(editingDraftIndex===index){editingDraftIndex=null;$("#creatorForm").reset();$("#saveDraftBtn").textContent="Simpan sebagai draf";$("#cancelEditDraft").hidden=true;updateCreatorType();}
+ saveDrafts();
+});
+$("#cancelEditDraft").addEventListener("click",()=>{editingDraftIndex=null;$("#creatorForm").reset();updateCreatorType();$("#saveDraftBtn").textContent="Simpan sebagai draf";$("#cancelEditDraft").hidden=true;$("#creatorStatus").textContent="Pengeditan draf dibatalkan.";});
+
 renderDrafts();updateCreatorType();
 document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListener("click", async () => {
   if (button.dataset.tab === "account") { openAuth(); return; }
