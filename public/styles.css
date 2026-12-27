@@ -122,3 +122,8 @@ body{
 #featured::before,
 #featured::after { display:none !important; content:none !important; }
 #featured { position:relative; isolation:isolate; }
+
+
+/* Toast harus benar-benar tersembunyi saat kosong; JS menampilkannya saat ada pesan */
+#toast:empty { display: none !important; }
+#toast:not(:empty) { display: block; }
