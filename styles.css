@@ -1321,3 +1321,54 @@ body:not(.creator-mode){
  .bottom-nav button small{font-size:9px!important}
  .bottom-nav button[data-tab="creator"] span{width:45px;height:43px;margin-top:-20px}
 }
+
+
+/* VELORA v113 — fix mobile story/recommendation card proportions */
+#catalog.story-grid{
+ grid-auto-columns:minmax(210px, min(42vw, 270px))!important;
+ align-items:stretch!important;
+}
+#catalog .discovery-card{
+ display:flex!important;flex-direction:column!important;
+ width:100%!important;min-width:0!important;
+}
+#catalog .discovery-cover{
+ display:block!important;width:100%!important;
+ height:auto!important;aspect-ratio:3/4!important;flex:0 0 auto!important;
+}
+#catalog .discovery-cover img{
+ display:block!important;width:100%!important;height:100%!important;
+ object-fit:cover!important;
+}
+#recommendGrid{
+ grid-auto-columns:minmax(210px, min(42vw, 270px))!important;
+ align-items:stretch!important;
+}
+.recommend-card{
+ display:flex!important;flex-direction:column!important;
+ align-items:stretch!important;gap:0!important;
+ width:100%!important;min-width:0!important;padding:0!important;
+}
+.recommend-card img{
+ display:block!important;width:100%!important;height:auto!important;
+ aspect-ratio:3/4!important;flex:0 0 auto!important;object-fit:cover!important;
+ border-radius:0!important;
+}
+.recommend-card span{
+ display:flex!important;flex-direction:column!important;
+ gap:7px!important;padding:12px!important;min-width:0!important;
+}
+.recommend-card small{font-size:10px!important;line-height:1.4!important}
+.recommend-card b{font-size:15px!important;line-height:1.3!important}
+.recommend-card em{font-size:11px!important}
+@media(max-width:680px){
+ #catalog.story-grid,#recommendGrid{
+  grid-auto-columns:minmax(190px, min(44vw, 245px))!important;
+  gap:12px!important;
+ }
+ #catalog .discovery-cover{height:auto!important;aspect-ratio:3/4!important}
+ #catalog .discovery-copy{padding:11px!important}
+ #catalog .discovery-copy h3{font-size:14px!important}
+ .recommend-card span{padding:10px!important}
+ .recommend-card b{font-size:13px!important}
+}
