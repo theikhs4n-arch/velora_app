@@ -175,7 +175,18 @@ function openAuth() {
   $("#auth").hidden = false;
 }
 function closeAuth() { if (!session) return; $("#auth").hidden = true; }
+let detailReturnPage="home";
+function closeStoryDetail(){
+ $("#detail").hidden=true;
+ const page=detailReturnPage||"home";
+ if(page==="library"){openStandalonePage("library","Koleksi Saya");$("#library").hidden=false;}
+ else if(page==="explore"){openStandalonePage("explore","Jelajah Cerita");$("#searchBox").hidden=false;}
+ else {openStandalonePage("home","VELORA");$("#searchBox").hidden=true;}
+ window.scrollTo({top:0,behavior:"smooth"});
+}
 async function showDetail(story) {
+ detailReturnPage=document.body.dataset.page||"home";
+ openStandalonePage("detail","Detail Cerita");
  $("#detail").hidden=false;
  $("#detail").innerHTML=`
   <article class="detail"><button id="closeDetail">‹ Kembali</button><img src="${esc(cover(story))}" alt=""><small>${esc((story.kind||"CERITA").toUpperCase())}</small><h2>${esc(story.title)}</h2><p>${esc(story.synopsis||"Sinopsis belum tersedia.")}</p>
@@ -188,7 +199,7 @@ async function showDetail(story) {
    </section>
    <section class="author-panel" id="authorPanel" hidden><span class="eyebrow">TENTANG PENULIS</span><h3 id="authorName"></h3><p id="authorBio"></p><div class="author-follow-row"><span id="followCount">0 pengikut</span><button id="followCreator" type="button">＋ Ikuti Penulis</button></div><p id="followStatus" aria-live="polite"></p></section>
    <section class="engagement-panel"><div class="engagement-actions"><button id="likeStory" type="button">♡ Suka <span id="likeCount">0</span></button><button id="saveStory" type="button">＋ Simpan ke Koleksi</button></div><p id="engagementStatus" aria-live="polite"></p><div class="report-row"><button type="button" id="openReport">Laporkan Cerita</button></div><form id="reportForm" hidden><label for="reportReason">Alasan laporan</label><select id="reportReason" required><option value="">Pilih alasan</option><option>Konten tidak pantas</option><option>Hak cipta</option><option>Spam atau penipuan</option><option>Informasi menyesatkan</option><option>Lainnya</option></select><textarea id="reportDetails" rows="2" maxlength="1000" placeholder="Keterangan tambahan (opsional)"></textarea><button type="submit">Kirim Laporan</button><p id="reportStatus" aria-live="polite"></p></form><h3>Diskusi Pembaca</h3><div id="commentList"><p>Memuat komentar...</p></div><form id="commentForm"><textarea id="commentBody" rows="3" maxlength="2000" placeholder="Tulis komentar yang sopan..."></textarea><button type="submit">Kirim Komentar</button></form><p id="commentStatus" aria-live="polite"></p></section><div style="clear:both"></div></article>`;
- $("#closeDetail").onclick=()=>{$("#detail").hidden=true;};
+ $("#closeDetail").onclick=closeStoryDetail;
  if(story.id&&!String(story.id).startsWith("demo-")&&story.kind==="novel"){
   const {data:chapters,error}=await supabase.from("work_chapters").select("id,chapter_number,title,body").eq("work_id",story.id).eq("status","published").order("chapter_number",{ascending:true});
   const toc=$("#chapterToc"),status=$("#tocStatus"),reader=$("#storyReading");
@@ -609,7 +620,7 @@ function openStandalonePage(page,title){
 }
 $("#pageBack").addEventListener("click",()=>{
  const current=document.body.dataset.page;
- if(current==="detail"){document.body.classList.remove("standalone-mode");delete document.body.dataset.page;$("#detail").hidden=true;$("#appShell").scrollIntoView({block:"start"});return;}
+ if(current==="detail"){closeStoryDetail();return;}
  openStandalonePage("home","VELORA");
  document.querySelector('[data-tab="home"]')?.classList.add("active");
  document.querySelectorAll("[data-tab]:not([data-tab=home])").forEach(b=>b.classList.remove("active"));
