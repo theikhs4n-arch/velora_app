@@ -106,7 +106,19 @@ async function showDetail(story) {
   const {data:work}=await supabase.from("works").select("creator_id").eq("id",story.id).maybeSingle();
   if(work?.creator_id){const {data:profile}=await supabase.from("creator_profiles").select("pen_name,about").eq("user_id",work.creator_id).maybeSingle();if(profile){$("#authorPanel").hidden=false;$("#authorName").textContent=profile.pen_name||"Penulis VELORA";$("#authorBio").textContent=profile.about||"Penulis di VELORA.";}}
  }else{$("#tocStatus").textContent="Daftar isi belum tersedia untuk contoh ini.";}
- $("#saveStory").onclick=async()=>{if(!session){openAuth();return;}if(String(story.id).startsWith("demo-"))return;const {error}=await supabase.from("library_items").upsert({user_id:session.user.id,story_id:story.id});toast(error?"Gagal menyimpan: "+error.message:"Berhasil disimpan ke Koleksi Saya.");};
+ const isRealWork=story.id&&!String(story.id).startsWith("demo-");
+ if(isRealWork){
+  const [{count:likes},{data:myLike},{data:comments,error:commentError}]=await Promise.all([
+   supabase.from("work_likes").select("*",{count:"exact",head:true}).eq("work_id",story.id),
+   session?supabase.from("work_likes").select("work_id").eq("work_id",story.id).eq("user_id",session.user.id).maybeSingle():Promise.resolve({data:null}),
+   supabase.from("work_comments").select("id,body,created_at,user_id").eq("work_id",story.id).eq("status","visible").order("created_at",{ascending:false}).limit(30)
+  ]);
+  $("#likeCount").textContent=String(likes||0);$("#likeStory").classList.toggle("active",!!myLike);
+  $("#commentList").innerHTML=commentError?'<p>Komentar belum dapat dimuat.</p>':(comments||[]).map(c=>'<article class="reader-comment"><b>Pembaca VELORA</b><p>'+esc(c.body)+'</p><small>'+new Date(c.created_at).toLocaleDateString("id-ID")+'</small></article>').join("")||'<p>Belum ada komentar. Jadilah yang pertama berdiskusi.</p>';
+ }else{$("#likeStory").disabled=true;$("#commentForm").hidden=true;$("#commentList").innerHTML="<p>Diskusi tersedia untuk karya yang sudah diterbitkan.</p>";}
+ $("#likeStory").onclick=async()=>{if(!session){openAuth();return;}if(!isRealWork)return;const btn=$("#likeStory");btn.disabled=true;const {data:existing}=await supabase.from("work_likes").select("work_id").eq("work_id",story.id).eq("user_id",session.user.id).maybeSingle();const result=existing?await supabase.from("work_likes").delete().eq("work_id",story.id).eq("user_id",session.user.id):await supabase.from("work_likes").insert({work_id:story.id,user_id:session.user.id});if(result.error)$("#engagementStatus").textContent="Suka belum berhasil diperbarui: "+result.error.message;else{const {count}=await supabase.from("work_likes").select("*",{count:"exact",head:true}).eq("work_id",story.id);$("#likeCount").textContent=String(count||0);btn.classList.toggle("active",!existing);}btn.disabled=false;};
+ $("#saveStory").onclick=async()=>{if(!session){openAuth();return;}if(!isRealWork)return;const {error}=await supabase.from("library_items").upsert({user_id:session.user.id,story_id:story.id});$("#engagementStatus").textContent=error?"Gagal menyimpan: "+error.message:"Berhasil disimpan ke Koleksi Saya.";};
+ $("#commentForm").onsubmit=async(e)=>{e.preventDefault();if(!session){openAuth();return;}if(!isRealWork)return;const body=$("#commentBody").value.trim();if(!body){$("#commentStatus").textContent="Tulis komentar terlebih dahulu.";return;}const btn=$("#commentForm button");btn.disabled=true;const {error}=await supabase.from("work_comments").insert({work_id:story.id,user_id:session.user.id,body,status:"pending"});$("#commentStatus").textContent=error?"Komentar gagal dikirim: "+error.message:"Komentar dikirim dan menunggu pemeriksaan sebelum tampil.";if(!error)$("#commentBody").value="";btn.disabled=false;};
  $("#detail").scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("#accountBtn").addEventListener("click", (event) => { event.preventDefault(); openAuth(); });
