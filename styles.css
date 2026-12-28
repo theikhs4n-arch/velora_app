@@ -1372,3 +1372,108 @@ body:not(.creator-mode){
  .recommend-card span{padding:10px!important}
  .recommend-card b{font-size:13px!important}
 }
+
+
+/* VELORA v114 — exact home composition: swipe banners, quick menu, 4-up story shelves */
+.hero-carousel{
+ display:block!important;min-height:0!important;padding:0!important;
+ overflow:hidden!important;position:relative!important;
+}
+.hero-track{
+ display:flex!important;width:100%;overflow-x:auto!important;overflow-y:hidden!important;
+ scroll-snap-type:x mandatory!important;scroll-behavior:smooth!important;
+ scrollbar-width:none!important;overscroll-behavior-x:contain!important;
+}
+.hero-track::-webkit-scrollbar{display:none!important}
+.hero-slide{
+ flex:0 0 100%!important;width:100%!important;min-width:100%!important;
+ min-height:410px!important;position:relative!important;overflow:hidden!important;
+ display:flex!important;align-items:center!important;padding:clamp(28px,5vw,62px)!important;
+ scroll-snap-align:start!important;isolation:isolate!important;
+ background:#1b1029 var(--hero-image) center/cover no-repeat!important;
+}
+.hero-slide:before{
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:linear-gradient(90deg,rgba(10,4,20,.96) 0%,rgba(14,6,26,.82) 43%,rgba(14,6,26,.12) 100%),
+ linear-gradient(0deg,rgba(9,4,18,.35),transparent 55%);
+}
+.hero-slide .hero-shade{display:none!important}
+.hero-slide .hero-copy{max-width:48%!important}
+.hero-slide h1{font-size:clamp(30px,4.5vw,56px)!important;line-height:1.06!important}
+.hero-slide p{font-size:clamp(12px,1.5vw,16px)!important;line-height:1.5!important}
+.hero-slide .primary-cta{border-radius:999px!important}
+.hero-dots{
+ position:absolute!important;z-index:3;bottom:17px;left:0;right:0;
+ display:flex!important;justify-content:center;align-items:center;gap:10px!important;
+}
+.hero-dots button{
+ width:10px;height:10px;padding:0;border:0;border-radius:50%;
+ background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(255,255,255,.25);
+}
+.hero-dots button.active{width:18px;border-radius:12px;background:#d98cff;box-shadow:0 0 12px #c85cff}
+.quick-menu{
+ display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+ gap:14px!important;padding:25px 2px 12px!important;
+}
+.quick-menu button{
+ min-width:0!important;min-height:96px!important;padding:12px 5px!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:7px!important;
+ border:1px solid rgba(186,119,232,.35)!important;border-radius:19px!important;
+ background:linear-gradient(145deg,#21112f,#12091d)!important;
+ color:#fff!important;box-shadow:0 8px 22px rgba(0,0,0,.22)!important;
+}
+.quick-menu button span{font-size:29px!important;line-height:1.1!important}
+.quick-menu button b{font-size:clamp(10px,1.15vw,14px)!important;white-space:nowrap!important}
+.welcome-strip{display:none!important}
+#catalog.story-grid{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ grid-auto-flow:row!important;grid-auto-columns:unset!important;
+ overflow:visible!important;gap:15px!important;padding:0!important;
+}
+#catalog .discovery-card{width:100%!important;min-width:0!important}
+#catalog .discovery-cover{height:auto!important;aspect-ratio:3/4!important}
+#catalog .discovery-cover img{width:100%!important;height:100%!important;object-fit:cover!important}
+#recommendSection{padding:25px 0 35px!important}
+#recommendGrid{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ grid-auto-flow:row!important;grid-auto-columns:unset!important;
+ overflow:visible!important;gap:15px!important;padding:0!important;
+}
+.recommend-card{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ min-width:0!important;width:100%!important;padding:0!important;gap:0!important;
+}
+.recommend-card img{width:100%!important;height:auto!important;aspect-ratio:3/4!important;object-fit:cover!important;border-radius:0!important}
+.recommend-card span{padding:11px!important}
+#catalog .discovery-copy h3{font-size:clamp(13px,1.55vw,18px)!important}
+#catalog .discovery-copy p{font-size:clamp(10px,1.1vw,13px)!important}
+@media(max-width:680px){
+ .hero-slide{min-height:320px!important;padding:24px 18px 38px!important;background-position:58% center!important}
+ .hero-slide .hero-copy{max-width:78%!important}
+ .hero-slide h1{font-size:clamp(27px,7vw,39px)!important}
+ .hero-slide p{font-size:12px!important;max-width:260px!important}
+ .hero-slide .eyebrow{font-size:9px!important;letter-spacing:1.3px!important}
+ .hero-slide .primary-cta{padding:10px 15px!important;font-size:12px!important}
+ .hero-dots{bottom:12px!important}
+ .quick-menu{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important;padding:17px 0 8px!important}
+ .quick-menu button{min-height:76px!important;border-radius:15px!important;padding:8px 3px!important}
+ .quick-menu button span{font-size:24px!important}
+ .quick-menu button b{font-size:11px!important}
+ #catalog.story-grid,#recommendGrid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;gap:11px!important;overflow:visible!important;
+ }
+ #catalog .discovery-card,#recommendGrid .recommend-card{border-radius:14px!important}
+ #catalog .discovery-copy{padding:9px!important}
+ #catalog .discovery-copy h3{font-size:13px!important;line-height:1.25!important}
+ #catalog .discovery-copy p{font-size:10px!important;line-height:1.4!important;min-height:0!important}
+ #catalog .discovery-link{font-size:10px!important}
+ .recommend-card span{padding:9px!important}
+ .recommend-card small{font-size:9px!important}
+ .recommend-card b{font-size:12px!important}
+ .recommend-card em{font-size:10px!important}
+}
+@media(min-width:681px){
+ .hero-slide{min-height:420px!important}
+}
