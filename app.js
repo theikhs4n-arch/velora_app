@@ -172,21 +172,28 @@ async function loadUserProfile(){
  $("#profileAvatar").textContent=(($("#profileDisplayName").value||"V").trim()[0]||"V").toUpperCase();
 }
 
+function applySession(currentSession) {
+  session = currentSession || null;
+  $("#accountBtn").textContent = session ? "Akun ✓" : "Masuk";
+  document.body.classList.toggle("logged-out", !session);
+  $("#appShell").hidden = !session;
+  $("#auth").hidden = !!session;
+  $("#authMethods").hidden = !!session;
+  $("#signedInPanel").hidden = !session;
+  $("#signOut").hidden = !session;
+  $("#signedInIdentity").textContent = session ? (session.user.email || session.user.phone || "Pengguna VELORA") : "";
+  if (session) {
+    $("#authStatus").textContent = "";
+    loadContinueReading();
+    loadUserProfile();
+    refreshNotificationBadge();
+  }
+}
 async function refreshSession() {
   if (!supabase) return;
-  return supabase.auth.getSession().then(({ data, error }) => {
-    if (error) console.error(error);
-    session = data?.session || null;
-    $("#accountBtn").textContent = session ? "Akun ✓" : "Masuk";
-    document.body.classList.toggle("logged-out", !session);
-    $("#appShell").hidden = !session;
-    $("#auth").hidden = !!session;
-    $("#authMethods").hidden = !!session;
-    $("#signedInPanel").hidden = !session;
-    $("#signOut").hidden = !session;
-    $("#signedInIdentity").textContent = session ? (session.user.email || session.user.phone || "Pengguna VELORA") : "";
-    if (session) { $("#authStatus").textContent = ""; loadContinueReading(); loadUserProfile(); refreshNotificationBadge(); }
-  });
+  const { data, error } = await supabase.auth.getSession();
+  if (error) console.error(error);
+  applySession(data?.session || null);
 }
 function openAuth() {
   if (session) { $("#auth").hidden = false; $("#auth").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
@@ -830,7 +837,7 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
   try {
     if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) throw new Error("Konfigurasi Supabase belum lengkap.");
     supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-    supabase.auth.onAuthStateChange(() => refreshSession());
+    supabase.auth.onAuthStateChange((_event, currentSession) => applySession(currentSession));
     await refreshSession();
   } catch (error) {
     console.error("VELORA init:", error);
