@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#220D39"><meta name="description" content="VELORA — Baca, tulis, dan tonton cerita. Rumah bagi pembaca dan kreator."><link rel="icon" type="image/svg+xml" href="assets/velora-mark.svg?v=14">
 <link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=85"><title>VELORA — Enter a World of Stories</title>
+<link rel="stylesheet" href="styles.css?v=86"><title>VELORA — Enter a World of Stories</title>
 </head>
 <body>
 <div id="appShell">
@@ -56,6 +56,44 @@
   <p id="authStatus" class="status" aria-live="polite"></p>
  </section>
 
-<script type="module" src="app.js?v=85"></script>
+<script>
+(function(){
+ const nav=document.querySelector('.bottom-nav');
+ if(!nav)return;
+ nav.addEventListener('click',function(e){
+  const btn=e.target.closest('button[data-tab]');
+  if(!btn)return;
+  const tab=btn.dataset.tab;
+  nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===btn));
+  const ids=['detail','publicCreator','notifications','library','creatorStudio','userProfile'];
+  ids.forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
+  document.body.classList.remove('creator-mode','standalone-mode');
+  const top=document.getElementById('pageTopline');if(top)top.hidden=true;
+  const search=document.getElementById('searchBox');if(search)search.hidden=tab!=='explore';
+  const home=document.querySelector('main');
+  if(tab==='home'){
+   document.querySelector('.hero').hidden=false;
+   document.querySelector('.welcome-strip').hidden=false;
+   document.querySelector('.recommend-section').hidden=false;
+   document.querySelector('.catalog-section').hidden=false;
+   document.querySelector('.premium').hidden=false;
+   window.scrollTo({top:0,behavior:'smooth'});return;
+  }
+  ['.hero','.welcome-strip','.recommend-section','.catalog-section','.premium'].forEach(sel=>{const el=document.querySelector(sel);if(el)el.hidden=true;});
+  if(tab==='explore'){
+   const el=document.getElementById('explore');if(el){el.hidden=false;el.querySelector('.section-heading').hidden=false;}
+   const box=document.getElementById('searchBox');if(box)box.hidden=false;
+  }else if(tab==='library'){
+   const el=document.getElementById('library');if(el){el.hidden=false;el.scrollIntoView({behavior:'smooth'});}
+   else if(typeof window.veloraOpenLibrary==='function')window.veloraOpenLibrary();
+  }else if(tab==='creator'){
+   const el=document.getElementById('creatorStudio');if(el){el.hidden=false;document.body.classList.add('creator-mode');el.scrollIntoView({behavior:'smooth'});}
+  }else if(tab==='account'){
+   const el=document.getElementById('userProfile');if(el){el.hidden=false;el.scrollIntoView({behavior:'smooth'});}
+  }
+ });
+})();
+</script>
+<script type="module" src="app.js?v=86"></script>
 
 </body></html>
