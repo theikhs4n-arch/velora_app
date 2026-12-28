@@ -83,33 +83,32 @@ function openAuth() {
   $("#auth").hidden = false;
 }
 function closeAuth() { if (!session) return; $("#auth").hidden = true; }
-function showDetail(story) {
-  $("#detail").hidden = false;
-  $("#detail").innerHTML = `
-    <article class="detail">
-      <button id="closeDetail">‹ Kembali</button>
-      <img src="${esc(cover(story))}" alt="">
-      <small>${esc((story.kind || "CERITA").toUpperCase())}</small>
-      <h2>${esc(story.title)}</h2><p>${esc(story.synopsis || "Sinopsis belum tersedia.")}</p>
-      <div id="storyReading"><p>Memuat isi cerita...</p></div>
-      <button id="saveStory">♡ Simpan ke Koleksi</button><div style="clear:both"></div>
-    </article>`;
-  $("#closeDetail").onclick = () => { $("#detail").hidden = true; };
-  if(story.id && !String(story.id).startsWith("demo-") && story.kind==="novel"){
-    supabase.from("work_chapters").select("chapter_number,title,body").eq("work_id",story.id).eq("status","published").order("chapter_number",{ascending:true}).then(({data,error})=>{
-      const target=$("#storyReading");if(!target)return;
-      target.innerHTML=error?'<p>Isi cerita belum dapat dimuat.</p>':(data||[]).map(ch=>'<section class="reading-chapter"><h3>'+esc(ch.title||("Bab "+ch.chapter_number))+'</h3><p style="white-space:pre-wrap;line-height:1.8">'+esc(ch.body)+'</p></section>').join("")||'<p>Belum ada bab yang diterbitkan.</p>';
-    });
-  }else{$("#storyReading").innerHTML=story.kind==="novel"?"<p>Ini contoh cerita.</p>":"<p>Konten komik/video akan ditampilkan di sini setelah unggahan medianya tersedia.</p>";}
-  $("#saveStory").onclick = async () => {
-    if (!session) { toast("Masuk dahulu untuk menyimpan cerita."); openAuth(); return; }
-    if (String(story.id).startsWith("demo-")) { toast("Cerita contoh belum dapat disimpan."); return; }
-    const { error } = await supabase.from("library_items").upsert({ user_id: session.user.id, story_id: story.id });
-    toast(error ? "Gagal menyimpan: " + error.message : "Berhasil disimpan ke Koleksi Saya.");
-  };
-  $("#detail").scrollIntoView({ behavior: "smooth", block: "start" });
+async function showDetail(story) {
+ $("#detail").hidden=false;
+ $("#detail").innerHTML=`
+  <article class="detail"><button id="closeDetail">‹ Kembali</button><img src="${esc(cover(story))}" alt=""><small>${esc((story.kind||"CERITA").toUpperCase())}</small><h2>${esc(story.title)}</h2><p>${esc(story.synopsis||"Sinopsis belum tersedia.")}</p>
+   <section class="toc-panel"><h3>Daftar Isi</h3><p id="tocStatus">Memuat daftar bab...</p><ol id="chapterToc"></ol></section>
+   <div id="storyReading"><p>Pilih bab untuk mulai membaca.</p></div>
+   <section class="author-panel" id="authorPanel" hidden><span class="eyebrow">TENTANG PENULIS</span><h3 id="authorName"></h3><p id="authorBio"></p></section>
+   <button id="saveStory">♡ Simpan ke Koleksi</button><div style="clear:both"></div></article>`;
+ $("#closeDetail").onclick=()=>{$("#detail").hidden=true;};
+ if(story.id&&!String(story.id).startsWith("demo-")&&story.kind==="novel"){
+  const {data:chapters,error}=await supabase.from("work_chapters").select("id,chapter_number,title,body").eq("work_id",story.id).eq("status","published").order("chapter_number",{ascending:true});
+  const toc=$("#chapterToc"),status=$("#tocStatus"),reader=$("#storyReading");
+  if(error){status.textContent="Daftar bab belum dapat dimuat.";reader.textContent="Isi cerita belum dapat dimuat.";}
+  else if(!chapters?.length){status.textContent="Belum ada bab yang diterbitkan.";reader.textContent="Belum ada isi cerita.";}
+  else{
+   status.textContent=chapters.length+" bab tersedia.";
+   toc.innerHTML=chapters.map((ch,i)=>'<li><button type="button" data-read-chapter="'+i+'">'+esc(ch.title||("Bab "+ch.chapter_number))+'</button></li>').join("");
+   const readChapter=(index)=>{const ch=chapters[index];reader.innerHTML='<section class="reading-chapter"><h3>'+esc(ch.title||("Bab "+ch.chapter_number))+'</h3><p style="white-space:pre-wrap;line-height:1.8">'+esc(ch.body)+'</p></section>';toc.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===index));};
+   toc.addEventListener("click",e=>{const b=e.target.closest("[data-read-chapter]");if(b)readChapter(Number(b.dataset.readChapter));});readChapter(0);
+  }
+  const {data:work}=await supabase.from("works").select("creator_id").eq("id",story.id).maybeSingle();
+  if(work?.creator_id){const {data:profile}=await supabase.from("creator_profiles").select("pen_name,about").eq("user_id",work.creator_id).maybeSingle();if(profile){$("#authorPanel").hidden=false;$("#authorName").textContent=profile.pen_name||"Penulis VELORA";$("#authorBio").textContent=profile.about||"Penulis di VELORA.";}}
+ }else{$("#tocStatus").textContent="Daftar isi belum tersedia untuk contoh ini.";}
+ $("#saveStory").onclick=async()=>{if(!session){openAuth();return;}if(String(story.id).startsWith("demo-"))return;const {error}=await supabase.from("library_items").upsert({user_id:session.user.id,story_id:story.id});toast(error?"Gagal menyimpan: "+error.message:"Berhasil disimpan ke Koleksi Saya.");};
+ $("#detail").scrollIntoView({behavior:"smooth",block:"start"});
 }
-
 $("#accountBtn").addEventListener("click", (event) => { event.preventDefault(); openAuth(); });
 $("#closeAuth").addEventListener("click", closeAuth);
 $("#googleLogin").addEventListener("click", async (event) => {
@@ -268,10 +267,12 @@ async function loadCreatorWorks(){
 
 $("#addChapterBtn").addEventListener("click",()=>{chapterDrafts=collectChapters();chapterDrafts.push({title:"Bab "+(chapterDrafts.length+1),body:""});renderChapters();});
 $("#chapterEditorList").addEventListener("click",e=>{const btn=e.target.closest("[data-remove-chapter]");if(!btn)return;chapterDrafts=collectChapters();chapterDrafts.splice(Number(btn.dataset.removeChapter),1);if(!chapterDrafts.length)chapterDrafts=[{title:"Bab 1",body:""}];renderChapters();});
+async function loadCreatorProfile(){if(!session)return;const {data,error}=await supabase.from("creator_profiles").select("pen_name,about").eq("user_id",session.user.id).maybeSingle();if(error){$("#profileStatus").textContent="Profil belum dapat dimuat: "+error.message;return;}$("#penName").value=data?.pen_name||"";$("#penAbout").value=data?.about||"";}
+$("#saveCreatorProfile").addEventListener("click",async()=>{if(!session){openAuth();return;}const pen_name=$("#penName").value.trim();if(!pen_name){$("#profileStatus").textContent="Isi nama pena terlebih dahulu.";return;}const btn=$("#saveCreatorProfile");btn.disabled=true;$("#profileStatus").textContent="Menyimpan profil...";const {error}=await supabase.from("creator_profiles").upsert({user_id:session.user.id,pen_name,about:$("#penAbout").value.trim()},{onConflict:"user_id"});$("#profileStatus").textContent=error?"Profil gagal disimpan: "+error.message:"Profil penulis berhasil disimpan.";btn.disabled=false;});
 renderDrafts();renderChapters();updateCreatorType();
 document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListener("click", async () => {
   if (button.dataset.tab === "account") { openAuth(); return; }
-  if (button.dataset.tab === "creator") { $("#library").hidden=true; $("#detail").hidden=true; $("#creatorStudio").hidden=false; renderDrafts(); loadCreatorWorks(); $("#creatorStudio").scrollIntoView({behavior:"smooth",block:"start"}); return; }
+  if (button.dataset.tab === "creator") { $("#library").hidden=true; $("#detail").hidden=true; $("#creatorStudio").hidden=false; renderDrafts(); loadCreatorWorks(); loadCreatorProfile(); $("#creatorStudio").scrollIntoView({behavior:"smooth",block:"start"}); return; }
   $("#creatorStudio").hidden=true;
   if (button.dataset.tab === "library") {
     if (!session) { openAuth(); return; }
