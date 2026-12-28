@@ -7,6 +7,7 @@ const toast = (_message) => {};
 
 let supabase;
 let stories = [];
+let activeKind="all";
 let session = null;
 const DRAFTS_KEY='velora_creator_drafts_v1';
 let drafts=[];
@@ -45,6 +46,25 @@ function render(items) {
       <div><b>${esc(story.title)}</b><small>${esc((story.genre || []).map(genreIndonesia).join(" · ") || ({novel:"Novel",comic:"Komik",video:"Video"}[story.kind]||"Cerita"))} · ★ ${esc(story.rating || "Baru")}</small></div>
     </article>`).join("") || "<p>Belum ada cerita terbit.</p>";
 }
+function applyStoryFilters(){
+ const query=$("#searchInput").value.trim().toLowerCase();
+ const genre=$("#genreFilter")?.value||"";
+ const filtered=stories.filter(story=>{
+  const kindOk=activeKind==="all"||activeKind==="ranking"||story.kind===activeKind;
+  const genreOk=!genre||(story.genre||[]).some(g=>String(g).toLowerCase()===genre);
+  const queryOk=!query||(story.title+" "+(story.synopsis||"")+" "+(story.genre||[]).join(" ")+" "+(story.kind||"")).toLowerCase().includes(query);
+  return kindOk&&genreOk&&queryOk;
+ });
+ render(activeKind==="ranking"?[...filtered].sort((a,b)=>Number(b.rating||0)-Number(a.rating||0)):filtered);
+}
+function populateGenreFilter(){
+ const select=$("#genreFilter");if(!select)return;
+ const current=select.value;
+ const genres=[...new Set(stories.flatMap(s=>s.genre||[]))].sort((a,b)=>a.localeCompare(b,"id"));
+ select.innerHTML='<option value="">Semua Genre</option>'+genres.map(g=>'<option value="'+esc(String(g).toLowerCase())+'">'+esc(genreIndonesia(g))+'</option>').join("");
+ select.value=current;
+}
+
 async function loadStories() {
   $("#status").textContent = "Menghubungkan ke basis data VELORA...";
   try {
@@ -54,12 +74,12 @@ async function loadStories() {
     if (error) throw error;
     stories = (data || []).map(work => ({...work, cover_path:work.cover_url, rating:"Baru"}));
     $("#status").textContent = stories.length ? "Karya kreator berhasil dimuat." : "Belum ada cerita yang diterbitkan.";
-    render(stories);
+    populateGenreFilter();applyStoryFilters();
   } catch (error) {
     console.error("VELORA stories:", error);
     stories = demo;
     $("#status").textContent = "Mode pratinjau aktif. Basis data belum siap: " + (error.message || "koneksi gagal");
-    render(demo);
+    populateGenreFilter();applyStoryFilters();
   }
 }
 
@@ -212,19 +232,19 @@ document.addEventListener("click", (event) => {
   const category = event.target.closest("[data-kind]");
   if (category) {
     document.querySelectorAll("nav button").forEach((button) => button.classList.toggle("selected", button === category));
-    const kind = category.dataset.kind;
-    render(kind === "comic" || kind === "novel" ? stories.filter((story) => story.kind === kind) :
-      kind === "ranking" ? [...stories].sort((a, b) => Number(b.rating || 0) - Number(a.rating || 0)) : stories);
+    const kind = category.dataset.kind; activeKind=kind;
+    applyStoryFilters();
   }
 });
 $("#searchBtn").addEventListener("click", () => {
   $("#searchBox").hidden = !$("#searchBox").hidden;
   if (!$("#searchBox").hidden) $("#searchInput").focus();
 });
-$("#clearSearch").addEventListener("click", () => { $("#searchInput").value = ""; render(stories); $("#searchInput").focus(); });
+$("#clearSearch").addEventListener("click", () => { $("#searchInput").value = ""; $("#genreFilter").value=""; activeKind="all"; applyStoryFilters(); $("#searchInput").focus(); });
+$("#genreFilter").addEventListener("change",applyStoryFilters);
 $("#searchInput").addEventListener("input", (event) => {
   const query = event.target.value.toLowerCase();
-  render(stories.filter((story) => (story.title+" "+(story.synopsis||"")+" "+(story.genre||[]).join(" ")+" "+(story.kind||"")).toLowerCase().includes(query)));
+  applyStoryFilters();
 });
 $("#featured").addEventListener("click", () => $("#catalog").scrollIntoView({ behavior: "smooth" }));
 $("#premiumBtn").addEventListener("click", () => toast("Fitur pembayaran premium sedang disiapkan."));
