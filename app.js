@@ -94,6 +94,18 @@ async function loadContinueReading(){
  section.hidden=false;
 }
 
+async function loadUserProfile(){
+ if(!session)return;
+ $("#profileEmail").textContent=session.user.email||"Akun Google";
+ $("#profileSince").textContent="Bergabung "+new Date(session.user.created_at||Date.now()).toLocaleDateString("id-ID");
+ const {data,error}=await supabase.from("profiles").select("display_name,username,bio,avatar_url,created_at").eq("id",session.user.id).maybeSingle();
+ if(error){$("#userProfileStatus").textContent="Profil belum dapat dimuat: "+error.message;return;}
+ $("#profileDisplayName").value=data?.display_name||session.user.user_metadata?.full_name||session.user.user_metadata?.name||"";
+ $("#profileUsername").value=data?.username||"";
+ $("#profileBio").value=data?.bio||"";
+ $("#profileAvatar").textContent=(($("#profileDisplayName").value||"V").trim()[0]||"V").toUpperCase();
+}
+
 async function refreshSession() {
   if (!supabase) return;
   return supabase.auth.getSession().then(({ data, error }) => {
@@ -107,7 +119,7 @@ async function refreshSession() {
     $("#signedInPanel").hidden = !session;
     $("#signOut").hidden = !session;
     $("#signedInIdentity").textContent = session ? (session.user.email || session.user.phone || "Pengguna VELORA") : "";
-    if (session) { $("#authStatus").textContent = ""; loadContinueReading(); }
+    if (session) { $("#authStatus").textContent = ""; loadContinueReading(); loadUserProfile(); }
   });
 }
 function openAuth() {
@@ -184,6 +196,19 @@ async function showDetail(story) {
  $("#commentForm").onsubmit=async(e)=>{e.preventDefault();if(!session){openAuth();return;}if(!isRealWork)return;const body=$("#commentBody").value.trim();if(!body){$("#commentStatus").textContent="Tulis komentar terlebih dahulu.";return;}const btn=$("#commentForm button");btn.disabled=true;const {error}=await supabase.from("work_comments").insert({work_id:story.id,user_id:session.user.id,body,status:"pending"});$("#commentStatus").textContent=error?"Komentar gagal dikirim: "+error.message:"Komentar dikirim dan menunggu pemeriksaan sebelum tampil.";if(!error)$("#commentBody").value="";btn.disabled=false;};
  $("#detail").scrollIntoView({behavior:"smooth",block:"start"});
 }
+$("#userProfileForm").addEventListener("submit",async(e)=>{
+ e.preventDefault();if(!session){openAuth();return;}
+ const display_name=$("#profileDisplayName").value.trim(),username=$("#profileUsername").value.trim().toLowerCase(),bio=$("#profileBio").value.trim();
+ if(username&&!/^[a-z0-9_]{3,30}$/.test(username)){$("#userProfileStatus").textContent="Nama pengguna harus 3–30 karakter: huruf, angka, atau garis bawah.";return;}
+ if(!display_name){$("#userProfileStatus").textContent="Nama tampilan wajib diisi.";return;}
+ const btn=$("#saveUserProfile");btn.disabled=true;$("#userProfileStatus").textContent="Menyimpan profil...";
+ const {error}=await supabase.from("profiles").upsert({id:session.user.id,display_name,username:username||null,bio},{onConflict:"id"});
+ $("#userProfileStatus").textContent=error?(error.code==="23505"?"Nama pengguna sudah dipakai. Pilih nama lain.":"Profil gagal disimpan: "+error.message):"Profil berhasil disimpan.";
+ if(!error)$("#profileAvatar").textContent=(display_name[0]||"V").toUpperCase();
+ btn.disabled=false;
+});
+$("#profileSignOut").addEventListener("click",()=>$("#signOut").click());
+
 $("#accountBtn").addEventListener("click", (event) => { event.preventDefault(); openAuth(); });
 $("#closeAuth").addEventListener("click", closeAuth);
 $("#googleLogin").addEventListener("click", async (event) => {
@@ -347,9 +372,9 @@ async function loadCreatorProfile(){if(!session)return;const {data,error}=await 
 $("#saveCreatorProfile").addEventListener("click",async()=>{if(!session){openAuth();return;}const pen_name=$("#penName").value.trim();if(!pen_name){$("#profileStatus").textContent="Isi nama pena terlebih dahulu.";return;}const btn=$("#saveCreatorProfile");btn.disabled=true;$("#profileStatus").textContent="Menyimpan profil...";const {error}=await supabase.from("creator_profiles").upsert({user_id:session.user.id,pen_name,about:$("#penAbout").value.trim()},{onConflict:"user_id"});$("#profileStatus").textContent=error?"Profil gagal disimpan: "+error.message:"Profil penulis berhasil disimpan.";btn.disabled=false;});
 renderDrafts();renderChapters();updateCreatorType();
 document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListener("click", async () => {
-  if (button.dataset.tab === "account") { openAuth(); return; }
+  if (button.dataset.tab === "account") { if(!session){openAuth();return;} $("#library").hidden=true;$("#creatorStudio").hidden=true;$("#detail").hidden=true;$("#userProfile").hidden=false;loadUserProfile();$("#userProfile").scrollIntoView({behavior:"smooth",block:"start"});return; }
   if (button.dataset.tab === "creator") { $("#library").hidden=true; $("#detail").hidden=true; $("#creatorStudio").hidden=false; renderDrafts(); loadCreatorWorks(); loadCreatorProfile(); $("#creatorStudio").scrollIntoView({behavior:"smooth",block:"start"}); return; }
-  $("#creatorStudio").hidden=true;
+  $("#creatorStudio").hidden=true;$("#userProfile").hidden=true;
   if (button.dataset.tab === "library") {
     if (!session) { openAuth(); return; }
     try {
@@ -365,6 +390,7 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
     $("#auth").hidden = true;
     $("#creatorStudio").hidden = true;
     $("#library").hidden = true;
+    $("#userProfile").hidden = true;
     $("#detail").hidden = true;
     await loadStories();
     window.scrollTo({ top: 0, behavior: "smooth" });
