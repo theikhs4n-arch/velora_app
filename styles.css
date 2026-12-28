@@ -507,3 +507,22 @@ body.standalone-mode[data-page=explore] .bottom-nav{display:flex!important}
 /* VELORA v69 — creator activity feed */
 .studio-activity-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px}.studio-activity-head h3{font-size:.95rem;margin:0}.studio-activity-head span{font-size:.72rem;color:var(--muted,#aaa)}
 .studio-activity-row{display:flex;gap:11px;padding:12px 0;border-top:1px solid rgba(255,255,255,.07)}.studio-activity-icon{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;color:#f0d49b;background:rgba(173,132,65,.16);border:1px solid rgba(201,169,96,.25);font-weight:800}.studio-activity-row>div{min-width:0}.studio-activity-row b{font-size:.82rem;color:#ead8b8}.studio-activity-row p{margin:4px 0;font-size:.82rem;overflow-wrap:anywhere}.studio-activity-row small{font-size:.69rem;color:var(--muted,#aaa)}
+
+/* VELORA v70 — notification center */
+.notification-btn{position:relative;width:40px;height:40px;border:1px solid rgba(201,169,96,.25);border-radius:12px;background:rgba(94,65,119,.18);color:#f0d49b;font-size:1.25rem;cursor:pointer}
+.notification-btn span{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:10px;background:#b98a43;color:#1b1024;font-size:.66rem;font-weight:800;display:grid;place-items:center}
+.notification-btn span[hidden]{display:none}
+.notifications-page{max-width:900px;margin:0 auto;padding:28px clamp(16px,4vw,36px) 100px}
+.notifications-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+.notifications-heading h2{font-family:var(--display-font,Georgia,serif);font-size:clamp(1.5rem,4vw,2rem);margin:6px 0}
+.notifications-heading p{margin:0;color:var(--muted,#aaa);font-size:.88rem}
+.notifications-heading button{border:1px solid rgba(201,169,96,.35);background:rgba(104,75,127,.2);color:#ead6ae;border-radius:10px;padding:10px 12px;font-size:.78rem;cursor:pointer}
+.notification-item{display:flex;align-items:center;gap:13px;padding:15px 13px;border-bottom:1px solid rgba(255,255,255,.07);border-radius:10px;position:relative}
+.notification-item.unread{background:rgba(125,91,153,.14)}
+.notification-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:50%;background:rgba(185,138,67,.16);color:#f0d49b;font-size:1.1rem}
+.notification-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.notification-copy b{font-size:.86rem;line-height:1.4}
+.notification-copy small,.notification-copy time{font-size:.72rem;color:var(--muted,#aaa)}
+.notification-unread-dot{width:8px;height:8px;border-radius:50%;background:#d4aa60;margin-left:auto;flex:0 0 8px}
+.notification-empty{padding:28px 16px;text-align:center;color:var(--muted,#aaa);border:1px dashed rgba(201,169,96,.2);border-radius:14px}
+@media(max-width:520px){.notifications-heading{align-items:flex-start;flex-direction:column}.notifications-heading button{width:100%}}
