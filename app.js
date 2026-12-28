@@ -590,6 +590,14 @@ $("#notificationBtn").addEventListener("click",async()=>{
  openStandalonePage("notifications","Notifikasi");$("#notifications").hidden=false;await loadNotifications();
 });
 $("#markAllNotifications").addEventListener("click",markAllNotificationsRead);
+$("#notificationList").addEventListener("click",async(event)=>{
+ const item=event.target.closest("[data-notification-id]");
+ if(!item||!session)return;
+ if(!item.classList.contains("unread"))return;
+ const {error}=await supabase.from("notifications").update({read_at:new Date().toISOString()}).eq("id",item.dataset.notificationId).eq("user_id",session.user.id).is("read_at",null);
+ if(error){$("#notificationStatus").textContent="Status notifikasi gagal diperbarui: "+error.message;return;}
+ await loadNotifications();await refreshNotificationBadge();
+});
 function openStandalonePage(page,title){
  document.body.classList.remove("creator-mode");
  document.body.classList.add("standalone-mode");
