@@ -621,3 +621,71 @@ body.modal-open{overflow:hidden}
 
 /* VELORA v80 — instant creator publishing */
 .creator-publish-note{margin:10px 0;padding:11px 13px;border:1px solid rgba(201,169,96,.2);border-radius:11px;background:rgba(185,138,67,.07);color:#d8c59f;font-size:11px;line-height:1.6}
+
+
+/* VELORA v101 — premium Android-first responsive layout and immersive PWA */
+html{min-height:100%;background:#100817;overscroll-behavior-y:contain}
+body{width:100%;max-width:1280px}
+#appShell{width:100%;min-height:100dvh}
+.creator-studio{width:100%;max-width:1120px;margin:18px auto 28px;padding:clamp(16px,3.5vw,34px);border-radius:26px}
+.creator-topline{position:sticky;top:0;z-index:25;margin:0 calc(clamp(16px,3.5vw,34px)*-1);padding:14px clamp(16px,3.5vw,34px);background:rgba(22,11,34,.94);backdrop-filter:blur(18px);border-bottom:1px solid rgba(205,170,229,.12)}
+.creator-write-intro{max-width:720px;padding:22px 0 8px}
+.creator-write-intro h2{margin:10px 0;font-size:clamp(26px,5vw,40px)}
+.creator-write-intro p{max-width:620px;color:#b9abc5;line-height:1.75}
+.creator-view{min-width:0}
+.creator-metrics article{min-height:104px;display:flex;flex-direction:column;justify-content:space-between}
+.studio-insights{margin-top:18px;padding:clamp(15px,3vw,24px);border:1px solid rgba(201,169,234,.16);border-radius:20px;background:linear-gradient(145deg,rgba(35,26,46,.92),rgba(22,16,31,.96))}
+.studio-engagement-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.studio-engagement-grid article{padding:15px;border:1px solid rgba(201,169,234,.13);border-radius:14px;background:rgba(255,255,255,.025)}
+.studio-engagement-grid small,.studio-engagement-grid strong{display:block}
+.studio-engagement-grid small{color:var(--muted);font-size:11px}
+.studio-engagement-grid strong{margin-top:6px;font-size:clamp(20px,4vw,28px);color:#f2dfc0}
+.creator-nav{position:sticky;top:62px;z-index:24;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:13px 0 16px;background:linear-gradient(180deg,#160b22 75%,rgba(22,11,34,0))}
+.creator-nav button{min-width:0;padding:12px 10px;border-radius:14px;font-size:13px}
+.creator-quick{margin-top:18px}
+.bottom-nav{padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom));min-height:calc(66px + env(safe-area-inset-bottom))}
+body.creator-mode,body.standalone-mode{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+@media(max-width:680px){
+ body{padding:0 12px calc(82px + env(safe-area-inset-bottom))}
+ .topbar{height:70px;margin:0 -12px;padding:0 13px}
+ .brand{gap:8px;font-size:18px;letter-spacing:1.4px}
+ .brand small{font-size:7px;letter-spacing:1.5px}
+ .brand-symbol{width:38px;height:38px}
+ .top-actions{gap:7px}
+ .icon-btn,.notification-btn{width:40px;height:40px;flex:0 0 40px}
+ .account-btn{height:40px;padding:0 11px;font-size:11px}
+ .hero{min-height:min(66dvh,560px);padding:26px 20px}
+ .story-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+ .bottom-nav{justify-content:space-around}
+ .bottom-nav button{width:20%;min-height:48px}
+ body.creator-mode{padding:0 12px calc(84px + env(safe-area-inset-bottom))}
+ body.creator-mode #creatorStudio{min-height:100dvh;padding:0 0 30px}
+ .creator-studio{margin:0 auto;border:0;border-radius:0;background:transparent;box-shadow:none}
+ .creator-topline{margin:0 -12px;padding:14px 12px}
+ .creator-back{padding:10px 12px}
+ .creator-brand{font-size:15px}
+ .creator-nav{top:0;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 -12px;padding:12px;background:rgba(22,11,34,.96);backdrop-filter:blur(16px)}
+ .creator-nav button{padding:11px 4px;font-size:clamp(10px,2.7vw,12px);border-radius:12px}
+ .creator-welcome{padding:25px 0 16px}
+ .creator-welcome h1{font-size:clamp(30px,8vw,42px)}
+ .creator-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 20px}
+ .creator-metrics article{min-height:92px;padding:14px;border-radius:15px}
+ .studio-engagement-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .studio-engagement-grid article{padding:11px 8px}
+ .studio-engagement-grid small{font-size:10px}
+ .studio-engagement-grid strong{font-size:20px}
+ .studio-insights-head{align-items:flex-start;flex-direction:column;gap:7px}
+ .creator-quick{padding:16px}
+ .creator-view #creatorForm,.creator-view .creator-profile-editor{margin:18px 0}
+ .creator-write-intro{padding-top:18px}
+}
+@media(max-width:390px){
+ .creator-nav{gap:5px}
+ .creator-nav button{font-size:10px;padding:10px 2px}
+ .creator-brand b{font-size:9px;margin-left:3px}
+ .bottom-nav button small{font-size:9px}
+}
+@media(display-mode:fullscreen){
+ body{padding-top:env(safe-area-inset-top)}
+ .topbar{top:env(safe-area-inset-top)}
+}
