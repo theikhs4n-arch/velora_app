@@ -487,3 +487,7 @@ body.standalone-mode[data-page=explore] .bottom-nav{display:flex!important}
 .recommend-card em{font-style:normal;color:var(--muted,#aaa);font-size:.72rem}
 @media(max-width:760px){.recommend-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.recommend-card{gap:9px;padding:8px}.recommend-card img{width:56px;height:76px;flex-basis:56px}.recommend-card b{font-size:.8rem}.recommend-card em{font-size:.66rem}}
 @media(max-width:390px){.recommend-grid{grid-template-columns:1fr}}
+
+/* VELORA v67 — popularity ranking */
+.discovery-cover{position:relative}
+.discovery-popularity{position:absolute;left:10px;bottom:10px;z-index:2;padding:5px 9px;border-radius:20px;background:rgba(25,17,34,.88);border:1px solid rgba(218,183,112,.45);color:#f0d49b;font-size:.72rem;font-weight:700;backdrop-filter:blur(8px)}
