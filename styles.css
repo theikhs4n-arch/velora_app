@@ -362,7 +362,7 @@ body.logged-out #googleLogin:disabled{opacity:.75;cursor:wait}
 
 /* VELORA Creator Studio — dedicated full-page workspace */
 body.creator-mode{max-width:none;padding:0 22px 32px;background:radial-gradient(ellipse at 80% -10%,#382344 0,transparent 38%),#100d18}
-body.creator-mode .topbar,body.creator-mode .category-nav,body.creator-mode .bottom-nav{display:none!important}
+body.creator-mode .topbar,body.creator-mode .category-nav{display:none!important}
 body.creator-mode main> :not(#creatorStudio){display:none!important}
 body.creator-mode #creatorStudio{display:block!important;max-width:1120px;min-height:100vh;margin:0 auto;padding:22px 0 56px}
 .creator-topline{display:flex;align-items:center;justify-content:space-between;padding:8px 0 22px;border-bottom:1px solid var(--line)}
@@ -387,10 +387,14 @@ body.creator-mode #creatorStudio{display:block!important;max-width:1120px;min-he
 .page-topline{max-width:1120px;margin:0 auto;padding:18px 0;display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--line);font-weight:800;letter-spacing:.5px}
 .page-back{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:12px;padding:10px 14px;font-weight:700}
 body.standalone-mode{max-width:none;padding:0 22px 32px;min-height:100vh}
-body.standalone-mode .topbar,body.standalone-mode .category-nav,body.standalone-mode .bottom-nav{display:none!important}
+body.standalone-mode .topbar,body.standalone-mode .category-nav{display:none!important}
 body.standalone-mode main{max-width:1120px;margin:0 auto;min-height:85vh}
 body.standalone-mode main> :not(#pageTopline):not(#userProfile):not(#library):not(#detail):not(.catalog-section){display:none!important}
 body.standalone-mode[data-page=account] #userProfile,body.standalone-mode[data-page=library] #library,body.standalone-mode[data-page=detail] #detail,body.standalone-mode[data-page=explore] .catalog-section{display:block!important}
 body.standalone-mode #userProfile,body.standalone-mode #library,body.standalone-mode #detail{margin:22px auto;max-width:900px}
 body.standalone-mode[data-page=explore] .catalog-section{padding-top:24px}
 @media(max-width:650px){body.standalone-mode{padding:0 16px 28px}}
+
+/* Keep primary navigation available across all standalone workspaces */
+body.creator-mode,body.standalone-mode{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+body.creator-mode .bottom-nav,body.standalone-mode .bottom-nav{display:flex!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:100!important}
