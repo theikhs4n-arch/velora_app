@@ -290,3 +290,14 @@ body.logged-out #googleLogin:disabled{opacity:.75;cursor:wait}
 .chapter-editor-item label{display:block;margin:10px 0 6px;color:#F5F0FF;font-size:12px}
 .chapter-editor-item input,.chapter-editor-item textarea{box-sizing:border-box;width:100%;border:1px solid #3B2853;border-radius:10px;padding:11px;background:#12091F;color:#F5F0FF;font:inherit}
 .chapter-editor-item textarea{resize:vertical;line-height:1.7}
+
+/* VELORA table of contents and creator profile */
+.toc-panel,.author-panel,.creator-profile-editor{margin:18px 0;padding:16px;border:1px solid #3B2853;border-radius:14px;background:#1A0F2E}
+.toc-panel h3,.author-panel h3,.creator-profile-editor h3{margin:0 0 10px;color:#F5F0FF}
+.toc-panel p,.author-panel p,.creator-profile-editor p{color:#A99BC2;font-size:13px}
+#chapterToc{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:12px 0 0}
+#chapterToc li{margin:0}
+#chapterToc button{border:1px solid #60457D;border-radius:9px;background:#12091F;color:#F5F0FF;padding:9px 12px;font-size:12px}
+#chapterToc button.active{background:#7C3AED;border-color:#7C3AED;color:#fff}
+.creator-profile-editor label{display:block;margin:12px 0 6px;color:#F5F0FF;font-size:13px}
+.creator-profile-editor input,.creator-profile-editor textarea{box-sizing:border-box;width:100%;border:1px solid #3B2853;border-radius:10px;padding:11px;background:#12091F;color:#F5F0FF;font:inherit}
