@@ -727,3 +727,100 @@ body.creator-mode,body.standalone-mode{padding-bottom:calc(82px + env(safe-area-
  .reader-chapter-nav button{font-size:10px;padding:9px 8px}
  .reader-chapter-nav span{font-size:10px}
 }
+
+
+/* VELORA v103 — refined compact controls and elegant button hierarchy */
+.page-topline{
+  min-height:54px;
+  padding:12px 0;
+  gap:14px;
+  font-size:14px;
+  letter-spacing:.7px;
+}
+.page-back{
+  min-height:36px;
+  padding:7px 12px;
+  border-radius:10px;
+  font-size:12px;
+  font-weight:650;
+  letter-spacing:.1px;
+  background:rgba(35,25,48,.72);
+  border-color:rgba(201,169,234,.2);
+}
+.detail{
+  padding:clamp(16px,3vw,26px);
+  border-radius:22px;
+}
+.detail>button#closeDetail{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:34px;
+  padding:6px 11px;
+  margin:0 10px 14px 0;
+  border-radius:9px;
+  border:1px solid rgba(201,169,234,.22);
+  background:rgba(255,255,255,.035);
+  color:#e9d9f2;
+  font-size:12px;
+  line-height:1.2;
+  font-weight:600;
+}
+.detail>small{
+  display:inline-block;
+  vertical-align:middle;
+  color:#bdaec9;
+  font-size:10px;
+  letter-spacing:.65px;
+}
+.detail button,
+.reader-tools button,
+.reader-chapter-nav button,
+.toc-panel button,
+.author-panel button{
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.detail button:active,
+.reader-tools button:active,
+.reader-chapter-nav button:active{transform:scale(.97)}
+.reader-toolbar{gap:12px}
+.reader-tools{gap:7px}
+.reader-tools button{
+  width:42px;
+  height:40px;
+  min-width:42px;
+  padding:0;
+  border-radius:11px;
+  font-size:15px;
+}
+.reader-chapter-nav{
+  gap:8px;
+  align-items:center;
+}
+.reader-chapter-nav button{
+  min-height:38px;
+  padding:8px 11px;
+  border-radius:10px;
+  font-size:11px;
+  font-weight:650;
+}
+.reader-chapter-nav span{
+  font-size:11px;
+  text-align:center;
+}
+.toc-panel button,.author-panel button{
+  min-height:36px;
+  padding:8px 12px;
+  border-radius:10px;
+  font-size:12px;
+}
+@media(max-width:650px){
+  .page-topline{padding:10px 0;min-height:48px;gap:10px}
+  .page-back{min-height:34px;padding:6px 10px;font-size:11px;border-radius:9px}
+  .detail{margin:14px 0;padding:14px;border-radius:18px}
+  .detail>button#closeDetail{min-height:32px;padding:6px 10px;margin:0 7px 12px 0;font-size:11px}
+  .detail>small{font-size:9px}
+  .reader-tools button{width:38px;height:36px;min-width:38px;border-radius:10px}
+  .reader-chapter-nav{display:grid;grid-template-columns:1fr auto 1fr}
+  .reader-chapter-nav button{padding:8px 7px;font-size:10px}
+}
