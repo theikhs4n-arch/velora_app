@@ -112,7 +112,7 @@ function buildFeaturedCarousel(){
  if(!track||!dots)return;
  const picks=(stories||[]).slice(0,4);
  if(!picks.length)return;
- track.innerHTML=picks.map((work,index)=>'<article class="hero-slide" data-slide="'+index+'" ><div class="hero-shade"></div><div class="hero-copy"><span class="eyebrow"><i></i> '+esc(({comic:"KOMIK EKSKLUSIF",novel:"NOVEL PILIHAN",video:"CERITA PILIHAN"}[work.kind]||"CERITA PILIHAN"))+'</span><h1>'+esc(work.title)+'</h1><p>'+esc(work.synopsis||"Temukan kisah menarik dari kreator VELORA.")+'</p><button type="button" class="primary-cta hero-read" data-id="'+esc(work.id)+'">Baca Sekarang <b>›</b></button></div></article>').join("");
+ track.innerHTML=picks.map((work,index)=>'<article class="hero-slide" data-slide="'+index+'" style="--slide-cover:url(\\''+esc(cover(work))+'\\')"><div class="hero-shade"></div><div class="hero-copy"><span class="eyebrow"><i></i> '+esc(({comic:"KOMIK EKSKLUSIF",novel:"NOVEL PILIHAN",video:"CERITA PILIHAN"}[work.kind]||"CERITA PILIHAN"))+'</span><h1>'+esc(work.title)+'</h1><p>'+esc(work.synopsis||"Temukan kisah menarik dari kreator VELORA.")+'</p><button type="button" class="primary-cta hero-read" data-id="'+esc(work.id)+'">Baca Sekarang <b>›</b></button></div></article>').join("");
  dots.innerHTML=picks.map((work,index)=>'<button type="button" class="'+(index===0?"active":"")+'" data-slide-to="'+index+'" aria-label="Banner '+(index+1)+'"></button>').join("");
  const slides=[...track.querySelectorAll(".hero-slide")];
  const setActive=index=>dots.querySelectorAll("button").forEach((dot,i)=>dot.classList.toggle("active",i===index));
