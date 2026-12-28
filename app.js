@@ -89,7 +89,7 @@ async function showDetail(story) {
   <article class="detail"><button id="closeDetail">‹ Kembali</button><img src="${esc(cover(story))}" alt=""><small>${esc((story.kind||"CERITA").toUpperCase())}</small><h2>${esc(story.title)}</h2><p>${esc(story.synopsis||"Sinopsis belum tersedia.")}</p>
    <section class="toc-panel"><h3>Daftar Isi</h3><p id="tocStatus">Memuat daftar bab...</p><ol id="chapterToc"></ol></section>
    <div id="storyReading"><p>Pilih bab untuk mulai membaca.</p></div>
-   <section class="author-panel" id="authorPanel" hidden><span class="eyebrow">TENTANG PENULIS</span><h3 id="authorName"></h3><p id="authorBio"></p></section>
+   <section class="author-panel" id="authorPanel" hidden><span class="eyebrow">TENTANG PENULIS</span><h3 id="authorName"></h3><p id="authorBio"></p><div class="author-follow-row"><span id="followCount">0 pengikut</span><button id="followCreator" type="button">＋ Ikuti Penulis</button></div><p id="followStatus" aria-live="polite"></p></section>
    <section class="engagement-panel"><div class="engagement-actions"><button id="likeStory" type="button">♡ Suka <span id="likeCount">0</span></button><button id="saveStory" type="button">＋ Simpan ke Koleksi</button></div><p id="engagementStatus" aria-live="polite"></p><h3>Diskusi Pembaca</h3><div id="commentList"><p>Memuat komentar...</p></div><form id="commentForm"><textarea id="commentBody" rows="3" maxlength="2000" placeholder="Tulis komentar yang sopan..."></textarea><button type="submit">Kirim Komentar</button></form><p id="commentStatus" aria-live="polite"></p></section><div style="clear:both"></div></article>`;
  $("#closeDetail").onclick=()=>{$("#detail").hidden=true;};
  if(story.id&&!String(story.id).startsWith("demo-")&&story.kind==="novel"){
@@ -104,7 +104,38 @@ async function showDetail(story) {
    toc.addEventListener("click",e=>{const b=e.target.closest("[data-read-chapter]");if(b)readChapter(Number(b.dataset.readChapter));});readChapter(0);
   }
   const {data:work}=await supabase.from("works").select("creator_id").eq("id",story.id).maybeSingle();
-  if(work?.creator_id){const {data:profile}=await supabase.from("creator_profiles").select("pen_name,about").eq("user_id",work.creator_id).maybeSingle();if(profile){$("#authorPanel").hidden=false;$("#authorName").textContent=profile.pen_name||"Penulis VELORA";$("#authorBio").textContent=profile.about||"Penulis di VELORA.";}}
+  if(work?.creator_id){
+   const {data:profile}=await supabase.from("creator_profiles").select("pen_name,about").eq("user_id",work.creator_id).maybeSingle();
+   $("#authorPanel").hidden=false;$("#authorName").textContent=profile?.pen_name||"Penulis VELORA";$("#authorBio").textContent=profile?.about||"Penulis di VELORA.";
+   const [{count:followers},{data:myFollow}]=await Promise.all([
+    supabase.from("creator_follows").select("*",{count:"exact",head:true}).eq("creator_id",work.creator_id),
+    session?supabase.from("creator_follows").select("creator_id").eq("creator_id",work.creator_id).eq("follower_id",session.user.id).maybeSingle():Promise.resolve({data:null})
+   ]);
+   $("#followCount").textContent=(followers||0)+" pengikut";
+   $("#followCreator").textContent=myFollow?"✓ Mengikuti":"＋ Ikuti Penulis";
+   $("#followCreator").classList.toggle("active",!!myFollow);
+   $("#followCreator").disabled=!!session&&session.user.id===work.creator_id;
+   $("#followCreator").onclick=async()=>{
+    if(!session){openAuth();return;}
+    if(session.user.id===work.creator_id)return;
+    const btn=$("#followCreator");btn.disabled=true;$("#followStatus").textContent="Memperbarui...";
+    const result=myFollow
+      ?await supabase.from("creator_follows").delete().eq("creator_id",work.creator_id).eq("follower_id",session.user.id)
+      :await supabase.from("creator_follows").insert({creator_id:work.creator_id,follower_id:session.user.id});
+    if(result.error)$("#followStatus").textContent="Belum berhasil: "+result.error.message;
+    else{const next=!myFollow;btn.textContent=next?"✓ Mengikuti":"＋ Ikuti Penulis";btn.classList.toggle("active",next);$("#followStatus").textContent=next?"Kamu sekarang mengikuti penulis ini.":"Kamu berhenti mengikuti penulis ini.";const {count}=await supabase.from("creator_follows").select("*",{count:"exact",head:true}).eq("creator_id",work.creator_id);$("#followCount").textContent=(count||0)+" pengikut";btn.dataset.following=String(next);}
+    btn.disabled=false;
+   };
+   $("#followCreator").dataset.following=String(!!myFollow);
+   $("#followCreator").onclick=async()=>{
+    if(!session){openAuth();return;}if(session.user.id===work.creator_id)return;
+    const btn=$("#followCreator"),following=btn.dataset.following==="true";btn.disabled=true;$("#followStatus").textContent="Memperbarui...";
+    const result=following?await supabase.from("creator_follows").delete().eq("creator_id",work.creator_id).eq("follower_id",session.user.id):await supabase.from("creator_follows").insert({creator_id:work.creator_id,follower_id:session.user.id});
+    if(result.error)$("#followStatus").textContent="Belum berhasil: "+result.error.message;
+    else{btn.dataset.following=String(!following);btn.textContent=!following?"✓ Mengikuti":"＋ Ikuti Penulis";btn.classList.toggle("active",!following);$("#followStatus").textContent=!following?"Kamu sekarang mengikuti penulis ini.":"Kamu berhenti mengikuti penulis ini.";const {count}=await supabase.from("creator_follows").select("*",{count:"exact",head:true}).eq("creator_id",work.creator_id);$("#followCount").textContent=(count||0)+" pengikut";}
+    btn.disabled=false;
+   };
+  }
  }else{$("#tocStatus").textContent="Daftar isi belum tersedia untuk contoh ini.";}
  const isRealWork=story.id&&!String(story.id).startsWith("demo-");
  if(isRealWork){
