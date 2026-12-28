@@ -147,24 +147,22 @@ async function showDetail(story) {
    $("#followCreator").textContent=myFollow?"✓ Mengikuti":"＋ Ikuti Penulis";
    $("#followCreator").classList.toggle("active",!!myFollow);
    $("#followCreator").disabled=!!session&&session.user.id===work.creator_id;
+   $("#followCreator").dataset.following=String(!!myFollow);
    $("#followCreator").onclick=async()=>{
     if(!session){openAuth();return;}
     if(session.user.id===work.creator_id)return;
-    const btn=$("#followCreator");btn.disabled=true;$("#followStatus").textContent="Memperbarui...";
-    const result=myFollow
+    const btn=$("#followCreator"),following=btn.dataset.following==="true";
+    btn.disabled=true;$("#followStatus").textContent="Memperbarui...";
+    const result=following
       ?await supabase.from("creator_follows").delete().eq("creator_id",work.creator_id).eq("follower_id",session.user.id)
       :await supabase.from("creator_follows").insert({creator_id:work.creator_id,follower_id:session.user.id});
     if(result.error)$("#followStatus").textContent="Belum berhasil: "+result.error.message;
-    else{const next=!myFollow;btn.textContent=next?"✓ Mengikuti":"＋ Ikuti Penulis";btn.classList.toggle("active",next);$("#followStatus").textContent=next?"Kamu sekarang mengikuti penulis ini.":"Kamu berhenti mengikuti penulis ini.";const {count}=await supabase.from("creator_follows").select("*",{count:"exact",head:true}).eq("creator_id",work.creator_id);$("#followCount").textContent=(count||0)+" pengikut";btn.dataset.following=String(next);}
-    btn.disabled=false;
-   };
-   $("#followCreator").dataset.following=String(!!myFollow);
-   $("#followCreator").onclick=async()=>{
-    if(!session){openAuth();return;}if(session.user.id===work.creator_id)return;
-    const btn=$("#followCreator"),following=btn.dataset.following==="true";btn.disabled=true;$("#followStatus").textContent="Memperbarui...";
-    const result=following?await supabase.from("creator_follows").delete().eq("creator_id",work.creator_id).eq("follower_id",session.user.id):await supabase.from("creator_follows").insert({creator_id:work.creator_id,follower_id:session.user.id});
-    if(result.error)$("#followStatus").textContent="Belum berhasil: "+result.error.message;
-    else{btn.dataset.following=String(!following);btn.textContent=!following?"✓ Mengikuti":"＋ Ikuti Penulis";btn.classList.toggle("active",!following);$("#followStatus").textContent=!following?"Kamu sekarang mengikuti penulis ini.":"Kamu berhenti mengikuti penulis ini.";const {count}=await supabase.from("creator_follows").select("*",{count:"exact",head:true}).eq("creator_id",work.creator_id);$("#followCount").textContent=(count||0)+" pengikut";}
+    else{
+     btn.dataset.following=String(!following);btn.textContent=!following?"✓ Mengikuti":"＋ Ikuti Penulis";btn.classList.toggle("active",!following);
+     $("#followStatus").textContent=!following?"Kamu sekarang mengikuti penulis ini.":"Kamu berhenti mengikuti penulis ini.";
+     const {count}=await supabase.from("creator_follows").select("*",{count:"exact",head:true}).eq("creator_id",work.creator_id);
+     $("#followCount").textContent=(count||0)+" pengikut";
+    }
     btn.disabled=false;
    };
   }
