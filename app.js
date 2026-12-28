@@ -70,8 +70,8 @@ function render(items) {
     const popularity=story.likeCount||0;
     return `
     <article class="discovery-card" data-id="${esc(story.id)}" tabindex="0" role="button" aria-label="Buka cerita ${esc(story.title)}">
-      <div class="discovery-cover"><img loading="lazy" src="${esc(cover(story))}" alt="Sampul ${esc(story.title)}"><span class="discovery-kind">${kind}</span><span class="discovery-age age-${age}">${esc(ageRatingLabel(age))}</span>${activeKind==="ranking"?`<span class="discovery-popularity">♥ ${popularity} suka</span>`:""}<span class="discovery-open">BACA CERITA ↗</span></div>
-      <div class="discovery-copy"><span class="discovery-genre">${esc(genres||"Karya VELORA")}</span><h3>${esc(story.title)}</h3><p>${esc(story.synopsis||"Temukan kisah selengkapnya di VELORA.")}</p><span class="discovery-link">Jelajahi cerita <b>→</b></span></div>
+      <div class="discovery-cover"><img loading="lazy" src="${esc(cover(story))}" alt="Sampul ${esc(story.title)}">${activeKind==="ranking"?`<span class="discovery-popularity">♥ ${popularity} suka</span>`:""}<span class="discovery-open">BACA CERITA ↗</span></div>
+      <div class="discovery-copy"><div class="discovery-meta"><span class="discovery-kind">${kind}</span><span class="discovery-age age-${age}">${esc(ageRatingLabel(age))}</span></div><span class="discovery-genre">${esc(genres||"Karya VELORA")}</span><h3>${esc(story.title)}</h3><p>${esc(story.synopsis||"Temukan kisah selengkapnya di VELORA.")}</p><span class="discovery-link">Jelajahi cerita <b>→</b></span></div>
     </article>`;
   }).join("") || '<div class="discovery-empty"><b>Belum ada cerita di kategori ini.</b><span>Coba kategori lain atau hapus filter pencarian.</span></div>';
 }
