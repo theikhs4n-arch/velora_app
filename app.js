@@ -184,6 +184,40 @@ function closeStoryDetail(){
  else {openStandalonePage("home","VELORA");$("#searchBox").hidden=true;}
  window.scrollTo({top:0,behavior:"smooth"});
 }
+let publicCreatorReturnPage="detail";
+async function openPublicCreator(creatorId){
+ if(!creatorId)return;
+ publicCreatorReturnPage="detail";
+ openStandalonePage("publicCreator","Profil Kreator");
+ $("#publicCreator").hidden=false;
+ $("#publicCreatorStatus").textContent="Memuat profil kreator...";
+ $("#publicCreatorWorks").innerHTML="";
+ const [{data:profile,error:profileError},{data:works,error:worksError},{count:followers,error:followError}]=await Promise.all([
+  supabase.from("creator_profiles").select("pen_name,about").eq("user_id",creatorId).maybeSingle(),
+  supabase.from("works").select("id,title,kind,genre,synopsis,cover_url,status,published_at").eq("creator_id",creatorId).eq("status","published").order("published_at",{ascending:false}).limit(30),
+  supabase.from("creator_follows").select("*",{count:"exact",head:true}).eq("creator_id",creatorId)
+ ]);
+ if(profileError||worksError||followError){$("#publicCreatorStatus").textContent="Profil kreator belum dapat dimuat. Coba beberapa saat lagi.";return;}
+ const name=profile?.pen_name||"Penulis VELORA";
+ $("#publicCreatorName").textContent=name;$("#publicCreatorBio").textContent=profile?.about||"Kreator yang berkarya di VELORA.";
+ $("#publicCreatorAvatar").textContent=(name.trim()[0]||"V").toUpperCase();
+ $("#publicCreatorFollowers").textContent=String(followers||0);$("#publicCreatorWorksCount").textContent=String(works?.length||0);
+ $("#publicCreatorWorks").innerHTML=(works||[]).map(w=>'<article class="card" data-id="'+esc(w.id)+'"><img loading="lazy" src="'+esc(w.cover_url||"")+'" alt="Sampul '+esc(w.title)+'"><div><b>'+esc(w.title)+'</b><small>'+esc(({novel:"Novel",comic:"Komik",video:"Video"}[w.kind]||"Karya"))+' · '+esc((w.genre||[]).map(genreIndonesia).join(" · ")||"Tanpa genre")+'</small></div></article>').join("")||'<div class="discovery-empty">Kreator ini belum menerbitkan karya.</div>';
+ const btn=$("#publicCreatorFollow");
+ if(!session){btn.textContent="Masuk untuk mengikuti";btn.disabled=false;btn.onclick=()=>openAuth();return;}
+ if(session.user.id===creatorId){btn.textContent="Ini profil kreatormu";btn.disabled=true;return;}
+ const {data:existing}=await supabase.from("creator_follows").select("creator_id").eq("creator_id",creatorId).eq("follower_id",session.user.id).maybeSingle();
+ btn.dataset.following=String(!!existing);btn.textContent=existing?"✓ Mengikuti":"＋ Ikuti Kreator";btn.disabled=false;
+ btn.onclick=async()=>{
+  btn.disabled=true;$("#publicCreatorStatus").textContent="Memperbarui...";
+  const following=btn.dataset.following==="true";
+  const result=following?await supabase.from("creator_follows").delete().eq("creator_id",creatorId).eq("follower_id",session.user.id):await supabase.from("creator_follows").insert({creator_id:creatorId,follower_id:session.user.id});
+  if(result.error)$("#publicCreatorStatus").textContent="Belum berhasil: "+result.error.message;
+  else{btn.dataset.following=String(!following);btn.textContent=following?"＋ Ikuti Kreator":"✓ Mengikuti";$("#publicCreatorStatus").textContent=following?"Kamu berhenti mengikuti kreator ini.":"Kamu sekarang mengikuti kreator ini.";const {count}=await supabase.from("creator_follows").select("*",{count:"exact",head:true}).eq("creator_id",creatorId);$("#publicCreatorFollowers").textContent=String(count||0);}
+  btn.disabled=false;
+ };
+}
+$("#publicCreatorWorks").addEventListener("click",e=>{const card=e.target.closest("[data-id]");if(!card)return;const work=stories.find(w=>String(w.id)===card.dataset.id);if(work)showDetail(work);else loadStories().then(()=>{const found=stories.find(w=>String(w.id)===card.dataset.id);if(found)showDetail(found);});});
 async function showDetail(story) {
  detailReturnPage=document.body.dataset.page||"home";
  openStandalonePage("detail","Detail Cerita");
@@ -197,7 +231,7 @@ async function showDetail(story) {
     <div id="storyReading" class="reader-paper"><p>Pilih bab untuk mulai membaca.</p></div>
     <div class="reader-chapter-nav"><button type="button" id="readerPrev" disabled>← Bab sebelumnya</button><span id="readerChapterLabel">Pilih bab</span><button type="button" id="readerNext" disabled>Bab berikutnya →</button></div>
    </section>
-   <section class="author-panel" id="authorPanel" hidden><span class="eyebrow">TENTANG PENULIS</span><h3 id="authorName"></h3><p id="authorBio"></p><div class="author-follow-row"><span id="followCount">0 pengikut</span><button id="followCreator" type="button">＋ Ikuti Penulis</button></div><p id="followStatus" aria-live="polite"></p></section>
+   <section class="author-panel" id="authorPanel" hidden><span class="eyebrow">TENTANG PENULIS</span><h3 id="authorName"></h3><p id="authorBio"></p><div class="author-follow-row"><span id="followCount">0 pengikut</span><button id="followCreator" type="button">＋ Ikuti Penulis</button></div><button type="button" id="viewCreatorProfile" class="creator-profile-link">Lihat profil kreator →</button><p id="followStatus" aria-live="polite"></p></section>
    <section class="engagement-panel"><div class="engagement-actions"><button id="likeStory" type="button">♡ Suka <span id="likeCount">0</span></button><button id="saveStory" type="button">＋ Simpan ke Koleksi</button></div><p id="engagementStatus" aria-live="polite"></p><div class="report-row"><button type="button" id="openReport">Laporkan Cerita</button></div><form id="reportForm" hidden><label for="reportReason">Alasan laporan</label><select id="reportReason" required><option value="">Pilih alasan</option><option>Konten tidak pantas</option><option>Hak cipta</option><option>Spam atau penipuan</option><option>Informasi menyesatkan</option><option>Lainnya</option></select><textarea id="reportDetails" rows="2" maxlength="1000" placeholder="Keterangan tambahan (opsional)"></textarea><button type="submit">Kirim Laporan</button><p id="reportStatus" aria-live="polite"></p></form><h3>Diskusi Pembaca</h3><div id="commentList"><p>Memuat komentar...</p></div><form id="commentForm"><textarea id="commentBody" rows="3" maxlength="2000" placeholder="Tulis komentar yang sopan..."></textarea><button type="submit">Kirim Komentar</button></form><p id="commentStatus" aria-live="polite"></p></section><div style="clear:both"></div></article>`;
  $("#closeDetail").onclick=closeStoryDetail;
  if(story.id&&!String(story.id).startsWith("demo-")&&story.kind==="novel"){
@@ -233,6 +267,7 @@ async function showDetail(story) {
   if(work?.creator_id){
    const {data:profile}=await supabase.from("creator_profiles").select("pen_name,about").eq("user_id",work.creator_id).maybeSingle();
    $("#authorPanel").hidden=false;$("#authorName").textContent=profile?.pen_name||"Penulis VELORA";$("#authorBio").textContent=profile?.about||"Penulis di VELORA.";
+   $("#viewCreatorProfile").onclick=()=>openPublicCreator(work.creator_id);
    const [{count:followers},{data:myFollow}]=await Promise.all([
     supabase.from("creator_follows").select("*",{count:"exact",head:true}).eq("creator_id",work.creator_id),
     session?supabase.from("creator_follows").select("creator_id").eq("creator_id",work.creator_id).eq("follower_id",session.user.id).maybeSingle():Promise.resolve({data:null})
@@ -615,11 +650,12 @@ function openStandalonePage(page,title){
  document.body.dataset.page=page;
  $("#pageTopline").hidden=false;
  $("#pageTitle").textContent=title;
- $("#creatorStudio").hidden=true;$("#userProfile").hidden=true;$("#library").hidden=true;$("#detail").hidden=true;$("#notifications").hidden=true;
+ $("#creatorStudio").hidden=true;$("#userProfile").hidden=true;$("#library").hidden=true;$("#detail").hidden=true;$("#notifications").hidden=true;$("#publicCreator").hidden=true;
  if(page==="home"){$("#pageTopline").hidden=true;document.body.classList.remove("standalone-mode");delete document.body.dataset.page;}
 }
 $("#pageBack").addEventListener("click",()=>{
  const current=document.body.dataset.page;
+ if(current==="publicCreator"){openStandalonePage("detail","Detail Cerita");$("#detail").hidden=false;return;}
  if(current==="detail"){closeStoryDetail();return;}
  openStandalonePage("home","VELORA");
  document.querySelector('[data-tab="home"]')?.classList.add("active");
