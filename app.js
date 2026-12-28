@@ -46,11 +46,15 @@ function cover(story) {
 function genreIndonesia(value){const aliases={"romance":"Romantis","romantic":"Romantis","fantasy":"Fantasi","mystery":"Misteri","action":"Aksi","horror":"Horor","comedy":"Komedi","adventure":"Petualangan","thriller":"Cerita Tegang","drama":"Drama","technology":"Teknologi","inspiration":"Inspirasi"};return aliases[String(value||"").trim().toLowerCase()]||value;}
 function render(items) {
   $("#count").textContent = items.length + " cerita";
-  $("#catalog").innerHTML = items.map((story) => `
-    <article class="card" data-id="${esc(story.id)}">
-      <img src="${esc(cover(story))}" alt="">
-      <div><b>${esc(story.title)}</b><small>${esc((story.genre || []).map(genreIndonesia).join(" · ") || ({novel:"Novel",comic:"Komik",video:"Video"}[story.kind]||"Cerita"))} · ★ ${esc(story.rating || "Baru")}</small></div>
-    </article>`).join("") || "<p>Belum ada cerita terbit.</p>";
+  $("#catalog").innerHTML = items.map((story) => {
+    const kind=({novel:"NOVEL",comic:"KOMIK",video:"VIDEO"}[story.kind]||"CERITA");
+    const genres=(story.genre||[]).slice(0,2).map(genreIndonesia).join(" · ");
+    return `
+    <article class="discovery-card" data-id="${esc(story.id)}" tabindex="0" role="button" aria-label="Buka cerita ${esc(story.title)}">
+      <div class="discovery-cover"><img loading="lazy" src="${esc(cover(story))}" alt="Sampul ${esc(story.title)}"><span class="discovery-kind">${kind}</span><span class="discovery-open">BACA CERITA ↗</span></div>
+      <div class="discovery-copy"><span class="discovery-genre">${esc(genres||"Karya VELORA")}</span><h3>${esc(story.title)}</h3><p>${esc(story.synopsis||"Temukan kisah selengkapnya di VELORA.")}</p><span class="discovery-link">Jelajahi cerita <b>→</b></span></div>
+    </article>`;
+  }).join("") || '<div class="discovery-empty"><b>Belum ada cerita di kategori ini.</b><span>Coba kategori lain atau hapus filter pencarian.</span></div>';
 }
 function applyStoryFilters(){
  const query=$("#searchInput").value.trim().toLowerCase();
