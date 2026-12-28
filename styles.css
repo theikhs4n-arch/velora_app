@@ -389,8 +389,13 @@ body.creator-mode #creatorStudio{display:block!important;max-width:1120px;min-he
 body.standalone-mode{max-width:none;padding:0 22px 32px;min-height:100vh}
 body.standalone-mode .topbar,body.standalone-mode .category-nav{display:none!important}
 body.standalone-mode main{max-width:1120px;margin:0 auto;min-height:85vh}
-body.standalone-mode main> :not(#pageTopline):not(#userProfile):not(#library):not(#detail):not(.catalog-section){display:none!important}
-body.standalone-mode[data-page=account] #userProfile,body.standalone-mode[data-page=library] #library,body.standalone-mode[data-page=detail] #detail,body.standalone-mode[data-page=explore] .catalog-section{display:block!important}
+body.standalone-mode main>section{display:none!important}
+body.standalone-mode[data-page=account] #userProfile,
+body.standalone-mode[data-page=library] #library,
+body.standalone-mode[data-page=detail] #detail,
+body.standalone-mode[data-page=notifications] #notifications,
+body.standalone-mode[data-page=explore] .catalog-section{display:block!important}
+body.standalone-mode main>#pageTopline{display:flex!important}
 body.standalone-mode #userProfile,body.standalone-mode #library,body.standalone-mode #detail{margin:22px auto;max-width:900px}
 body.standalone-mode[data-page=explore] .catalog-section{padding-top:24px}
 @media(max-width:650px){body.standalone-mode{padding:0 16px 28px}}
@@ -526,3 +531,17 @@ body.standalone-mode[data-page=explore] .bottom-nav{display:flex!important}
 .notification-unread-dot{width:8px;height:8px;border-radius:50%;background:#d4aa60;margin-left:auto;flex:0 0 8px}
 .notification-empty{padding:28px 16px;text-align:center;color:var(--muted,#aaa);border:1px dashed rgba(201,169,96,.2);border-radius:14px}
 @media(max-width:520px){.notifications-heading{align-items:flex-start;flex-direction:column}.notifications-heading button{width:100%}}
+
+/* VELORA v71 — workspace isolation and empty-state polish */
+body.standalone-mode main{padding-bottom:28px}
+.library-panel,.user-profile-panel,.notifications-page{animation:veloraPageIn .22s ease both}
+@keyframes veloraPageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.library-panel{min-height:55vh;padding:clamp(20px,4vw,34px);border:1px solid rgba(201,169,234,.16);border-radius:22px;background:linear-gradient(145deg,rgba(48,30,65,.92),rgba(23,14,33,.98));box-shadow:0 18px 55px rgba(0,0,0,.2)}
+.library-panel h2,.user-profile-panel h2{font-family:'Playfair Display',Georgia,serif;letter-spacing:-.4px}
+#libraryList .empty-drafts{max-width:520px;margin:28px auto;padding:28px 22px;border:1px dashed rgba(201,169,234,.25);border-radius:18px;background:rgba(255,255,255,.025);text-align:center;color:#c6b7d1;line-height:1.7}
+#libraryList .empty-drafts:before{content:"✦";display:grid;place-items:center;width:48px;height:48px;margin:0 auto 14px;border-radius:16px;background:rgba(205,165,238,.1);color:#e1c18d;font-size:22px}
+.user-profile-panel{min-height:55vh;background:linear-gradient(145deg,rgba(48,30,65,.92),rgba(23,14,33,.98));box-shadow:0 18px 55px rgba(0,0,0,.2)}
+#userProfileForm button:disabled,.notifications-heading button:disabled{opacity:.55;cursor:wait}
+.notification-item{transition:background .18s ease}
+.notification-item:hover{background:rgba(160,121,190,.12)}
+@media(max-width:520px){.library-panel,.user-profile-panel{padding:20px 16px;border-radius:17px}}
