@@ -285,7 +285,18 @@ $("#searchInput").addEventListener("input", (event) => {
 $("#featured").addEventListener("click", () => $("#catalog").scrollIntoView({ behavior: "smooth" }));
 $("#premiumBtn").addEventListener("click", () => toast("Fitur pembayaran premium sedang disiapkan."));
 const workType=$("#workType");
-function updateCreatorType(){const t=workType.value;$("#novelEditor").hidden=t!=="novel";$("#mediaNotice").hidden=t==="novel";$("#mediaNotice").textContent=t==="comic"?"Pengunggahan halaman komik akan tersedia setelah penyimpanan gambar VELORA terhubung.":"Pengunggahan dan pemutaran video akan tersedia setelah layanan video VELORA terhubung.";}
+function updateCreatorType(){
+ const t=workType.value,isNovel=t==="novel";
+ $("#novelEditor").hidden=!isNovel;
+ $("#mediaNotice").hidden=isNovel;
+ $("#mediaNotice").textContent=t==="comic"
+  ?"Mode komik masih dalam persiapan. Simpan sebagai draf; penerbitan dibuka setelah editor halaman komik tersedia."
+  :"Mode video masih dalam persiapan. Simpan sebagai draf; penerbitan dibuka setelah unggah dan pemutar video tersedia.";
+ const publish=$("#submitWorkBtn");
+ publish.disabled=!isNovel;
+ publish.title=isNovel?"":"Penerbitan untuk format ini belum tersedia.";
+ publish.textContent=isNovel?"Terbitkan karya":"Segera Hadir";
+}
 workType.addEventListener("change",updateCreatorType);
 function slugify(value){return value.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70)||"karya";}
 async function uploadCreatorCover(){
@@ -304,6 +315,15 @@ async function persistCreatorWork(nextStatus){
  if(!session){$("#creatorStatus").textContent="Masuk ke akun Google terlebih dahulu untuk menyimpan karya ke akun.";openAuth();return;}
  const title=$("#workTitle").value.trim(),type=workType.value;
  if(!title){$("#workTitle").focus();return;}
+ if(nextStatus==="published"&&type!=="novel"){
+  $("#creatorStatus").textContent="Penerbitan komik dan video belum dibuka. Simpan sebagai draf terlebih dahulu.";
+  return;
+ }
+ if(nextStatus==="published"&&type==="novel"&&!collectChapters().some(ch=>ch.body)){
+  $("#creatorStatus").textContent="Isi minimal satu bab sebelum menerbitkan karya.";
+  $("#chapterEditorList").scrollIntoView({behavior:"smooth",block:"center"});
+  return;
+ }
  const button=nextStatus==="published"?$("#submitWorkBtn"):$("#saveDraftBtn");
  button.disabled=true;
  $("#creatorStatus").textContent="Menyimpan karya ke akun VELORA...";
