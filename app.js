@@ -486,7 +486,7 @@ async function persistComicPages(workId){
  if(uploaded.length){const {error}=await supabase.from("comic_pages").insert(uploaded);if(error)throw error;}
 }
 workType.addEventListener("change",updateCreatorType);
-function ageRatingLabel(value){return ({general:"Semua umur",13_plus:"13+",17_plus:"17+"}[value]||"Semua umur");}
+function ageRatingLabel(value){return ({general:"Semua umur","13_plus":"13+","17_plus":"17+"}[value]||"Semua umur");}
 function slugify(value){return value.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70)||"karya";}
 async function uploadCreatorCover(){
  const file=$("#workCover").files[0];
