@@ -586,3 +586,9 @@ body.standalone-mode[data-page=publicCreator] #publicCreator{display:block!impor
 .comic-page-item img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#120d18}
 .comic-page-meta{padding:10px;display:grid;gap:7px}.comic-page-meta b{font-size:12px}.comic-page-meta small{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
 .comic-page-meta>div{display:flex;gap:5px;flex-wrap:wrap}.comic-page-meta button{border:1px solid rgba(201,169,96,.22);border-radius:7px;background:rgba(185,138,67,.08);color:#e8cb93;padding:5px 8px;font-size:10px}.comic-page-meta button:disabled{opacity:.3}
+
+/* VELORA v77 — vertical comic reader */
+.comic-reader-panel{margin:22px 0;padding:18px;border:1px solid rgba(201,169,234,.16);border-radius:18px;background:rgba(255,255,255,.02)}
+.comic-reader-pages{display:flex;flex-direction:column;align-items:center;gap:0;max-width:760px;margin:14px auto 0}
+.comic-reader-pages img{display:block;width:100%;height:auto;object-fit:contain;margin:0;padding:0}
+.comic-reader-pages p{padding:28px;text-align:center;color:var(--muted)}
