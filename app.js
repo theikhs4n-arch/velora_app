@@ -191,7 +191,7 @@ async function persistCreatorWork(nextStatus){
  if(!session){$("#creatorStatus").textContent="Masuk ke akun Google terlebih dahulu untuk menyimpan karya ke akun.";openAuth();return;}
  const title=$("#workTitle").value.trim(),type=workType.value;
  if(!title){$("#workTitle").focus();return;}
- const button=nextStatus==="submitted"?$("#submitWorkBtn"):$("#saveDraftBtn");
+ const button=nextStatus==="published"?$("#submitWorkBtn"):$("#saveDraftBtn");
  button.disabled=true;
  $("#creatorStatus").textContent="Menyimpan karya ke akun VELORA...";
  try{
