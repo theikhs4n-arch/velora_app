@@ -470,3 +470,20 @@ body.standalone-mode[data-page=explore] .bottom-nav{display:flex!important}
 .studio-work-row b{font-size:13px}
 .studio-work-row small,.studio-work-date{font-size:10px;color:var(--muted);margin-top:4px}
 @media(max-width:560px){.studio-insights{padding:15px}.studio-engagement-grid{gap:7px}.studio-engagement-grid article{padding:11px}.studio-engagement-grid strong{font-size:21px}.studio-insights-head{align-items:flex-start;flex-direction:column}#studioInsightStatus{text-align:left}}
+
+
+/* VELORA v66 — personalized discovery */
+.recommend-section{padding:28px clamp(18px,4vw,48px) 12px;max-width:1280px;margin:0 auto}
+.recommend-heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:16px}
+.recommend-heading h2{font-family:var(--display-font,Georgia,serif);font-size:clamp(1.35rem,3vw,1.9rem);margin:5px 0}
+.recommend-heading p{color:var(--muted,#aaa);font-size:.88rem;margin:0}
+.recommend-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.recommend-card{display:flex;gap:12px;align-items:center;min-width:0;padding:10px;border:1px solid rgba(201,169,96,.18);border-radius:15px;background:linear-gradient(135deg,rgba(75,48,103,.25),rgba(23,19,31,.8));cursor:pointer;transition:transform .2s,border-color .2s}
+.recommend-card:hover,.recommend-card:focus-visible{transform:translateY(-2px);border-color:rgba(201,169,96,.55);outline:none}
+.recommend-card img{width:68px;height:88px;flex:0 0 68px;object-fit:cover;border-radius:9px;background:#211b2a}
+.recommend-card span{display:flex;flex-direction:column;gap:6px;min-width:0}
+.recommend-card small{color:#c7a96a;font-size:.68rem;letter-spacing:.04em}
+.recommend-card b{font-size:.9rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.recommend-card em{font-style:normal;color:var(--muted,#aaa);font-size:.72rem}
+@media(max-width:760px){.recommend-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.recommend-card{gap:9px;padding:8px}.recommend-card img{width:56px;height:76px;flex-basis:56px}.recommend-card b{font-size:.8rem}.recommend-card em{font-size:.66rem}}
+@media(max-width:390px){.recommend-grid{grid-template-columns:1fr}}
