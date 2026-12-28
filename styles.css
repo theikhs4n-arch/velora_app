@@ -491,3 +491,15 @@ body.standalone-mode[data-page=explore] .bottom-nav{display:flex!important}
 /* VELORA v67 — popularity ranking */
 .discovery-cover{position:relative}
 .discovery-popularity{position:absolute;left:10px;bottom:10px;z-index:2;padding:5px 9px;border-radius:20px;background:rgba(25,17,34,.88);border:1px solid rgba(218,183,112,.45);color:#f0d49b;font-size:.72rem;font-weight:700;backdrop-filter:blur(8px)}
+
+/* VELORA v68 — creator discussion inbox */
+.studio-comments{margin-top:22px;padding:20px;border:1px solid rgba(201,169,96,.2);border-radius:18px;background:rgba(35,27,44,.58)}
+.studio-comments-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.studio-comments-head h2{font-size:1.15rem;margin:4px 0}
+.studio-comments-head>span{font-size:.75rem;color:var(--muted,#aaa)}
+.studio-comment-row{display:flex;gap:12px;padding:13px 0;border-top:1px solid rgba(255,255,255,.07)}
+.studio-comment-avatar{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#63418a,#b28a4e);color:#fff;font-weight:700}
+.studio-comment-row>div{min-width:0}
+.studio-comment-row b{font-size:.83rem;color:#e9d5ad}
+.studio-comment-row p{margin:5px 0;font-size:.88rem;line-height:1.45;overflow-wrap:anywhere}
+.studio-comment-row small{font-size:.7rem;color:var(--muted,#aaa)}
