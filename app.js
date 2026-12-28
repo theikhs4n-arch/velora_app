@@ -62,6 +62,18 @@ async function loadStories() {
     render(demo);
   }
 }
+
+async function loadContinueReading(){
+ const section=$("#continueSection"),host=$("#continueCard");
+ if(!section||!host)return;
+ if(!session){section.hidden=true;return;}
+ const {data,error}=await supabase.from("reading_progress").select("work_id,chapter_id,updated_at,works(id,title,kind,cover_url),work_chapters(title,chapter_number)").eq("user_id",session.user.id).order("updated_at",{ascending:false}).limit(1).maybeSingle();
+ if(error||!data?.works){section.hidden=true;return;}
+ const work=data.works,chapter=data.work_chapters;
+ host.innerHTML='<button type="button" class="continue-card" data-continue-work="'+esc(work.id)+'"><img src="'+esc(work.cover_url||"")+'" alt=""><span><b>'+esc(work.title)+'</b><small>'+esc(chapter?.title||("Bab "+(chapter?.chapter_number||1)))+'</small><em>Lanjutkan membaca →</em></span></button>';
+ section.hidden=false;
+}
+
 async function refreshSession() {
   if (!supabase) return;
   return supabase.auth.getSession().then(({ data, error }) => {
@@ -75,7 +87,7 @@ async function refreshSession() {
     $("#signedInPanel").hidden = !session;
     $("#signOut").hidden = !session;
     $("#signedInIdentity").textContent = session ? (session.user.email || session.user.phone || "Pengguna VELORA") : "";
-    if (session) $("#authStatus").textContent = "";
+    if (session) { $("#authStatus").textContent = ""; loadContinueReading(); }
   });
 }
 function openAuth() {
@@ -189,6 +201,7 @@ $("#signOut").addEventListener("click", async () => {
 });
 
 document.addEventListener("click", (event) => {
+  const resume=event.target.closest("[data-continue-work]");if(resume){const story=stories.find(x=>x.id===resume.dataset.continueWork);if(story)showDetail(story);else loadStories().then(()=>{const found=stories.find(x=>x.id===resume.dataset.continueWork);if(found)showDetail(found);});return;}
   const card = event.target.closest("[data-id]");
   if (card) {
     const story = stories.find((item) => String(item.id) === card.dataset.id) || demo.find((item) => item.id === card.dataset.id);
