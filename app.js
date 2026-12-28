@@ -110,9 +110,9 @@ function buildFeaturedCarousel(){
  const track=$("#heroTrack"),dots=$("#heroDots");
  if(!track||!dots)return;
  const art=[
-  "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1500&auto=format&fit=crop&q=85",
-  "https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1500&auto=format&fit=crop&q=85",
-  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1500&auto=format&fit=crop&q=85"
+  "assets/hero-velora-moonlit.svg",
+  "assets/hero-velora-rose.svg",
+  "assets/hero-velora-starlight.svg"
  ];
  const published=(stories||[]).slice(0,3);
  const promos=[
