@@ -90,7 +90,7 @@ async function showDetail(story) {
    <section class="toc-panel"><h3>Daftar Isi</h3><p id="tocStatus">Memuat daftar bab...</p><ol id="chapterToc"></ol></section>
    <div id="storyReading"><p>Pilih bab untuk mulai membaca.</p></div>
    <section class="author-panel" id="authorPanel" hidden><span class="eyebrow">TENTANG PENULIS</span><h3 id="authorName"></h3><p id="authorBio"></p></section>
-   <button id="saveStory">♡ Simpan ke Koleksi</button><div style="clear:both"></div></article>`;
+   <section class="engagement-panel"><div class="engagement-actions"><button id="likeStory" type="button">♡ Suka <span id="likeCount">0</span></button><button id="saveStory" type="button">＋ Simpan ke Koleksi</button></div><p id="engagementStatus" aria-live="polite"></p><h3>Diskusi Pembaca</h3><div id="commentList"><p>Memuat komentar...</p></div><form id="commentForm"><textarea id="commentBody" rows="3" maxlength="2000" placeholder="Tulis komentar yang sopan..."></textarea><button type="submit">Kirim Komentar</button></form><p id="commentStatus" aria-live="polite"></p></section><div style="clear:both"></div></article>`;
  $("#closeDetail").onclick=()=>{$("#detail").hidden=true;};
  if(story.id&&!String(story.id).startsWith("demo-")&&story.kind==="novel"){
   const {data:chapters,error}=await supabase.from("work_chapters").select("id,chapter_number,title,body").eq("work_id",story.id).eq("status","published").order("chapter_number",{ascending:true});
