@@ -324,3 +324,66 @@ body.standalone-mode .bottom-nav{
  .quick-menu button span{width:34px;height:34px;font-size:18px!important}
  .quick-menu button b{font-size:10px!important}
 }
+
+
+/* ANDROID-FIRST HOME — final mobile layout overrides */
+@media(max-width:760px){
+ html,body{width:100%;min-width:320px;overflow-x:hidden}
+ body:not(.logged-out){padding:0 12px 100px!important;margin:0!important}
+ #appShell{width:100%;max-width:none!important;margin:0!important}
+ .topbar{margin:0 -12px!important;padding:0 12px!important;height:66px!important}
+ .brand{font-size:21px!important;gap:7px!important}
+ .brand-symbol{width:43px!important;height:43px!important}
+ .brand small{font-size:9px!important}
+ .top-actions{gap:6px!important}
+ .icon-btn,.notification-btn,.account-btn{width:36px!important;height:36px!important;min-width:36px!important}
+ .icon-btn svg,.notification-btn svg,.account-btn svg{width:17px!important;height:17px!important}
+ .category-nav{margin:0 -12px!important;padding:11px 12px 13px!important;gap:7px!important}
+ .category-nav button{padding:9px 12px!important;font-size:11px!important;white-space:nowrap}
+ .hero.hero-carousel{width:100%;border-radius:17px!important}
+ .hero-track{width:100%;touch-action:pan-x pan-y}
+ .hero-slide{
+  min-height:270px!important;height:auto!important;padding:22px 16px 38px!important;
+  background-image:linear-gradient(90deg,rgba(9,4,18,.94) 0%,rgba(13,6,25,.78) 48%,rgba(13,6,25,.12) 100%),linear-gradient(0deg,rgba(9,4,18,.24),transparent 65%),var(--slide-art)!important;
+  background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;
+ }
+ .hero-slide:before{display:none!important}
+ .hero-slide .hero-copy{max-width:74%!important}
+ .hero-slide h1{font-size:clamp(25px,7vw,34px)!important;line-height:1.08!important;margin:12px 0 9px!important}
+ .hero-slide p{max-width:230px!important;font-size:11px!important;line-height:1.5!important}
+ .hero-slide .eyebrow{font-size:9px!important;letter-spacing:1.1px!important}
+ .hero-slide .primary-cta{padding:10px 15px!important;font-size:11px!important}
+ .hero-dots{bottom:10px!important}
+ .quick-menu{display:flex!important;gap:7px!important;margin:0 -1px!important;padding:13px 0 7px!important;overflow-x:auto!important}
+ .quick-menu button{flex:0 0 76px!important;min-width:76px!important;min-height:62px!important;padding:5px 3px!important;gap:5px!important}
+ .quick-menu button span{width:30px!important;height:30px!important;border-radius:9px!important;font-size:16px!important}
+ .quick-menu button b{font-size:9px!important}
+ .catalog-section{padding:21px 0 10px!important}
+ .section-heading,.recommend-heading{align-items:center!important;gap:8px!important;margin-bottom:11px!important}
+ .section-heading h2,.recommend-heading h2{font-size:19px!important;line-height:1.2!important}
+ .section-more{font-size:11px!important;white-space:nowrap}
+ #catalog.story-grid,#recommendGrid{
+  display:flex!important;flex-wrap:nowrap!important;align-items:stretch!important;
+  gap:10px!important;width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;
+  padding:0 0 9px!important;scroll-snap-type:x mandatory!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior-x:contain!important;
+  scrollbar-width:none!important;
+ }
+ #catalog.story-grid::-webkit-scrollbar,#recommendGrid::-webkit-scrollbar{display:none!important}
+ #catalog .discovery-card,#recommendGrid .recommend-card{
+  flex:0 0 43%!important;width:43%!important;min-width:0!important;max-width:43%!important;
+  scroll-snap-align:start!important;border-radius:12px!important;
+ }
+ #catalog .discovery-cover,#recommendGrid .recommend-card img{aspect-ratio:3/4!important}
+ #catalog .discovery-copy,#recommendGrid .recommend-card span{padding:8px 8px 9px!important}
+ #catalog .discovery-copy h3,#recommendGrid .recommend-card b{font-size:12px!important;line-height:1.28!important}
+ #catalog .discovery-kind{font-size:8px!important;padding:3px 6px!important}
+ #catalog .discovery-genre,#recommendGrid .recommend-card small{font-size:8px!important}
+ #recommendSection{padding:17px 0 24px!important}
+ .bottom-nav{left:0!important;right:0!important;width:100%!important;max-width:none!important;transform:none!important}
+}
+@media(max-width:380px){
+ .hero-slide{min-height:250px!important}
+ .hero-slide .hero-copy{max-width:78%!important}
+ #catalog .discovery-card,#recommendGrid .recommend-card{flex-basis:47%!important;width:47%!important;max-width:47%!important}
+}
