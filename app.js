@@ -367,37 +367,8 @@ $("#accountBtn").addEventListener("click", (event) => {
  document.querySelector('[data-tab="account"]')?.click();
 });
 $("#closeAuth").addEventListener("click", closeAuth);
-$("#googleLogin").addEventListener("click", async (event) => {
-  event.preventDefault();
-  event.stopPropagation();
-  const button=$("#googleLogin");
-  const status=$("#authStatus");
-  if(!supabase){
-    status.textContent="Layanan masuk belum siap. Muat ulang halaman dan coba kembali.";
-    return;
-  }
-  button.setAttribute("aria-disabled","true");
-  button.classList.add("is-loading");
-  button.style.pointerEvents="none";
-  button.textContent="Menghubungkan ke Google...";
-  status.textContent="Membuka halaman masuk Google...";
-  try {
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: VELORA_REDIRECT_URL, skipBrowserRedirect:false }
-    });
-    if(error) throw error;
-    if(data?.url) window.location.assign(data.url);
-    else {status.textContent="Permintaan masuk belum membuka Google. Coba tekan tombol sekali lagi.";button.removeAttribute("aria-disabled");button.classList.remove("is-loading");button.style.pointerEvents="";button.innerHTML='<span class="google-g">G</span>Masuk dengan Google';}
-  } catch (error) {
-    console.error("VELORA Google sign-in:",error);
-    status.textContent="Gagal membuka masuk Google: "+(error.message||"Periksa koneksi internet.");
-    button.removeAttribute("aria-disabled");
-    button.classList.remove("is-loading");
-    button.style.pointerEvents="";
-    button.innerHTML='<span class="google-g">G</span>Masuk dengan Google';
-  }
-});
+// Google login uses the native anchor href in index.html.
+ // This keeps the sign-in link usable even if the JavaScript module or CDN fails.
 $("#signOut").addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
   $("#authStatus").textContent = error ? error.message : "Kamu sudah keluar.";
