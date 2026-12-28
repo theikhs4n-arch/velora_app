@@ -403,3 +403,28 @@ body.creator-mode .bottom-nav,body.standalone-mode .bottom-nav{display:flex!impo
 body.standalone-mode[data-page=explore] .category-nav{display:flex!important;max-width:1120px;margin:0 auto;padding:16px 0 4px;position:relative;z-index:2}
 body.standalone-mode[data-page=explore] .category-nav button{flex:0 0 auto}
 body.standalone-mode[data-page=explore] .bottom-nav{display:flex!important}
+
+/* VELORA Reader 2.0 */
+.detail{max-width:900px;margin:20px auto 60px}
+.detail>img{width:100%;max-height:340px;object-fit:cover;border-radius:24px;margin:18px 0}
+.toc-panel,.reader-workspace{border:1px solid var(--line);border-radius:22px;padding:20px;margin:22px 0;background:var(--surface)}
+.reader-section-heading,.reader-toolbar,.reader-chapter-nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.reader-section-heading h3{margin:5px 0 0}
+.reader-chapter-count,.reader-toolbar-label,.reading-kicker{font-size:11px;letter-spacing:1.2px;font-weight:800;color:var(--muted)}
+#chapterToc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-left:22px}
+#chapterToc button{width:100%;text-align:left;border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:12px;border-radius:12px}
+#chapterToc button.active{border-color:var(--gold);background:rgba(202,165,91,.12)}
+.reader-toolbar{padding-bottom:14px;border-bottom:1px solid var(--line)}
+.reader-tools{display:flex;gap:7px}
+.reader-tools button,.reader-chapter-nav button{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:11px;padding:9px 13px;font-weight:800}
+.reader-progress-track{height:4px;background:var(--line);border-radius:9px;margin:14px 0 0;overflow:hidden}
+#readerProgressFill{display:block;height:100%;width:0;background:var(--gold);transition:width .25s ease}
+.reader-paper{--reader-font-size:18px;background:#fffdf8;color:#332b27;border-radius:18px;padding:clamp(22px,5vw,54px);margin:18px 0;transition:background .2s,color .2s}
+.reader-paper.reader-night{background:#211c27;color:#eee7df}
+.reading-chapter{max-width:680px;margin:0 auto}
+.reading-chapter h3{font-family:'Playfair Display',serif;font-size:clamp(25px,4vw,34px);line-height:1.25;margin:10px 0 28px}
+.reading-chapter p{white-space:pre-wrap;font-size:var(--reader-font-size);line-height:1.95;letter-spacing:.01em}
+.reader-chapter-nav{border-top:1px solid var(--line);padding-top:15px}
+.reader-chapter-nav button:disabled{opacity:.35}
+.reader-chapter-nav span{font-size:12px;color:var(--muted);font-weight:700}
+@media(max-width:600px){#chapterToc{grid-template-columns:1fr}.toc-panel,.reader-workspace{padding:15px;border-radius:17px}.reader-chapter-nav button{font-size:11px;padding:9px}.reader-paper{padding:22px 18px}}
