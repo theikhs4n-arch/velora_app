@@ -439,11 +439,11 @@ function updateCreatorType(){
  $("#novelEditor").hidden=!isNovel;
  $("#comicEditor").hidden=!isComic;
  $("#mediaNotice").hidden=isNovel||isComic;
- $("#mediaNotice").textContent="Mode video masih dalam persiapan. Simpan sebagai draf; penerbitan dibuka setelah unggah dan pemutar video tersedia.";
+ $("#mediaNotice").textContent="Fitur unggah dan pemutar video sedang disiapkan. Untuk saat ini video belum dapat diterbitkan.";
  const publish=$("#submitWorkBtn");
- publish.disabled=!isNovel;
- publish.title=isNovel?"":"Penerbitan untuk format ini belum tersedia.";
- publish.textContent=isNovel?"Terbitkan karya":"Segera Hadir";
+ publish.disabled=t==="video";
+ publish.title=t==="video"?"Penerbitan video belum tersedia.": "Karya akan langsung terbit tanpa persetujuan admin.";
+ publish.textContent=t==="video"?"Segera Hadir":"Terbitkan karya";
 }
 let comicPreviewIndex=0;
 function renderComicPreview(){
@@ -525,8 +525,8 @@ async function persistCreatorWork(nextStatus){
  if(!session){$("#creatorStatus").textContent="Masuk ke akun Google terlebih dahulu untuk menyimpan karya ke akun.";openAuth();return;}
  const title=$("#workTitle").value.trim(),type=workType.value;
  if(!title){$("#workTitle").focus();return;}
- if(nextStatus==="published"&&type!=="novel"){
-  $("#creatorStatus").textContent="Penerbitan komik dan video belum dibuka. Simpan sebagai draf terlebih dahulu.";
+ if(nextStatus==="published"&&type==="video"){
+  $("#creatorStatus").textContent="Penerbitan video belum tersedia karena fitur unggah dan pemutar video belum selesai.";
   return;
  }
  if(type==="comic"&&!comicPages.length){$("#creatorStatus").textContent="Tambahkan minimal satu halaman komik sebelum menyimpan.";$("#comicEditor").scrollIntoView({behavior:"smooth",block:"center"});return;}
@@ -572,7 +572,7 @@ async function persistCreatorWork(nextStatus){
   if(index===null)drafts.unshift(item);else drafts[index]=item;
   saveDrafts();$("#creatorStudio").refreshCreatorMetrics?.();editingDraftIndex=null;$("#creatorForm").reset();chapterDrafts=[{title:"Bab 1",body:""}];renderChapters();resetComicPages();updateCreatorType();
   $("#saveDraftBtn").textContent="Simpan Draf ke Akun";$("#cancelEditDraft").hidden=true;
-  $("#creatorStatus").textContent=nextStatus==="published"?"Karya berhasil diterbitkan dan sekarang tersedia untuk dibaca.":"Draf berhasil disimpan ke akun VELORA.";
+  $("#creatorStatus").textContent=nextStatus==="published"?"Karya langsung diterbitkan tanpa menunggu persetujuan admin.":"Draf berhasil disimpan ke akun VELORA.";
  }catch(error){
   console.error("VELORA creator save:",error);
   $("#creatorStatus").textContent="Belum berhasil disimpan: "+(error.message||"Periksa pengaturan basis data.");
@@ -587,7 +587,7 @@ $("#draftList").addEventListener("click",async e=>{
   editingDraftIndex=Number(edit.dataset.editDraft);const d=drafts[editingDraftIndex];
   workType.value=d.type||"novel";resetComicPages(d.comicPages||[]);$("#workTitle").value=d.title||"";$("#workGenre").value=d.genre||"";$("#workSynopsis").value=d.synopsis||"";$("#workAgeRating").value=d.ageRating||"general";chapterDrafts=Array.isArray(d.chapters)&&d.chapters.length?d.chapters.map(ch=>({title:ch.title||"",body:ch.body||""})):[{title:"Bab 1",body:d.body||""}];renderChapters();$("#workCover").value="";
   updateCreatorType();$("#saveDraftBtn").textContent="Perbarui Draf";$("#cancelEditDraft").hidden=false;
-  $("#creatorStatus").textContent="Kamu sedang melanjutkan draf. Simpan untuk memperbarui perubahan.";
+  $("#creatorStatus").textContent="Kamu sedang mengedit karya. Simpan perubahan atau terbitkan langsung tanpa persetujuan admin.";
   $("#creatorStudio").scrollIntoView({behavior:"smooth",block:"start"});$("#workTitle").focus();return;
  }
  const del=e.target.closest("[data-delete-draft]");if(!del)return;
