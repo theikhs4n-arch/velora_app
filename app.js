@@ -174,10 +174,10 @@ async function loadUserProfile(){
 
 function applySession(currentSession) {
   session = currentSession || null;
-  $("#accountBtn").textContent = session ? "Akun ✓" : "Masuk";
-  document.body.classList.toggle("logged-out", !session);
-  $("#appShell").hidden = !session;
-  $("#auth").hidden = !!session;
+  $("#accountBtn").textContent = session ? "Akun ✓" : "Mode Tamu";
+  document.body.classList.remove("logged-out");
+  $("#appShell").hidden = false;
+  $("#auth").hidden = true;
   $("#authMethods").hidden = !!session;
   $("#signedInPanel").hidden = !session;
   $("#signOut").hidden = !session;
@@ -196,8 +196,9 @@ async function refreshSession() {
   applySession(data?.session || null);
 }
 function openAuth() {
-  if (session) { $("#auth").hidden = false; $("#auth").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  if (!session) { toast("Fitur akun sementara dinonaktifkan. VELORA dapat dijelajahi tanpa login."); return; }
   $("#auth").hidden = false;
+  $("#auth").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 function closeAuth() { if (!session) return; $("#auth").hidden = true; }
 let detailReturnPage="home";
@@ -813,10 +814,10 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
   } catch (error) {
     console.error("VELORA init:", error);
     $("#status").textContent = "Mode pratinjau: " + (error.message || "konfigurasi belum siap");
-    $("#accountBtn").disabled = true;
-    document.body.classList.add("logged-out");
-    $("#appShell").hidden = true;
-    $("#auth").hidden = false;
+    $("#accountBtn").textContent = "Mode Tamu";
+    document.body.classList.remove("logged-out");
+    $("#appShell").hidden = false;
+    $("#auth").hidden = true;
   }
   if (supabase) await loadStories();
   else { stories = demo; render(demo); }
