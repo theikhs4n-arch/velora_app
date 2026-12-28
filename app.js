@@ -11,6 +11,7 @@ let session = null;
 const DRAFTS_KEY='velora_creator_drafts_v1';
 let drafts=[];
 let editingDraftIndex=null;
+let chapterDrafts=[{title:"Bab 1",body:""}];
 try{drafts=JSON.parse(localStorage.getItem(DRAFTS_KEY)||'[]')}catch{drafts=[]}
 function renderDrafts(){
  const count=document.querySelector('#draftCount'),list=document.querySelector('#draftList');
@@ -19,6 +20,8 @@ function renderDrafts(){
  list.innerHTML=drafts.length?drafts.map((d,i)=>'<article class="draft-card"><div class="draft-info"><b>'+esc(d.title)+'</b><small>'+esc(d.typeLabel)+' · '+esc(d.genre||'Tanpa genre')+' · Draf tersimpan</small></div><div class="draft-actions"><button type="button" data-edit-draft="'+i+'">Lanjutkan</button><button type="button" data-delete-draft="'+i+'">Hapus</button></div></article>').join(''):'<p class="empty-drafts">Belum ada draf. Karya pertamamu bisa dimulai sekarang.</p>';
 }
 function saveDrafts(){localStorage.setItem(DRAFTS_KEY,JSON.stringify(drafts));renderDrafts();}
+function collectChapters(){return [...document.querySelectorAll(".chapter-editor-item")].map((block,i)=>({title:block.querySelector("[data-chapter-title]").value.trim()||("Bab "+(i+1)),body:block.querySelector("[data-chapter-body]").value.trim()}));}
+function renderChapters(){const host=$("#chapterEditorList");if(!host)return;host.innerHTML=chapterDrafts.map((ch,i)=>'<section class="chapter-editor-item"><div class="chapter-editor-head"><b>Bab '+(i+1)+'</b>'+(i?'<button type="button" class="chapter-remove" data-remove-chapter="'+i+'">Hapus bab</button>':'')+'</div><label>Judul bab</label><input data-chapter-title maxlength="120" value="'+esc(ch.title)+'" placeholder="Judul bab '+(i+1)+'"><label>Isi bab</label><textarea data-chapter-body rows="9" placeholder="Mulai menulis bab '+(i+1)+'...">'+esc(ch.body)+'</textarea></section>').join("");}
 const demo = [
   { id: "demo-romance", title: "Kontrak Pernikahan Rahasia", kind: "comic", genre: ["Romantis", "Drama"], synopsis: "Contoh cerita untuk pratinjau VELORA.", cover_path: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600", rating: "4.9" },
   { id: "demo-fantasy", title: "Warisan Sang Naga", kind: "comic", genre: ["Fantasi"], synopsis: "Contoh cerita fantasi untuk pratinjau.", cover_path: "https://images.unsplash.com/photo-1518709594023-6eab9bab7b23?w=600", rating: "4.8" },
@@ -209,18 +212,17 @@ async function persistCreatorWork(nextStatus){
    const {data,error}=await supabase.from("works").insert(payload).select("id,slug,title,kind,genre,status,cover_url").single();
    if(error)throw error;saved=data;
   }
+  let chapters=[];
   if(type==="novel"){
-   const body=$("#workBody").value.trim();
-   if(body){
-    const {error}=await supabase.from("work_chapters").upsert({
-     work_id:saved.id,chapter_number:1,title:"Bab 1",body,status:nextStatus==="published"?"published":"draft"
-    },{onConflict:"work_id,chapter_number"});
-    if(error)throw error;
-   }
+   chapters=collectChapters().filter(ch=>ch.body);
+   if(!chapters.length)throw new Error("Isi minimal satu bab sebelum menyimpan atau menerbitkan.");
+   const rows=chapters.map((ch,i)=>({work_id:saved.id,chapter_number:i+1,title:ch.title,body:ch.body,status:nextStatus==="published"?"published":"draft"}));
+   const {error}=await supabase.from("work_chapters").upsert(rows,{onConflict:"work_id,chapter_number"});
+   if(error)throw error;
   }
-  const item={cloudId:saved.id,slug:saved.slug,title:saved.title,type:saved.kind,typeLabel:type==="novel"?"Novel":type==="comic"?"Komik":"Video",genre:$("#workGenre").value.trim(),synopsis:$("#workSynopsis").value.trim(),body:type==="novel"?$("#workBody").value:"",coverUrl:saved.cover_url,status:saved.status,savedAt:new Date().toISOString()};
+  const item={cloudId:saved.id,slug:saved.slug,title:saved.title,type:saved.kind,typeLabel:type==="novel"?"Novel":type==="comic"?"Komik":"Video",genre:$("#workGenre").value.trim(),synopsis:$("#workSynopsis").value.trim(),body:chapters[0]?.body||"",chapters,coverUrl:saved.cover_url,status:saved.status,savedAt:new Date().toISOString()};
   if(index===null)drafts.unshift(item);else drafts[index]=item;
-  saveDrafts();editingDraftIndex=null;$("#creatorForm").reset();updateCreatorType();
+  saveDrafts();editingDraftIndex=null;$("#creatorForm").reset();chapterDrafts=[{title:"Bab 1",body:""}];renderChapters();updateCreatorType();
   $("#saveDraftBtn").textContent="Simpan Draf ke Akun";$("#cancelEditDraft").hidden=true;
   $("#creatorStatus").textContent=nextStatus==="published"?"Karya berhasil diterbitkan dan sekarang tersedia untuk dibaca.":"Draf berhasil disimpan ke akun VELORA.";
  }catch(error){
@@ -233,7 +235,7 @@ $("#draftList").addEventListener("click",e=>{
  const edit=e.target.closest("[data-edit-draft]");
  if(edit){
   editingDraftIndex=Number(edit.dataset.editDraft);const d=drafts[editingDraftIndex];
-  workType.value=d.type||"novel";$("#workTitle").value=d.title||"";$("#workGenre").value=d.genre||"";$("#workSynopsis").value=d.synopsis||"";$("#workBody").value=d.body||"";$("#workCover").value="";
+  workType.value=d.type||"novel";$("#workTitle").value=d.title||"";$("#workGenre").value=d.genre||"";$("#workSynopsis").value=d.synopsis||"";chapterDrafts=Array.isArray(d.chapters)&&d.chapters.length?d.chapters.map(ch=>({title:ch.title||"",body:ch.body||""})):[{title:"Bab 1",body:d.body||""}];renderChapters();$("#workCover").value="";
   updateCreatorType();$("#saveDraftBtn").textContent="Perbarui Draf";$("#cancelEditDraft").hidden=false;
   $("#creatorStatus").textContent="Kamu sedang melanjutkan draf. Simpan untuk memperbarui perubahan.";
   $("#creatorStudio").scrollIntoView({behavior:"smooth",block:"start"});$("#workTitle").focus();return;
@@ -252,19 +254,21 @@ async function loadCreatorWorks(){
  if(error){$("#creatorStatus").textContent="Belum dapat memuat karya akun: "+error.message;return;}
  const works=data||[];
  const workIds=works.map(w=>w.id);
- let chapterBodies={};
+ let chaptersByWork={};
  if(workIds.length){
-  const {data:chapters,error:chapterError}=await supabase.from("work_chapters").select("work_id,body,chapter_number").in("work_id",workIds).order("chapter_number",{ascending:true});
+  const {data:chapters,error:chapterError}=await supabase.from("work_chapters").select("work_id,body,title,chapter_number,status").in("work_id",workIds).order("chapter_number",{ascending:true});
   if(chapterError){$("#creatorStatus").textContent="Karya dimuat, tetapi isi bab belum bisa dibaca: "+chapterError.message;return;}
-  for(const chapter of (chapters||[])){if(chapter.chapter_number===1&&!chapterBodies[chapter.work_id])chapterBodies[chapter.work_id]=chapter.body||"";}
+  for(const chapter of (chapters||[])){(chaptersByWork[chapter.work_id] ||= []).push({title:chapter.title||("Bab "+chapter.chapter_number),body:chapter.body||"",status:chapter.status});}
  }
- const cloud=works.map(w=>({cloudId:w.id,slug:w.slug,title:w.title,type:w.kind,typeLabel:w.kind==="novel"?"Novel":w.kind==="comic"?"Komik":"Video",genre:(w.genre||[]).join(", "),synopsis:w.synopsis||"",body:chapterBodies[w.id]||"",coverUrl:w.cover_url,status:w.status,savedAt:w.updated_at}));
+ const cloud=works.map(w=>({cloudId:w.id,slug:w.slug,title:w.title,type:w.kind,typeLabel:w.kind==="novel"?"Novel":w.kind==="comic"?"Komik":"Video",genre:(w.genre||[]).join(", "),synopsis:w.synopsis||"",chapters:chaptersByWork[w.id]||[],body:chaptersByWork[w.id]?.[0]?.body||"",coverUrl:w.cover_url,status:w.status,savedAt:w.updated_at}));
  const localOnly=drafts.filter(d=>!d.cloudId);
  drafts=[...cloud,...localOnly];saveDrafts();
  $("#creatorStatus").textContent="Karya akun berhasil dimuat. Draf tersimpan aman di basis data.";
 }
 
-renderDrafts();updateCreatorType();
+$("#addChapterBtn").addEventListener("click",()=>{chapterDrafts=collectChapters();chapterDrafts.push({title:"Bab "+(chapterDrafts.length+1),body:""});renderChapters();});
+$("#chapterEditorList").addEventListener("click",e=>{const btn=e.target.closest("[data-remove-chapter]");if(!btn)return;chapterDrafts=collectChapters();chapterDrafts.splice(Number(btn.dataset.removeChapter),1);if(!chapterDrafts.length)chapterDrafts=[{title:"Bab 1",body:""}];renderChapters();});
+renderDrafts();renderChapters();updateCreatorType();
 document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListener("click", async () => {
   if (button.dataset.tab === "account") { openAuth(); return; }
   if (button.dataset.tab === "creator") { $("#library").hidden=true; $("#detail").hidden=true; $("#creatorStudio").hidden=false; renderDrafts(); loadCreatorWorks(); $("#creatorStudio").scrollIntoView({behavior:"smooth",block:"start"}); return; }
