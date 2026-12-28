@@ -167,7 +167,7 @@ async function refreshSession() {
     $("#signedInPanel").hidden = !session;
     $("#signOut").hidden = !session;
     $("#signedInIdentity").textContent = session ? (session.user.email || session.user.phone || "Pengguna VELORA") : "";
-    if (session) { $("#authStatus").textContent = ""; loadContinueReading(); loadUserProfile(); }
+    if (session) { $("#authStatus").textContent = ""; loadContinueReading(); loadUserProfile(); refreshNotificationBadge(); }
   });
 }
 function openAuth() {
@@ -557,13 +557,46 @@ renderDrafts();renderChapters();updateCreatorType();
  studio.refreshCreatorMetrics=refreshMetrics;
  showView("dashboard");
 })();
+async function loadNotifications(){
+ if(!session||!supabase)return;
+ const status=$("#notificationStatus"),host=$("#notificationList");
+ status.textContent="Memuat notifikasi...";
+ const {data,error}=await supabase.from("notifications").select("id,kind,message,created_at,read_at,work_id,works(title)").eq("user_id",session.user.id).order("created_at",{ascending:false}).limit(50);
+ if(error){status.textContent="Notifikasi belum dapat dimuat. Jalankan SQL migrasi VELORA v70 di Supabase terlebih dahulu.";host.innerHTML="<p class=\"notification-empty\">"+esc(error.message)+"</p>";return;}
+ const rows=data||[],unread=rows.filter(n=>!n.read_at).length;
+ updateNotificationBadge(unread);
+ status.textContent=rows.length?rows.length+" notifikasi terakhir":"Belum ada notifikasi";
+ host.innerHTML=rows.length?rows.map(n=>'<article class="notification-item '+(n.read_at?"":"unread")+'" data-notification-id="'+esc(n.id)+'"><span class="notification-icon">'+({like:"♥",comment:"▤",follow:"＋"}[n.kind]||"✦")+'</span><div class="notification-copy"><b>'+esc(n.message)+'</b>'+(n.works?.title?'<small>Karya: '+esc(n.works.title)+'</small>':"")+'<time>'+new Date(n.created_at).toLocaleString("id-ID")+"</time></div>"+(n.read_at?"":'<span class="notification-unread-dot" aria-label="Belum dibaca"></span>')+"</article>").join(""):'<div class="notification-empty">Belum ada aktivitas baru. Suka, komentar, dan pengikut baru akan muncul di sini.</div>';
+}
+function updateNotificationBadge(count){
+ const badge=$("#notificationBadge");if(!badge)return;const n=Number(count)||0;badge.textContent=n>99?"99+":String(n);badge.hidden=n===0;
+}
+async function refreshNotificationBadge(){
+ if(!session||!supabase){updateNotificationBadge(0);return;}
+ const {count,error}=await supabase.from("notifications").select("id",{count:"exact",head:true}).eq("user_id",session.user.id).is("read_at",null);
+ if(!error)updateNotificationBadge(count||0);
+}
+async function markAllNotificationsRead(){
+ if(!session)return;
+ const btn=$("#markAllNotifications");btn.disabled=true;
+ const {error}=await supabase.from("notifications").update({read_at:new Date().toISOString()}).eq("user_id",session.user.id).is("read_at",null);
+ if(error)$("#notificationStatus").textContent="Gagal memperbarui notifikasi: "+error.message;
+ else await loadNotifications();
+ btn.disabled=false;
+}
+$("#notificationBtn").addEventListener("click",async()=>{
+ if(!session){openAuth();return;}
+ document.querySelectorAll("[data-tab]").forEach(item=>item.classList.remove("active"));
+ openStandalonePage("notifications","Notifikasi");$("#notifications").hidden=false;await loadNotifications();
+});
+$("#markAllNotifications").addEventListener("click",markAllNotificationsRead);
 function openStandalonePage(page,title){
  document.body.classList.remove("creator-mode");
  document.body.classList.add("standalone-mode");
  document.body.dataset.page=page;
  $("#pageTopline").hidden=false;
  $("#pageTitle").textContent=title;
- $("#creatorStudio").hidden=true;$("#userProfile").hidden=true;$("#library").hidden=true;$("#detail").hidden=true;
+ $("#creatorStudio").hidden=true;$("#userProfile").hidden=true;$("#library").hidden=true;$("#detail").hidden=true;$("#notifications").hidden=true;
  if(page==="home"){$("#pageTopline").hidden=true;document.body.classList.remove("standalone-mode");delete document.body.dataset.page;}
 }
 $("#pageBack").addEventListener("click",()=>{
@@ -580,6 +613,7 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
  $("#auth").hidden=true;
  $("#detail").hidden=true;
  $("#library").hidden=true;
+ $("#notifications").hidden=true;
  $("#creatorStudio").hidden=true;
  document.body.classList.remove("creator-mode");
  $("#userProfile").hidden=true;
