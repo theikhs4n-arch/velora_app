@@ -134,3 +134,13 @@ body:not(.logged-out){max-width:none;padding:0 28px 118px;background:radial-grad
  #catalog.story-grid,#recommendGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 }
 @media(prefers-reduced-motion:reduce){.hero-track{scroll-behavior:auto}}
+
+/* Each hero slide uses its own published story artwork */
+.hero-slide{
+ background-image:
+  linear-gradient(90deg,rgba(9,4,18,.96) 0%,rgba(14,6,24,.84) 40%,rgba(14,6,24,.08) 100%),
+  linear-gradient(0deg,rgba(9,4,18,.32),transparent 55%),
+  var(--slide-cover, url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1800&auto=format&fit=crop&q=85'))!important;
+ background-size:cover!important;
+ background-position:center!important;
+}
