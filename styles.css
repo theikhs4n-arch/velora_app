@@ -321,3 +321,11 @@ body.logged-out #googleLogin:disabled{opacity:.75;cursor:wait}
 .author-follow-row button.active{background:#7C3AED;border-color:#7C3AED;color:#fff}
 .author-follow-row button:disabled{opacity:.6}
 #followStatus{margin-top:8px}
+
+/* Continue reading home card */
+.continue-section{padding:18px 0 22px}
+.continue-card{display:flex;align-items:center;gap:14px;width:100%;padding:12px;text-align:left;border:1px solid #49336A;border-radius:14px;background:#1A0F2E;color:#F5F0FF}
+.continue-card img{width:62px;height:82px;object-fit:cover;border-radius:9px;background:#12091F}
+.continue-card span{display:flex;flex-direction:column;gap:6px}
+.continue-card small{color:#A99BC2}
+.continue-card em{font-style:normal;color:#D4AF37;font-size:12px}
