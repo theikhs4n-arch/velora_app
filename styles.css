@@ -503,3 +503,7 @@ body.standalone-mode[data-page=explore] .bottom-nav{display:flex!important}
 .studio-comment-row b{font-size:.83rem;color:#e9d5ad}
 .studio-comment-row p{margin:5px 0;font-size:.88rem;line-height:1.45;overflow-wrap:anywhere}
 .studio-comment-row small{font-size:.7rem;color:var(--muted,#aaa)}
+
+/* VELORA v69 — creator activity feed */
+.studio-activity-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px}.studio-activity-head h3{font-size:.95rem;margin:0}.studio-activity-head span{font-size:.72rem;color:var(--muted,#aaa)}
+.studio-activity-row{display:flex;gap:11px;padding:12px 0;border-top:1px solid rgba(255,255,255,.07)}.studio-activity-icon{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;color:#f0d49b;background:rgba(173,132,65,.16);border:1px solid rgba(201,169,96,.25);font-weight:800}.studio-activity-row>div{min-width:0}.studio-activity-row b{font-size:.82rem;color:#ead8b8}.studio-activity-row p{margin:4px 0;font-size:.82rem;overflow-wrap:anywhere}.studio-activity-row small{font-size:.69rem;color:var(--muted,#aaa)}
