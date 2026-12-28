@@ -181,6 +181,7 @@ function closeStoryDetail(){
  const page=detailReturnPage||"home";
  if(page==="library"){openStandalonePage("library","Koleksi Saya");$("#library").hidden=false;}
  else if(page==="explore"){openStandalonePage("explore","Jelajah Cerita");$("#searchBox").hidden=false;}
+ else if(page==="publicCreator"){openStandalonePage("publicCreator","Profil Kreator");$("#publicCreator").hidden=false;}
  else {openStandalonePage("home","VELORA");$("#searchBox").hidden=true;}
  window.scrollTo({top:0,behavior:"smooth"});
 }
