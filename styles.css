@@ -560,3 +560,12 @@ body.standalone-mode[data-page=publicCreator] #publicCreator{display:block!impor
 #publicCreatorStatus{min-height:18px;color:var(--muted);font-size:12px}
 .public-creator-page h3{font:700 23px 'Playfair Display',serif;margin:26px 0 16px}
 @media(max-width:480px){.public-creator-hero{align-items:flex-start}.public-creator-avatar{width:60px;height:60px;flex-basis:60px;border-radius:19px;font-size:27px}.public-creator-page{padding:18px 14px}}
+
+/* VELORA v74 — creator writing workspace */
+.chapter-writing-summary{margin:4px 0 14px;padding:10px 13px;border:1px solid rgba(201,169,96,.2);border-radius:11px;background:rgba(185,138,67,.07);color:#e5c98f;font-size:12px;font-weight:650;letter-spacing:.1px}
+.chapter-writing-stats{display:block;margin:7px 0 3px;text-align:right;color:var(--muted,#aaa);font-size:11px}
+.chapter-editor-item textarea[data-chapter-body]{min-height:220px;line-height:1.75;resize:vertical}
+.chapter-editor-item{padding:16px;border:1px solid rgba(201,169,234,.15);border-radius:15px;background:rgba(255,255,255,.018);margin-bottom:13px}
+.chapter-editor-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.chapter-editor-head>b{color:#e7ca94;font-size:13px}
+.chapter-remove{border:1px solid rgba(210,110,110,.28);border-radius:9px;background:rgba(150,50,50,.1);color:#e9a5a5;padding:7px 10px;font-size:11px}
