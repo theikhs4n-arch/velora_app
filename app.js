@@ -813,6 +813,19 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
   }
   return;
  }
+ if(tab==="write"){
+  document.body.classList.remove("standalone-mode");
+  delete document.body.dataset.page;
+  $("#pageTopline").hidden=true;
+  document.body.classList.add("creator-mode");
+  $("#creatorStudio").hidden=false;
+  renderDrafts();
+  if(session){await loadCreatorWorks();await loadCreatorProfile();$("#creatorStudio").refreshCreatorMetrics?.();}
+  else {const note=$("#creatorStatus");if(note)note.textContent="Mode tamu: masuk untuk menyimpan dan menerbitkan karya."}
+  $("#creatorStudio").showCreatorView?.("write");
+  window.scrollTo({top:0,behavior:"smooth"});
+  return;
+ }
  if(tab==="creator"){
   document.body.classList.remove("standalone-mode");
   delete document.body.dataset.page;
