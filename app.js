@@ -131,7 +131,7 @@ function buildFeaturedCarousel(){
   track.scrollTo({left:index*track.clientWidth,behavior:"smooth"});
  };
 }
-document.querySelectorAll(".quick-menu [data-quick]").forEach(button=>button.addEventListener("click",()=>{
+document.querySelectorAll(".quick-menu [data-quick], .category-nav [data-quick]").forEach(button=>button.addEventListener("click",()=>{
  const action=button.dataset.quick;
  if(action==="popular"){activeKind="ranking";applyStoryFilters();$("#explore").scrollIntoView({behavior:"smooth"});return;}
  if(action==="latest"){activeKind="all";applyStoryFilters();$("#explore").scrollIntoView({behavior:"smooth"});return;}
