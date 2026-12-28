@@ -2,7 +2,7 @@
   "name": "VELORA — Enter a World of Stories",
   "short_name": "VELORA",
   "start_url": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "background_color": "#220D39",
   "theme_color": "#220D39",
   "icons": [
@@ -12,5 +12,8 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "orientation": "any",
+  "scope": "./",
+  "description": "Baca, tulis, dan jelajahi dunia cerita VELORA."
 }
