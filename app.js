@@ -49,9 +49,10 @@ function render(items) {
   $("#catalog").innerHTML = items.map((story) => {
     const kind=({novel:"NOVEL",comic:"KOMIK",video:"VIDEO"}[story.kind]||"CERITA");
     const genres=(story.genre||[]).slice(0,2).map(genreIndonesia).join(" · ");
+    const popularity=story.likeCount||0;
     return `
     <article class="discovery-card" data-id="${esc(story.id)}" tabindex="0" role="button" aria-label="Buka cerita ${esc(story.title)}">
-      <div class="discovery-cover"><img loading="lazy" src="${esc(cover(story))}" alt="Sampul ${esc(story.title)}"><span class="discovery-kind">${kind}</span><span class="discovery-open">BACA CERITA ↗</span></div>
+      <div class="discovery-cover"><img loading="lazy" src="${esc(cover(story))}" alt="Sampul ${esc(story.title)}"><span class="discovery-kind">${kind}</span>${activeKind==="ranking"?`<span class="discovery-popularity">♥ ${popularity} suka</span>`:""}<span class="discovery-open">BACA CERITA ↗</span></div>
       <div class="discovery-copy"><span class="discovery-genre">${esc(genres||"Karya VELORA")}</span><h3>${esc(story.title)}</h3><p>${esc(story.synopsis||"Temukan kisah selengkapnya di VELORA.")}</p><span class="discovery-link">Jelajahi cerita <b>→</b></span></div>
     </article>`;
   }).join("") || '<div class="discovery-empty"><b>Belum ada cerita di kategori ini.</b><span>Coba kategori lain atau hapus filter pencarian.</span></div>';
@@ -65,7 +66,7 @@ function applyStoryFilters(){
   const queryOk=!query||(story.title+" "+(story.synopsis||"")+" "+(story.genre||[]).join(" ")+" "+(story.kind||"")).toLowerCase().includes(query);
   return kindOk&&genreOk&&queryOk;
  });
- render(activeKind==="ranking"?[...filtered].sort((a,b)=>Number(b.rating||0)-Number(a.rating||0)):filtered);
+ render(activeKind==="ranking"?[...filtered].sort((a,b)=>(b.likeCount||0)-(a.likeCount||0)):filtered);
 }
 function populateGenreFilter(){
  const select=$("#genreFilter");if(!select)return;
@@ -73,6 +74,18 @@ function populateGenreFilter(){
  const genres=[...new Set(stories.flatMap(s=>s.genre||[]))].sort((a,b)=>a.localeCompare(b,"id"));
  select.innerHTML='<option value="">Semua Genre</option>'+genres.map(g=>'<option value="'+esc(String(g).toLowerCase())+'">'+esc(genreIndonesia(g))+'</option>').join("");
  select.value=current;
+}
+
+async function loadPopularity(){
+ const ids=stories.filter(w=>!String(w.id).startsWith("demo-")).map(w=>w.id);
+ const counts={};
+ if(ids.length){
+  const {data,error}=await supabase.from("work_likes").select("work_id").in("work_id",ids);
+  if(error){console.warn("VELORA popularity:",error.message);return false;}
+  for(const row of (data||[]))counts[row.work_id]=(counts[row.work_id]||0)+1;
+ }
+ stories=stories.map(work=>({...work,likeCount:counts[work.id]||0}));
+ return true;
 }
 
 async function loadStories() {
@@ -84,12 +97,12 @@ async function loadStories() {
     if (error) throw error;
     stories = (data || []).map(work => ({...work, cover_path:work.cover_url, rating:"Baru"}));
     $("#status").textContent = stories.length ? "Karya kreator berhasil dimuat." : "Belum ada cerita yang diterbitkan.";
-    populateGenreFilter();applyStoryFilters();loadRecommendations();
+    await loadPopularity();populateGenreFilter();applyStoryFilters();loadRecommendations();
   } catch (error) {
     console.error("VELORA stories:", error);
     stories = demo;
     $("#status").textContent = "Mode pratinjau aktif. Basis data belum siap: " + (error.message || "koneksi gagal");
-    populateGenreFilter();applyStoryFilters();loadRecommendations();
+    await loadPopularity();populateGenreFilter();applyStoryFilters();loadRecommendations();
   }
 }
 
