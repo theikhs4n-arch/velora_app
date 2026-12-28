@@ -101,7 +101,7 @@ async function showDetail(story) {
    status.textContent=chapters.length+" bab tersedia.";
    toc.innerHTML=chapters.map((ch,i)=>'<li><button type="button" data-read-chapter="'+i+'">'+esc(ch.title||("Bab "+ch.chapter_number))+'</button></li>').join("");
    const readChapter=async(index)=>{const ch=chapters[index];reader.innerHTML='<section class="reading-chapter"><h3>'+esc(ch.title||("Bab "+ch.chapter_number))+'</h3><p style="white-space:pre-wrap;line-height:1.8">'+esc(ch.body)+'</p></section>';toc.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===index));if(session){const {error}=await supabase.from("reading_progress").upsert({user_id:session.user.id,work_id:story.id,chapter_id:ch.id,position:0,updated_at:new Date().toISOString()},{onConflict:"user_id,work_id"});if(error)console.warn("Progress baca tidak tersimpan:",error.message);}};
-   toc.addEventListener("click",e=>{const b=e.target.closest("[data-read-chapter]");if(b)readChapter(Number(b.dataset.readChapter));});readChapter(0);
+   toc.addEventListener("click",e=>{const b=e.target.closest("[data-read-chapter]");if(b)readChapter(Number(b.dataset.readChapter));});let resumeIndex=0;if(session){const {data:progress}=await supabase.from("reading_progress").select("chapter_id").eq("user_id",session.user.id).eq("work_id",story.id).maybeSingle();if(progress?.chapter_id){const found=chapters.findIndex(ch=>ch.id===progress.chapter_id);if(found>=0)resumeIndex=found;}}readChapter(resumeIndex);
   }
   const {data:work}=await supabase.from("works").select("creator_id").eq("id",story.id).maybeSingle();
   if(work?.creator_id){
