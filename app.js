@@ -173,7 +173,7 @@ async function loadRecommendations(){
  }
  const weights=preferred.reduce((map,g)=>{map[g]=(map[g]||0)+1;return map;},{});
  const scored=stories.map((work,index)=>({...work,_score:(work.genre||[]).reduce((n,g)=>n+(weights[String(g).toLowerCase()]||0),0),_index:index}))
-  .sort((a,b)=>b._score-a._score||a._index-b._index).slice(0,6);
+  .sort((a,b)=>b._score-a._score||a._index-b._index);
  if(!scored.length){section.hidden=true;return;}
  const personalized=preferred.length>0&&scored.some(w=>w._score>0);
  $("#recommendEyebrow").textContent=personalized?"SESUAI MINAT BACA":"PILIHAN VELORA";
