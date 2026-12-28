@@ -140,8 +140,13 @@ async function showDetail(story) {
  $("#detail").hidden=false;
  $("#detail").innerHTML=`
   <article class="detail"><button id="closeDetail">‹ Kembali</button><img src="${esc(cover(story))}" alt=""><small>${esc((story.kind||"CERITA").toUpperCase())}</small><h2>${esc(story.title)}</h2><p>${esc(story.synopsis||"Sinopsis belum tersedia.")}</p>
-   <section class="toc-panel"><h3>Daftar Isi</h3><p id="tocStatus">Memuat daftar bab...</p><ol id="chapterToc"></ol></section>
-   <div id="storyReading"><p>Pilih bab untuk mulai membaca.</p></div>
+   <section class="toc-panel"><div class="reader-section-heading"><div><span class="eyebrow muted">PERJALANAN CERITA</span><h3>Daftar Isi</h3></div><span class="reader-chapter-count" id="readerChapterCount"></span></div><p id="tocStatus">Memuat daftar bab...</p><ol id="chapterToc"></ol></section>
+   <section class="reader-workspace">
+    <div class="reader-toolbar"><span class="reader-toolbar-label">TAMPILAN BACA</span><div class="reader-tools"><button type="button" id="readerSmaller" aria-label="Perkecil teks">A−</button><button type="button" id="readerLarger" aria-label="Perbesar teks">A+</button><button type="button" id="readerTheme" aria-label="Ubah tema baca">☾</button></div></div>
+    <div class="reader-progress-track"><span id="readerProgressFill"></span></div>
+    <div id="storyReading" class="reader-paper"><p>Pilih bab untuk mulai membaca.</p></div>
+    <div class="reader-chapter-nav"><button type="button" id="readerPrev" disabled>← Bab sebelumnya</button><span id="readerChapterLabel">Pilih bab</span><button type="button" id="readerNext" disabled>Bab berikutnya →</button></div>
+   </section>
    <section class="author-panel" id="authorPanel" hidden><span class="eyebrow">TENTANG PENULIS</span><h3 id="authorName"></h3><p id="authorBio"></p><div class="author-follow-row"><span id="followCount">0 pengikut</span><button id="followCreator" type="button">＋ Ikuti Penulis</button></div><p id="followStatus" aria-live="polite"></p></section>
    <section class="engagement-panel"><div class="engagement-actions"><button id="likeStory" type="button">♡ Suka <span id="likeCount">0</span></button><button id="saveStory" type="button">＋ Simpan ke Koleksi</button></div><p id="engagementStatus" aria-live="polite"></p><div class="report-row"><button type="button" id="openReport">Laporkan Cerita</button></div><form id="reportForm" hidden><label for="reportReason">Alasan laporan</label><select id="reportReason" required><option value="">Pilih alasan</option><option>Konten tidak pantas</option><option>Hak cipta</option><option>Spam atau penipuan</option><option>Informasi menyesatkan</option><option>Lainnya</option></select><textarea id="reportDetails" rows="2" maxlength="1000" placeholder="Keterangan tambahan (opsional)"></textarea><button type="submit">Kirim Laporan</button><p id="reportStatus" aria-live="polite"></p></form><h3>Diskusi Pembaca</h3><div id="commentList"><p>Memuat komentar...</p></div><form id="commentForm"><textarea id="commentBody" rows="3" maxlength="2000" placeholder="Tulis komentar yang sopan..."></textarea><button type="submit">Kirim Komentar</button></form><p id="commentStatus" aria-live="polite"></p></section><div style="clear:both"></div></article>`;
  $("#closeDetail").onclick=()=>{$("#detail").hidden=true;};
@@ -153,7 +158,25 @@ async function showDetail(story) {
   else{
    status.textContent=chapters.length+" bab tersedia.";
    toc.innerHTML=chapters.map((ch,i)=>'<li><button type="button" data-read-chapter="'+i+'">'+esc(ch.title||("Bab "+ch.chapter_number))+'</button></li>').join("");
-   const readChapter=async(index)=>{const ch=chapters[index];reader.innerHTML='<section class="reading-chapter"><h3>'+esc(ch.title||("Bab "+ch.chapter_number))+'</h3><p style="white-space:pre-wrap;line-height:1.8">'+esc(ch.body)+'</p></section>';toc.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===index));if(session){const {error}=await supabase.from("reading_progress").upsert({user_id:session.user.id,work_id:story.id,chapter_id:ch.id,position:0,updated_at:new Date().toISOString()},{onConflict:"user_id,work_id"});if(error)console.warn("Progress baca tidak tersimpan:",error.message);}};
+   let currentChapterIndex=0,readerFontSize=18,readerDark=false;
+   const paintReader=()=>{reader.style.setProperty("--reader-font-size",readerFontSize+"px");reader.classList.toggle("reader-night",readerDark);$("#readerTheme").textContent=readerDark?"☀":"☾";};
+   const readChapter=async(index)=>{
+    if(index<0||index>=chapters.length)return;
+    currentChapterIndex=index;const ch=chapters[index];
+    reader.innerHTML='<section class="reading-chapter"><span class="reading-kicker">BAB '+esc(ch.chapter_number)+'</span><h3>'+esc(ch.title||("Bab "+ch.chapter_number))+'</h3><p>'+esc(ch.body)+'</p></section>';
+    toc.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===index));
+    $("#readerChapterCount").textContent=(index+1)+" / "+chapters.length+" bab";
+    $("#readerChapterLabel").textContent="Bab "+(index+1)+" dari "+chapters.length;
+    $("#readerProgressFill").style.width=((index+1)/chapters.length*100)+"%";
+    $("#readerPrev").disabled=index===0;$("#readerNext").disabled=index===chapters.length-1;
+    paintReader();reader.scrollIntoView({behavior:"smooth",block:"start"});
+    if(session){const {error}=await supabase.from("reading_progress").upsert({user_id:session.user.id,work_id:story.id,chapter_id:ch.id,position:0,updated_at:new Date().toISOString()},{onConflict:"user_id,work_id"});if(error)console.warn("Progress baca tidak tersimpan:",error.message);}
+   };
+   $("#readerSmaller").onclick=()=>{readerFontSize=Math.max(15,readerFontSize-1);paintReader();};
+   $("#readerLarger").onclick=()=>{readerFontSize=Math.min(25,readerFontSize+1);paintReader();};
+   $("#readerTheme").onclick=()=>{readerDark=!readerDark;paintReader();};
+   $("#readerPrev").onclick=()=>readChapter(currentChapterIndex-1);
+   $("#readerNext").onclick=()=>readChapter(currentChapterIndex+1);
    toc.addEventListener("click",e=>{const b=e.target.closest("[data-read-chapter]");if(b)readChapter(Number(b.dataset.readChapter));});let resumeIndex=0;if(session){const {data:progress}=await supabase.from("reading_progress").select("chapter_id").eq("user_id",session.user.id).eq("work_id",story.id).maybeSingle();if(progress?.chapter_id){const found=chapters.findIndex(ch=>ch.id===progress.chapter_id);if(found>=0)resumeIndex=found;}}readChapter(resumeIndex);
   }
   const {data:work}=await supabase.from("works").select("creator_id").eq("id",story.id).maybeSingle();
