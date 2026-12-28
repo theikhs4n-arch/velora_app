@@ -452,3 +452,21 @@ body.standalone-mode[data-page=explore] .bottom-nav{display:flex!important}
 .discovery-empty b,.discovery-empty span{display:block}.discovery-empty b{color:var(--text);margin-bottom:6px}
 @media(max-width:850px){.story-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.discovery-cover{height:205px}}
 @media(max-width:520px){.story-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.discovery-card{border-radius:14px}.discovery-cover{height:165px}.discovery-copy{padding:12px}.discovery-copy h3{font-size:16px}.discovery-copy p{font-size:11px;min-height:52px}.discovery-note{padding:12px}.discovery-note small{font-size:10px}}
+
+/* Creator Studio Insights */
+.studio-insights{margin:24px 0;padding:22px;border:1px solid var(--line);border-radius:22px;background:var(--surface)}
+.studio-insights-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.studio-insights-head h2{font-family:'Playfair Display',serif;margin:5px 0 16px;font-size:24px}
+#studioInsightStatus{font-size:10px;color:var(--muted);text-align:right}
+.studio-engagement-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.studio-engagement-grid article{padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.studio-engagement-grid small,.studio-engagement-grid strong{display:block}
+.studio-engagement-grid small{font-size:11px;color:var(--muted)}
+.studio-engagement-grid strong{font-size:25px;margin-top:6px}
+.studio-top-works{margin-top:20px}
+.studio-work-list-title{font-size:12px;font-weight:800;margin-bottom:8px}
+.studio-work-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.studio-work-row b,.studio-work-row small{display:block}
+.studio-work-row b{font-size:13px}
+.studio-work-row small,.studio-work-date{font-size:10px;color:var(--muted);margin-top:4px}
+@media(max-width:560px){.studio-insights{padding:15px}.studio-engagement-grid{gap:7px}.studio-engagement-grid article{padding:11px}.studio-engagement-grid strong{font-size:21px}.studio-insights-head{align-items:flex-start;flex-direction:column}#studioInsightStatus{text-align:left}}
