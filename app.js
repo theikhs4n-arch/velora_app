@@ -104,6 +104,9 @@ async function loadUserProfile(){
  if(!session)return;
  $("#profileEmail").textContent=session.user.email||"Akun Google";
  $("#profileSince").textContent="Bergabung "+new Date(session.user.created_at||Date.now()).toLocaleDateString("id-ID");
+ const meta=session.user.user_metadata||{};
+ const {error:ensureError}=await supabase.from("profiles").upsert({id:session.user.id,display_name:meta.full_name||meta.name||null,avatar_url:meta.avatar_url||meta.picture||null},{onConflict:"id"});
+ if(ensureError){$("#userProfileStatus").textContent="Data anggota belum dapat disiapkan: "+ensureError.message;return;}
  const {data,error}=await supabase.from("profiles").select("display_name,username,bio,avatar_url,created_at").eq("id",session.user.id).maybeSingle();
  if(error){$("#userProfileStatus").textContent="Profil belum dapat dimuat: "+error.message;return;}
  $("#profileDisplayName").value=data?.display_name||session.user.user_metadata?.full_name||session.user.user_metadata?.name||"";
