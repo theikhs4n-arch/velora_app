@@ -33,7 +33,7 @@ function updateChapterStats(){
  let words=0,chars=0;
  blocks.forEach((block,i)=>{
   const body=block.querySelector("[data-chapter-body]")?.value||"";
-  const count=body.trim()?body.trim().split(/\\s+/).length:0;
+  const count=body.trim()?body.trim().split(/\s+/).length:0;
   words+=count;chars+=body.length;
   const meta=block.querySelector("[data-chapter-stats]");
   if(meta)meta.textContent=count.toLocaleString("id-ID")+" kata · "+body.length.toLocaleString("id-ID")+" karakter";
