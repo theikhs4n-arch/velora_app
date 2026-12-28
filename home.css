@@ -262,3 +262,65 @@ body.standalone-mode .bottom-nav{
  margin-right:0!important;
  box-sizing:border-box!important;
 }
+
+
+/* Refined premium controls — replace text glyphs and heavy tile styling */
+.top-actions{gap:12px!important}
+.icon-btn,.notification-btn,.account-btn{
+ width:48px!important;height:48px!important;min-width:48px!important;
+ display:grid!important;place-items:center!important;padding:0!important;
+ border:1px solid rgba(205,174,226,.18)!important;border-radius:50%!important;
+ background:rgba(28,17,40,.58)!important;box-shadow:none!important;
+ color:#eee2f8!important;transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.icon-btn:hover,.notification-btn:hover,.account-btn:hover{
+ background:rgba(104,63,132,.28)!important;border-color:rgba(208,166,235,.42)!important;
+}
+.icon-btn:active,.notification-btn:active,.account-btn:active{transform:scale(.96)}
+.icon-btn svg,.notification-btn svg,.account-btn svg{
+ width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;
+ stroke-linecap:round;stroke-linejoin:round;display:block;
+}
+.account-btn:before{content:none!important}
+.account-btn{font-size:0!important}
+.notification-btn{position:relative!important}
+#notificationBadge{position:absolute;top:2px;right:1px;min-width:16px;height:16px;padding:0 4px;border-radius:20px;background:#bd79e4;color:#170c20;font-size:9px;font-weight:750;display:grid;place-items:center}
+.category-nav{gap:9px!important}
+.category-nav button{
+ display:inline-flex!important;align-items:center!important;gap:9px!important;
+ border:1px solid rgba(197,163,220,.14)!important;border-radius:999px!important;
+ background:rgba(25,15,36,.48)!important;box-shadow:none!important;
+ padding:11px 18px!important;color:#d8cadd!important;font-weight:600!important;
+}
+.category-nav button .nav-icon{display:inline-flex;align-items:center}
+.category-nav button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.category-nav button.selected{
+ background:rgba(120,57,155,.28)!important;border-color:rgba(205,151,235,.5)!important;
+ color:#f5e9ff!important;
+}
+.quick-menu{gap:clamp(8px,2vw,20px)!important}
+.quick-menu button{
+ flex:1 0 0!important;min-width:88px!important;min-height:74px!important;
+ padding:8px 6px!important;gap:8px!important;border:0!important;border-radius:12px!important;
+ background:transparent!important;box-shadow:none!important;
+ color:#e8dced!important;
+}
+.quick-menu button span{
+ width:38px;height:38px;display:grid;place-items:center;
+ border:1px solid rgba(199,157,222,.18);border-radius:12px;
+ background:rgba(48,28,64,.42);font-size:20px!important;color:#d8b2f0!important;
+}
+.quick-menu button b{font-size:12px!important;font-weight:600!important;letter-spacing:.05px}
+.quick-menu button:active span{background:rgba(115,62,146,.35)}
+@media(max-width:760px){
+ .top-actions{gap:7px!important}
+ .icon-btn,.notification-btn,.account-btn{width:40px!important;height:40px!important;min-width:40px!important}
+ .icon-btn svg,.notification-btn svg,.account-btn svg{width:19px;height:19px}
+ .category-nav{gap:7px!important}
+ .category-nav button{padding:9px 13px!important;font-size:12px!important}
+ .category-nav button svg{width:16px;height:16px}
+ .quick-menu{gap:8px!important}
+ .quick-menu button{flex:0 0 82px!important;min-width:82px!important;min-height:68px!important}
+ .quick-menu button span{width:34px;height:34px;font-size:18px!important}
+ .quick-menu button b{font-size:10px!important}
+}
