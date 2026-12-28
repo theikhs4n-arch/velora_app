@@ -226,7 +226,9 @@ $("#googleLogin").addEventListener("click", async (event) => {
     status.textContent="Layanan masuk belum siap. Muat ulang halaman dan coba kembali.";
     return;
   }
-  button.disabled=true;
+  button.setAttribute("aria-disabled","true");
+  button.classList.add("is-loading");
+  button.style.pointerEvents="none";
   button.textContent="Menghubungkan ke Google...";
   status.textContent="Membuka halaman masuk Google...";
   try {
@@ -236,11 +238,13 @@ $("#googleLogin").addEventListener("click", async (event) => {
     });
     if(error) throw error;
     if(data?.url) window.location.assign(data.url);
-    else status.textContent="Permintaan masuk dikirim. Jika halaman Google belum terbuka, coba tekan tombol sekali lagi.";
+    else {status.textContent="Permintaan masuk belum membuka Google. Coba tekan tombol sekali lagi.";button.removeAttribute("aria-disabled");button.classList.remove("is-loading");button.style.pointerEvents="";button.innerHTML='<span class="google-g">G</span>Masuk dengan Google';}
   } catch (error) {
     console.error("VELORA Google sign-in:",error);
     status.textContent="Gagal membuka masuk Google: "+(error.message||"Periksa koneksi internet.");
-    button.disabled=false;
+    button.removeAttribute("aria-disabled");
+    button.classList.remove("is-loading");
+    button.style.pointerEvents="";
     button.innerHTML='<span class="google-g">G</span>Masuk dengan Google';
   }
 });
