@@ -453,6 +453,23 @@ renderDrafts();renderChapters();updateCreatorType();
  studio.refreshCreatorMetrics=refreshMetrics;
  showView("dashboard");
 })();
+function openStandalonePage(page,title){
+ document.body.classList.remove("creator-mode");
+ document.body.classList.add("standalone-mode");
+ document.body.dataset.page=page;
+ $("#pageTopline").hidden=false;
+ $("#pageTitle").textContent=title;
+ $("#creatorStudio").hidden=true;$("#userProfile").hidden=true;$("#library").hidden=true;$("#detail").hidden=true;
+ if(page==="home"){$("#pageTopline").hidden=true;document.body.classList.remove("standalone-mode");delete document.body.dataset.page;}
+}
+$("#pageBack").addEventListener("click",()=>{
+ const current=document.body.dataset.page;
+ if(current==="detail"){document.body.classList.remove("standalone-mode");delete document.body.dataset.page;$("#detail").hidden=true;$("#appShell").scrollIntoView({block:"start"});return;}
+ openStandalonePage("home","VELORA");
+ document.querySelector('[data-tab="home"]')?.classList.add("active");
+ document.querySelectorAll("[data-tab]:not([data-tab=home])").forEach(b=>b.classList.remove("active"));
+ window.scrollTo({top:0,behavior:"smooth"});
+});
 document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListener("click", async () => {
  const tab=button.dataset.tab;
  document.querySelectorAll("[data-tab]").forEach(item=>item.classList.toggle("active",item===button));
@@ -464,14 +481,17 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
  $("#userProfile").hidden=true;
  if(tab==="account"){
   if(!session){openAuth();document.querySelectorAll("[data-tab]").forEach(item=>item.classList.toggle("active",item.dataset.tab==="home"));return;}
+  openStandalonePage("account","Profil Saya");
   $("#userProfile").hidden=false;
   $("#userProfileStatus").textContent="Memuat profil...";
   await loadUserProfile();
-  $("#userProfile").scrollIntoView({behavior:"smooth",block:"start"});
   return;
  }
  if(tab==="creator"){
   if(!session){openAuth();document.querySelectorAll("[data-tab]").forEach(item=>item.classList.toggle("active",item.dataset.tab==="home"));return;}
+  document.body.classList.remove("standalone-mode");
+  delete document.body.dataset.page;
+  $("#pageTopline").hidden=true;
   document.body.classList.add("creator-mode");
   $("#creatorStudio").hidden=false;
   renderDrafts();await loadCreatorWorks();await loadCreatorProfile();
@@ -481,6 +501,7 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
  }
  if(tab==="library"){
   if(!session){openAuth();document.querySelectorAll("[data-tab]").forEach(item=>item.classList.toggle("active",item.dataset.tab==="home"));return;}
+  openStandalonePage("library","Koleksi Saya");
   $("#library").hidden=false;
   $("#libraryList").innerHTML="<p>Memuat koleksi...</p>";
   try{
@@ -491,17 +512,15 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
    $("#libraryList").innerHTML=saved.length?saved.map(story=>'<article class="card" data-id="'+esc(story.id)+'"><img src="'+esc(story.cover_url||"")+'" alt=""><div><b>'+esc(story.title)+'</b><small>'+esc((story.genre||[]).map(genreIndonesia).join(" · ")||"Cerita")+' · '+esc(({novel:"Novel",comic:"Komik",video:"Video"}[story.kind]||"Cerita"))+'</small></div></article>').join(""):'<p class="empty-drafts">Koleksimu masih kosong. Simpan cerita favorit untuk menemukannya di sini.</p>';
    $("#libraryList").classList.toggle("story-grid",saved.length>0);
   }catch(error){$("#libraryList").innerHTML='<p class="empty-drafts">Koleksi gagal dimuat: '+esc(error.message)+'</p>';}
-  $("#library").scrollIntoView({behavior:"smooth",block:"start"});
   return;
  }
  if(tab==="explore"){
-  document.body.classList.remove("creator-mode");
+  openStandalonePage("explore","Jelajah Cerita");
   $("#searchBox").hidden=false;
-  $("#catalog").scrollIntoView({behavior:"smooth",block:"start"});
   $("#searchInput").focus({preventScroll:true});
   return;
  }
- document.body.classList.remove("creator-mode");
+ openStandalonePage("home","VELORA");
  $("#searchBox").hidden=true;
  await loadStories();
  window.scrollTo({top:0,behavior:"smooth"});
