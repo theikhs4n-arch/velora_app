@@ -28,7 +28,24 @@ function renderDrafts(){
 }
 function saveDrafts(){localStorage.setItem(DRAFTS_KEY,JSON.stringify(drafts));renderDrafts();}
 function collectChapters(){return [...document.querySelectorAll(".chapter-editor-item")].map((block,i)=>({title:block.querySelector("[data-chapter-title]").value.trim()||("Bab "+(i+1)),body:block.querySelector("[data-chapter-body]").value.trim()}));}
-function renderChapters(){const host=$("#chapterEditorList");if(!host)return;host.innerHTML=chapterDrafts.map((ch,i)=>'<section class="chapter-editor-item"><div class="chapter-editor-head"><b>Bab '+(i+1)+'</b>'+(i?'<button type="button" class="chapter-remove" data-remove-chapter="'+i+'">Hapus bab</button>':'')+'</div><label>Judul bab</label><input data-chapter-title maxlength="120" value="'+esc(ch.title)+'" placeholder="Judul bab '+(i+1)+'"><label>Isi bab</label><textarea data-chapter-body rows="9" placeholder="Mulai menulis bab '+(i+1)+'...">'+esc(ch.body)+'</textarea></section>').join("");}
+function updateChapterStats(){
+ const blocks=[...document.querySelectorAll(".chapter-editor-item")];
+ let words=0,chars=0;
+ blocks.forEach((block,i)=>{
+  const body=block.querySelector("[data-chapter-body]")?.value||"";
+  const count=body.trim()?body.trim().split(/\\s+/).length:0;
+  words+=count;chars+=body.length;
+  const meta=block.querySelector("[data-chapter-stats]");
+  if(meta)meta.textContent=count.toLocaleString("id-ID")+" kata · "+body.length.toLocaleString("id-ID")+" karakter";
+ });
+ const summary=$("#chapterWritingSummary");
+ if(summary)summary.textContent=blocks.length+" bab · "+words.toLocaleString("id-ID")+" kata · ±"+Math.max(1,Math.ceil(words/200))+" menit baca";
+}
+function renderChapters(){
+ const host=$("#chapterEditorList");if(!host)return;
+ host.innerHTML=chapterDrafts.map((ch,i)=>'<section class="chapter-editor-item"><div class="chapter-editor-head"><b>Bab '+(i+1)+'</b>'+(i?'<button type="button" class="chapter-remove" data-remove-chapter="'+i+'">Hapus bab</button>':'')+'</div><label>Judul bab</label><input data-chapter-title maxlength="120" value="'+esc(ch.title)+'" placeholder="Judul bab '+(i+1)+'"><label>Isi bab</label><textarea data-chapter-body rows="10" maxlength="100000" placeholder="Mulai menulis bab '+(i+1)+'...">'+esc(ch.body)+'</textarea><small class="chapter-writing-stats" data-chapter-stats></small></section>').join("");
+ updateChapterStats();
+}
 const demo = [
   { id: "demo-romance", title: "Kontrak Pernikahan Rahasia", kind: "comic", genre: ["Romantis", "Drama"], synopsis: "Contoh cerita untuk pratinjau VELORA.", cover_path: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600", rating: "4.9" },
   { id: "demo-fantasy", title: "Warisan Sang Naga", kind: "comic", genre: ["Fantasi"], synopsis: "Contoh cerita fantasi untuk pratinjau.", cover_path: "https://images.unsplash.com/photo-1518709594023-6eab9bab7b23?w=600", rating: "4.8" },
@@ -465,6 +482,9 @@ async function persistCreatorWork(nextStatus){
    const rows=chapters.map((ch,i)=>({work_id:saved.id,chapter_number:i+1,title:ch.title,body:ch.body,status:nextStatus==="published"?"published":"draft",published_at:nextStatus==="published"?new Date().toISOString():null}));
    const {error}=await supabase.from("work_chapters").upsert(rows,{onConflict:"work_id,chapter_number"});
    if(error)throw error;
+   const keepNumbers=rows.map(row=>row.chapter_number);
+   const {error:cleanupError}=await supabase.from("work_chapters").delete().eq("work_id",saved.id).not("chapter_number","in",`(${keepNumbers.join(",")})`);
+   if(cleanupError)console.warn("Bab lama yang dihapus belum tersinkron:",cleanupError.message);
   }
   const item={cloudId:saved.id,slug:saved.slug,title:saved.title,type:saved.kind,typeLabel:type==="novel"?"Novel":type==="comic"?"Komik":"Video",genre:$("#workGenre").value.trim(),synopsis:$("#workSynopsis").value.trim(),body:chapters[0]?.body||"",chapters,coverUrl:saved.cover_url,status:saved.status,savedAt:new Date().toISOString()};
   if(index===null)drafts.unshift(item);else drafts[index]=item;
@@ -513,6 +533,7 @@ async function loadCreatorWorks(){
 }
 
 $("#addChapterBtn").addEventListener("click",()=>{chapterDrafts=collectChapters();chapterDrafts.push({title:"Bab "+(chapterDrafts.length+1),body:""});renderChapters();});
+$("#chapterEditorList").addEventListener("input",updateChapterStats);
 $("#chapterEditorList").addEventListener("click",e=>{const btn=e.target.closest("[data-remove-chapter]");if(!btn)return;chapterDrafts=collectChapters();chapterDrafts.splice(Number(btn.dataset.removeChapter),1);if(!chapterDrafts.length)chapterDrafts=[{title:"Bab 1",body:""}];renderChapters();});
 async function loadCreatorProfile(){if(!session)return;const {data,error}=await supabase.from("creator_profiles").select("pen_name,about").eq("user_id",session.user.id).maybeSingle();if(error){$("#profileStatus").textContent="Profil belum dapat dimuat: "+error.message;return;}$("#penName").value=data?.pen_name||"";$("#penAbout").value=data?.about||"";}
 $("#saveCreatorProfile").addEventListener("click",async()=>{if(!session){openAuth();return;}const pen_name=$("#penName").value.trim();if(!pen_name){$("#profileStatus").textContent="Isi nama pena terlebih dahulu.";return;}const btn=$("#saveCreatorProfile");btn.disabled=true;$("#profileStatus").textContent="Menyimpan profil...";const {error}=await supabase.from("creator_profiles").upsert({user_id:session.user.id,pen_name,about:$("#penAbout").value.trim()},{onConflict:"user_id"});$("#profileStatus").textContent=error?"Profil gagal disimpan: "+error.message:"Profil penulis berhasil disimpan.";btn.disabled=false;});
