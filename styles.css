@@ -612,3 +612,9 @@ body.standalone-mode[data-page=publicCreator] #publicCreator{display:block!impor
 .comic-preview-controls button:disabled{opacity:.35}
 .comic-preview-controls span{font-size:12px;color:#e9cf9a;font-variant-numeric:tabular-nums}
 body.modal-open{overflow:hidden}
+
+/* VELORA v79 — content age classification */
+.discovery-age{position:absolute;top:12px;right:12px;z-index:2;padding:5px 8px;border-radius:8px;background:rgba(18,13,26,.9);border:1px solid rgba(220,196,151,.38);color:#f0d8a6;font-size:10px;font-weight:800;letter-spacing:.02em;backdrop-filter:blur(8px)}
+.discovery-age.age-13_plus{color:#f4c77d;border-color:rgba(244,199,125,.5)}
+.discovery-age.age-17_plus{color:#ffaaa6;border-color:rgba(255,130,130,.55)}
+#workAgeRating{width:100%;margin:6px 0 14px;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text);font:inherit}
