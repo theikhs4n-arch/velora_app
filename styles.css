@@ -575,3 +575,14 @@ body.standalone-mode[data-page=publicCreator] #publicCreator{display:block!impor
 .work-published .draft-info small{color:#dfbd7c}
 .draft-actions button[data-preview-work]{border-color:rgba(201,169,96,.35);color:#e7c98d;background:rgba(185,138,67,.1)}
 .draft-info small{line-height:1.55}
+
+/* VELORA v76 — comic page editor */
+.comic-editor{margin:20px 0;padding:18px;border:1px solid rgba(201,169,234,.18);border-radius:18px;background:rgba(255,255,255,.02)}
+.comic-editor>p{font-size:12px;color:var(--muted);line-height:1.65}
+.comic-upload-label{display:inline-flex;margin:10px 0;padding:12px 16px;border-radius:12px;border:1px solid rgba(201,169,96,.4);background:rgba(185,138,67,.12);color:#e9cf9a;font-weight:700;font-size:13px;cursor:pointer}
+#comicPageFiles{display:block;width:100%;font-size:12px;color:var(--muted)}
+.comic-page-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;margin-top:16px}
+.comic-page-item{overflow:hidden;border:1px solid rgba(201,169,234,.18);border-radius:13px;background:rgba(0,0,0,.16)}
+.comic-page-item img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#120d18}
+.comic-page-meta{padding:10px;display:grid;gap:7px}.comic-page-meta b{font-size:12px}.comic-page-meta small{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+.comic-page-meta>div{display:flex;gap:5px;flex-wrap:wrap}.comic-page-meta button{border:1px solid rgba(201,169,96,.22);border-radius:7px;background:rgba(185,138,67,.08);color:#e8cb93;padding:5px 8px;font-size:10px}.comic-page-meta button:disabled{opacity:.3}
