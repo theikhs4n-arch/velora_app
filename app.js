@@ -211,7 +211,8 @@ async function loadUserProfile(){
 
 function applySession(currentSession) {
   session = currentSession || null;
-  $("#accountBtn").textContent = session ? "Akun ✓" : "Mode Tamu";
+  $("#accountBtn").setAttribute("aria-label",session ? "Profil akun" : "Masuk ke akun");
+  $("#accountBtn").title=session ? "Profil akun" : "Masuk ke akun";
   document.body.classList.remove("logged-out");
   $("#appShell").hidden = false;
   $("#auth").hidden = true;
@@ -883,7 +884,8 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
   } catch (error) {
     console.error("VELORA init:", error);
     $("#status").textContent = "Mode pratinjau: " + (error.message || "konfigurasi belum siap");
-    $("#accountBtn").textContent = "Mode Tamu";
+    $("#accountBtn").setAttribute("aria-label","Masuk ke akun");
+    $("#accountBtn").title="Masuk ke akun";
     document.body.classList.remove("logged-out");
     $("#appShell").hidden = false;
     $("#auth").hidden = true;
