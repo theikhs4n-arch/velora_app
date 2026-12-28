@@ -618,3 +618,6 @@ body.modal-open{overflow:hidden}
 .discovery-age.age-13_plus{color:#f4c77d;border-color:rgba(244,199,125,.5)}
 .discovery-age.age-17_plus{color:#ffaaa6;border-color:rgba(255,130,130,.55)}
 #workAgeRating{width:100%;margin:6px 0 14px;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text);font:inherit}
+
+/* VELORA v80 — instant creator publishing */
+.creator-publish-note{margin:10px 0;padding:11px 13px;border:1px solid rgba(201,169,96,.2);border-radius:11px;background:rgba(185,138,67,.07);color:#d8c59f;font-size:11px;line-height:1.6}
