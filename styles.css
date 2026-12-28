@@ -824,3 +824,31 @@ body.creator-mode,body.standalone-mode{padding-bottom:calc(82px + env(safe-area-
   .reader-chapter-nav{display:grid;grid-template-columns:1fr auto 1fr}
   .reader-chapter-nav button{padding:8px 7px;font-size:10px}
 }
+
+
+/* VELORA v104 — micro-sized quiet back controls */
+.page-topline{gap:9px;padding:8px 0;min-height:40px;font-size:12px}
+.page-back{
+ min-height:28px!important;
+ height:28px;
+ padding:3px 9px!important;
+ border-radius:8px!important;
+ font-size:10px!important;
+ line-height:1!important;
+ font-weight:600!important;
+}
+.detail>button#closeDetail{
+ min-height:27px!important;
+ height:27px;
+ padding:3px 8px!important;
+ margin:0 7px 10px 0!important;
+ border-radius:7px!important;
+ font-size:10px!important;
+ line-height:1!important;
+ font-weight:550!important;
+}
+@media(max-width:650px){
+ .page-topline{min-height:38px;padding:7px 0;gap:8px;font-size:11px}
+ .page-back{height:27px;min-height:27px!important;padding:3px 8px!important;font-size:10px!important}
+ .detail>button#closeDetail{height:26px;min-height:26px!important;padding:3px 7px!important;font-size:9px!important}
+}
