@@ -3,7 +3,13 @@ import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 
 const $ = (s) => document.querySelector(s);
 const VELORA_REDIRECT_URL = "https://theikhs4n-arch.github.io/velora_app/";
-const toast = (_message) => {};
+const toast = (message) => {
+ const node=document.querySelector("#toastNotice");
+ if(!node){console.info("VELORA:",message);return;}
+ node.textContent=String(message||"");node.hidden=false;node.classList.add("visible");
+ clearTimeout(window.__veloraToastTimer);
+ window.__veloraToastTimer=setTimeout(()=>{node.classList.remove("visible");node.hidden=true;},3200);
+};
 
 let supabase;
 let stories = [];
@@ -190,7 +196,7 @@ async function showDetail(story) {
   $("#commentList").innerHTML=commentError?'<p>Komentar belum dapat dimuat.</p>':(comments||[]).map(c=>'<article class="reader-comment"><b>Pembaca VELORA</b><p>'+esc(c.body)+'</p><small>'+new Date(c.created_at).toLocaleDateString("id-ID")+'</small></article>').join("")||'<p>Belum ada komentar. Jadilah yang pertama berdiskusi.</p>';
  }else{$("#likeStory").disabled=true;$("#commentForm").hidden=true;$("#commentList").innerHTML="<p>Diskusi tersedia untuk karya yang sudah diterbitkan.</p>";}
  $("#likeStory").onclick=async()=>{if(!session){openAuth();return;}if(!isRealWork)return;const btn=$("#likeStory");btn.disabled=true;const {data:existing}=await supabase.from("work_likes").select("work_id").eq("work_id",story.id).eq("user_id",session.user.id).maybeSingle();const result=existing?await supabase.from("work_likes").delete().eq("work_id",story.id).eq("user_id",session.user.id):await supabase.from("work_likes").insert({work_id:story.id,user_id:session.user.id});if(result.error)$("#engagementStatus").textContent="Suka belum berhasil diperbarui: "+result.error.message;else{const {count}=await supabase.from("work_likes").select("*",{count:"exact",head:true}).eq("work_id",story.id);$("#likeCount").textContent=String(count||0);btn.classList.toggle("active",!existing);}btn.disabled=false;};
- $("#saveStory").onclick=async()=>{if(!session){openAuth();return;}if(!isRealWork)return;const {error}=await supabase.from("library_items").upsert({user_id:session.user.id,story_id:story.id});$("#engagementStatus").textContent=error?"Gagal menyimpan: "+error.message:"Berhasil disimpan ke Koleksi Saya.";};
+ $("#saveStory").onclick=async()=>{if(!session){openAuth();return;}if(!isRealWork)return;const {error}=await supabase.from("user_library").upsert({user_id:session.user.id,work_id:story.id},{onConflict:"user_id,work_id"});$("#engagementStatus").textContent=error?"Gagal menyimpan: "+error.message:"Berhasil disimpan ke Koleksi Saya.";};
  $("#openReport").onclick=()=>{if(!session){openAuth();return;}$("#reportForm").hidden=!$("#reportForm").hidden;};
  $("#reportForm").onsubmit=async(e)=>{e.preventDefault();if(!session){openAuth();return;}const reason=$("#reportReason").value;if(!reason){$("#reportStatus").textContent="Pilih alasan laporan.";return;}const btn=$("#reportForm button[type=submit]");btn.disabled=true;const {error}=await supabase.from("content_reports").insert({reporter_id:session.user.id,work_id:story.id,reason,details:$("#reportDetails").value.trim()});$("#reportStatus").textContent=error?"Laporan gagal dikirim: "+error.message:"Laporan berhasil dikirim untuk diperiksa.";if(!error){$("#reportForm").reset();$("#reportForm").hidden=true;}btn.disabled=false;};
  $("#commentForm").onsubmit=async(e)=>{e.preventDefault();if(!session){openAuth();return;}if(!isRealWork)return;const body=$("#commentBody").value.trim();if(!body){$("#commentStatus").textContent="Tulis komentar terlebih dahulu.";return;}const btn=$("#commentForm button");btn.disabled=true;const {error}=await supabase.from("work_comments").insert({work_id:story.id,user_id:session.user.id,body,status:"pending"});$("#commentStatus").textContent=error?"Komentar gagal dikirim: "+error.message:"Komentar dikirim dan menunggu pemeriksaan sebelum tampil.";if(!error)$("#commentBody").value="";btn.disabled=false;};
@@ -316,7 +322,7 @@ async function persistCreatorWork(nextStatus){
   if(type==="novel"){
    chapters=collectChapters().filter(ch=>ch.body);
    if(!chapters.length)throw new Error("Isi minimal satu bab sebelum menyimpan atau menerbitkan.");
-   const rows=chapters.map((ch,i)=>({work_id:saved.id,chapter_number:i+1,title:ch.title,body:ch.body,status:nextStatus==="published"?"published":"draft"}));
+   const rows=chapters.map((ch,i)=>({work_id:saved.id,chapter_number:i+1,title:ch.title,body:ch.body,status:nextStatus==="published"?"published":"draft",published_at:nextStatus==="published"?new Date().toISOString():null}));
    const {error}=await supabase.from("work_chapters").upsert(rows,{onConflict:"work_id,chapter_number"});
    if(error)throw error;
   }
@@ -377,15 +383,18 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
   $("#creatorStudio").hidden=true;$("#userProfile").hidden=true;
   if (button.dataset.tab === "library") {
     if (!session) { openAuth(); return; }
+    $("#library").hidden=false;
     try {
-      const { data, error } = await supabase.from("library_items")
-        .select("story_id,stories(id,title,synopsis,kind,genre,cover_path)").eq("user_id", session.user.id);
+      const { data, error } = await supabase.from("user_library")
+        .select("work_id,works(id,title,synopsis,kind,genre,cover_url,status)").eq("user_id", session.user.id).order("created_at",{ascending:false});
       if (error) throw error;
-      const saved = (data || []).map((row) => row.stories).filter(Boolean);
-      render(saved);
-      $("#status").textContent = saved.length ? "Koleksi akun kamu." : "Koleksi masih kosong.";
-      window.scrollTo({ top: 400, behavior: "smooth" });
-    } catch (error) { toast("Koleksi belum bisa dimuat: " + error.message); }
+      const saved=(data||[]).map(row=>row.works).filter(Boolean);
+      stories=[...stories.filter(s=>!saved.some(x=>x.id===s.id)),...saved];
+      $("#libraryList").innerHTML=saved.length?saved.map(story=>'<article class="card" data-id="'+esc(story.id)+'"><img src="'+esc(story.cover_url||"")+'" alt=""><div><b>'+esc(story.title)+'</b><small>'+esc((story.genre||[]).map(genreIndonesia).join(" · ")||"Cerita")+' · '+esc(({novel:"Novel",comic:"Komik",video:"Video"}[story.kind]||"Cerita"))+'</small></div></article>').join(""):'<p class="empty-drafts">Koleksimu masih kosong. Simpan cerita favorit untuk menemukannya di sini.</p>';
+      $("#libraryList").classList.toggle("story-grid",saved.length>0);
+      $("#library").scrollIntoView({behavior:"smooth",block:"start"});
+    } catch (error) { toast("Koleksi belum bisa dimuat: "+error.message); }
+
   } else {
     $("#auth").hidden = true;
     $("#creatorStudio").hidden = true;
