@@ -301,3 +301,15 @@ body.logged-out #googleLogin:disabled{opacity:.75;cursor:wait}
 #chapterToc button.active{background:#7C3AED;border-color:#7C3AED;color:#fff}
 .creator-profile-editor label{display:block;margin:12px 0 6px;color:#F5F0FF;font-size:13px}
 .creator-profile-editor input,.creator-profile-editor textarea{box-sizing:border-box;width:100%;border:1px solid #3B2853;border-radius:10px;padding:11px;background:#12091F;color:#F5F0FF;font:inherit}
+
+/* Reader engagement: likes, collection and moderated discussion */
+.engagement-panel{margin:18px 0;padding:16px;border:1px solid #3B2853;border-radius:14px;background:#1A0F2E}
+.engagement-actions{display:flex;flex-wrap:wrap;gap:9px}
+.engagement-actions button,.engagement-panel form button{border:1px solid #60457D;border-radius:10px;background:#24143B;color:#F5F0FF;padding:10px 14px;font-weight:700}
+.engagement-actions button.active{background:#7C3AED;border-color:#7C3AED}
+.engagement-panel h3{color:#F5F0FF;margin:18px 0 10px}
+.engagement-panel p,.engagement-panel small{color:#A99BC2;font-size:13px}
+#commentForm textarea{box-sizing:border-box;width:100%;margin:8px 0;border:1px solid #3B2853;border-radius:10px;padding:12px;background:#12091F;color:#F5F0FF;font:inherit;line-height:1.6}
+.reader-comment{padding:10px 0;border-bottom:1px solid #3B2853}
+.reader-comment b{color:#D4AF37;font-size:13px}
+.reader-comment p{white-space:pre-wrap;margin:5px 0}
