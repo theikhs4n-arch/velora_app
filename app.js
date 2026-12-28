@@ -24,7 +24,7 @@ function renderDrafts(){
  const count=document.querySelector('#draftCount'),list=document.querySelector('#draftList');
  if(!count||!list)return;
  count.textContent=drafts.length;
- list.innerHTML=drafts.length?drafts.map((d,i)=>'<article class="draft-card"><div class="draft-info"><b>'+esc(d.title)+'</b><small>'+esc(d.typeLabel)+' · '+esc(d.genre||'Tanpa genre')+' · Draf tersimpan</small></div><div class="draft-actions"><button type="button" data-edit-draft="'+i+'">Lanjutkan</button><button type="button" data-delete-draft="'+i+'">Hapus</button></div></article>').join(''):'<p class="empty-drafts">Belum ada draf. Karya pertamamu bisa dimulai sekarang.</p>';
+ list.innerHTML=drafts.length?drafts.map((d,i)=>{const status=d.status||"draft",published=status==="published";const label=({published:"Terbit",submitted:"Menunggu pemeriksaan",rejected:"Perlu revisi",archived:"Diarsipkan",draft:"Draf"})[status]||"Draf";return '<article class="draft-card '+(published?"work-published":"")+'"><div class="draft-info"><b>'+esc(d.title)+'</b><small>'+esc(d.typeLabel)+' · '+esc(d.genre||"Tanpa genre")+' · '+label+'</small></div><div class="draft-actions">'+(published?'<button type="button" data-preview-work="'+i+'">Lihat karya</button>':'<button type="button" data-edit-draft="'+i+'">Lanjutkan</button><button type="button" data-delete-draft="'+i+'">Hapus</button>')+'</div></article>';}).join(""):'<p class="empty-drafts">Belum ada karya. Mulai karya pertamamu sekarang.</p>';
 }
 function saveDrafts(){localStorage.setItem(DRAFTS_KEY,JSON.stringify(drafts));renderDrafts();}
 function collectChapters(){return [...document.querySelectorAll(".chapter-editor-item")].map((block,i)=>({title:block.querySelector("[data-chapter-title]").value.trim()||("Bab "+(i+1)),body:block.querySelector("[data-chapter-body]").value.trim()}));}
@@ -497,7 +497,9 @@ async function persistCreatorWork(nextStatus){
  }finally{button.disabled=false;}
 }
 $("#creatorForm").addEventListener("submit",e=>{e.preventDefault();const action=e.submitter?.id==="submitWorkBtn"?"published":"draft";persistCreatorWork(action);});
-$("#draftList").addEventListener("click",e=>{
+$("#draftList").addEventListener("click",async e=>{
+ const preview=e.target.closest("[data-preview-work]");
+ if(preview){const item=drafts[Number(preview.dataset.previewWork)];if(!item)return;await loadStories();const story=stories.find(w=>w.id===item.cloudId);if(story)showDetail(story);else $("#creatorStatus").textContent="Karya terbit belum ditemukan di katalog.";return;}
  const edit=e.target.closest("[data-edit-draft]");
  if(edit){
   editingDraftIndex=Number(edit.dataset.editDraft);const d=drafts[editingDraftIndex];
