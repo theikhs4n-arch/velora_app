@@ -219,8 +219,8 @@ body:not(.logged-out){max-width:none;padding:0 28px 118px;background:radial-grad
  border-color:rgba(190,135,225,.2);
 }
 .quick-menu button span{filter:none}
-.bottom-nav button[data-tab="write"]{color:#b9a8c7}
-.bottom-nav button[data-tab="write"] span{
+.bottom-nav button[data-tab="creator"]{color:#b9a8c7}
+.bottom-nav button[data-tab="creator"] span{
  display:grid;place-items:center;width:auto;height:auto;margin:0;
  border:0;border-radius:0;background:none;box-shadow:none;color:inherit;
 }
