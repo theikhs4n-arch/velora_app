@@ -764,29 +764,43 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
  document.body.classList.remove("creator-mode");
  $("#userProfile").hidden=true;
  if(tab==="account"){
-  if(!session){openAuth();document.querySelectorAll("[data-tab]").forEach(item=>item.classList.toggle("active",item.dataset.tab==="home"));return;}
   openStandalonePage("account","Profil Saya");
   $("#userProfile").hidden=false;
-  $("#userProfileStatus").textContent="Memuat profil...";
-  await loadUserProfile();
+  if(session){
+   $("#userProfileStatus").textContent="Memuat profil...";
+   await loadUserProfile();
+  }else{
+   $("#profileEmail").textContent="Mode Tamu";
+   $("#profileSince").textContent="Jelajahi VELORA tanpa login";
+   $("#userProfileStatus").textContent="Profil dan sinkronisasi akun tersedia setelah masuk. Kamu tetap bisa menjelajahi VELORA sebagai tamu.";
+  }
   return;
  }
  if(tab==="creator"){
-  if(!session){openAuth();document.querySelectorAll("[data-tab]").forEach(item=>item.classList.toggle("active",item.dataset.tab==="home"));return;}
   document.body.classList.remove("standalone-mode");
   delete document.body.dataset.page;
   $("#pageTopline").hidden=true;
   document.body.classList.add("creator-mode");
   $("#creatorStudio").hidden=false;
-  renderDrafts();await loadCreatorWorks();await loadCreatorProfile();
+  renderDrafts();
+  if(session){
+   await loadCreatorWorks();await loadCreatorProfile();
+   $("#creatorStudio").refreshCreatorMetrics?.();
+  }else{
+   const note=$("#creatorStatus");
+   if(note)note.textContent="Mode tamu: dashboard dapat dilihat, masuk untuk menyimpan dan menerbitkan karya.";
+  }
   $("#creatorStudio").showCreatorView?.("dashboard");
-  $("#creatorStudio").refreshCreatorMetrics?.();
   return;
  }
  if(tab==="library"){
-  if(!session){openAuth();document.querySelectorAll("[data-tab]").forEach(item=>item.classList.toggle("active",item.dataset.tab==="home"));return;}
   openStandalonePage("library","Koleksi Saya");
   $("#library").hidden=false;
+  if(!session){
+   $("#libraryList").classList.remove("story-grid");
+   $("#libraryList").innerHTML='<div class="empty-drafts"><b>Koleksimu siap diisi</b><br>Simpan cerita favorit saat menjelajah. Masuk akun untuk menyinkronkan koleksi di semua perangkat.</div>';
+   return;
+  }
   $("#libraryList").innerHTML="<p>Memuat koleksi...</p>";
   try{
    const {data,error}=await supabase.from("user_library").select("work_id,works(id,title,synopsis,kind,genre,cover_url,status)").eq("user_id",session.user.id).order("created_at",{ascending:false});
