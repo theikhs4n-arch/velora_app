@@ -242,6 +242,7 @@ async function showDetail(story) {
  $("#detail").hidden=false;
  $("#detail").innerHTML=`
   <article class="detail"><button id="closeDetail">‹ Kembali</button><img src="${esc(cover(story))}" alt=""><small>${esc((story.kind||"CERITA").toUpperCase())}</small><h2>${esc(story.title)}</h2><p>${esc(story.synopsis||"Sinopsis belum tersedia.")}</p>
+   <section id="comicReaderPanel" class="comic-reader-panel" hidden><div class="reader-section-heading"><div><span class="eyebrow muted">BACA KOMIK</span><h3>Halaman Komik</h3></div><span id="comicReaderCount"></span></div><div id="comicReaderPages" class="comic-reader-pages"></div></section>
    <section class="toc-panel"><div class="reader-section-heading"><div><span class="eyebrow muted">PERJALANAN CERITA</span><h3>Daftar Isi</h3></div><span class="reader-chapter-count" id="readerChapterCount"></span></div><p id="tocStatus">Memuat daftar bab...</p><ol id="chapterToc"></ol></section>
    <section class="reader-workspace">
     <div class="reader-toolbar"><span class="reader-toolbar-label">TAMPILAN BACA</span><div class="reader-tools"><button type="button" id="readerSmaller" aria-label="Perkecil teks">A−</button><button type="button" id="readerLarger" aria-label="Perbesar teks">A+</button><button type="button" id="readerTheme" aria-label="Ubah tema baca">☾</button></div></div>
@@ -252,6 +253,14 @@ async function showDetail(story) {
    <section class="author-panel" id="authorPanel" hidden><span class="eyebrow">TENTANG PENULIS</span><h3 id="authorName"></h3><p id="authorBio"></p><div class="author-follow-row"><span id="followCount">0 pengikut</span><button id="followCreator" type="button">＋ Ikuti Penulis</button></div><button type="button" id="viewCreatorProfile" class="creator-profile-link">Lihat profil kreator →</button><p id="followStatus" aria-live="polite"></p></section>
    <section class="engagement-panel"><div class="engagement-actions"><button id="likeStory" type="button">♡ Suka <span id="likeCount">0</span></button><button id="saveStory" type="button">＋ Simpan ke Koleksi</button></div><p id="engagementStatus" aria-live="polite"></p><div class="report-row"><button type="button" id="openReport">Laporkan Cerita</button></div><form id="reportForm" hidden><label for="reportReason">Alasan laporan</label><select id="reportReason" required><option value="">Pilih alasan</option><option>Konten tidak pantas</option><option>Hak cipta</option><option>Spam atau penipuan</option><option>Informasi menyesatkan</option><option>Lainnya</option></select><textarea id="reportDetails" rows="2" maxlength="1000" placeholder="Keterangan tambahan (opsional)"></textarea><button type="submit">Kirim Laporan</button><p id="reportStatus" aria-live="polite"></p></form><h3>Diskusi Pembaca</h3><div id="commentList"><p>Memuat komentar...</p></div><form id="commentForm"><textarea id="commentBody" rows="3" maxlength="2000" placeholder="Tulis komentar yang sopan..."></textarea><button type="submit">Kirim Komentar</button></form><p id="commentStatus" aria-live="polite"></p></section><div style="clear:both"></div></article>`;
  $("#closeDetail").onclick=closeStoryDetail;
+ if(story.id&&!String(story.id).startsWith("demo-")&&story.kind==="comic"){
+  const panel=$("#comicReaderPanel"),host=$("#comicReaderPages");
+  panel.hidden=false;host.innerHTML='<p>Memuat halaman komik...</p>';
+  const {data:pages,error}=await supabase.from("comic_pages").select("page_number,image_url").eq("work_id",story.id).order("page_number",{ascending:true});
+  if(error)host.innerHTML='<p>Halaman komik belum dapat dimuat.</p>';
+  else if(!pages?.length)host.innerHTML='<p>Belum ada halaman komik yang diterbitkan.</p>';
+  else{$("#comicReaderCount").textContent=pages.length+" halaman";host.innerHTML=pages.map(page=>'<img loading="lazy" src="'+esc(page.image_url)+'" alt="Halaman komik '+page.page_number+'">').join("");}
+ }
  if(story.id&&!String(story.id).startsWith("demo-")&&story.kind==="novel"){
   const {data:chapters,error}=await supabase.from("work_chapters").select("id,chapter_number,title,body").eq("work_id",story.id).eq("status","published").order("chapter_number",{ascending:true});
   const toc=$("#chapterToc"),status=$("#tocStatus"),reader=$("#storyReading");
@@ -493,6 +502,7 @@ async function persistCreatorWork(nextStatus){
   $("#creatorStatus").textContent="Penerbitan komik dan video belum dibuka. Simpan sebagai draf terlebih dahulu.";
   return;
  }
+ if(type==="comic"&&!comicPages.length){$("#creatorStatus").textContent="Tambahkan minimal satu halaman komik sebelum menyimpan.";$("#comicEditor").scrollIntoView({behavior:"smooth",block:"center"});return;}
  if(nextStatus==="published"&&type==="novel"&&!collectChapters().some(ch=>ch.body)){
   $("#creatorStatus").textContent="Isi minimal satu bab sebelum menerbitkan karya.";
   $("#chapterEditorList").scrollIntoView({behavior:"smooth",block:"center"});
