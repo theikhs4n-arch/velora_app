@@ -96,7 +96,7 @@ async function loadStories() {
       .eq("status", "published").order("published_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).limit(60);
     if (error) throw error;
     stories = (data || []).map(work => ({...work, cover_path:work.cover_url, rating:"Baru"}));
-    $("#status").textContent = stories.length ? "Karya kreator berhasil dimuat." : "Belum ada cerita yang diterbitkan.";
+    $("#status").textContent = stories.length ? "Karya kreator berhasil dimuat." : "Belum ada cerita terbit. Jadilah kreator pertama yang menerbitkan karya di VELORA.";
     await loadPopularity();populateGenreFilter();applyStoryFilters();loadRecommendations();
   } catch (error) {
     console.error("VELORA stories:", error);
@@ -462,7 +462,7 @@ async function loadCreatorWorks(){
  const cloud=works.map(w=>({cloudId:w.id,slug:w.slug,title:w.title,type:w.kind,typeLabel:w.kind==="novel"?"Novel":w.kind==="comic"?"Komik":"Video",genre:(w.genre||[]).join(", "),synopsis:w.synopsis||"",chapters:chaptersByWork[w.id]||[],body:chaptersByWork[w.id]?.[0]?.body||"",coverUrl:w.cover_url,status:w.status,savedAt:w.updated_at}));
  const localOnly=drafts.filter(d=>!d.cloudId);
  drafts=[...cloud,...localOnly];saveDrafts();
- $("#creatorStatus").textContent="Karya akun berhasil dimuat. Draf tersimpan aman di basis data.";
+ $("#creatorStatus").textContent=works.length?"Karya akun berhasil dimuat. Draf tersimpan aman di basis data.":"Belum ada karya di akun ini. Mulai karya pertamamu melalui menu Tulis Karya.";
 }
 
 $("#addChapterBtn").addEventListener("click",()=>{chapterDrafts=collectChapters();chapterDrafts.push({title:"Bab "+(chapterDrafts.length+1),body:""});renderChapters();});
@@ -655,7 +655,7 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
    if(error)throw error;
    const saved=(data||[]).map(row=>row.works).filter(Boolean);
    stories=[...stories.filter(s=>!saved.some(x=>x.id===s.id)),...saved];
-   $("#libraryList").innerHTML=saved.length?saved.map(story=>'<article class="card" data-id="'+esc(story.id)+'"><img src="'+esc(story.cover_url||"")+'" alt=""><div><b>'+esc(story.title)+'</b><small>'+esc((story.genre||[]).map(genreIndonesia).join(" · ")||"Cerita")+' · '+esc(({novel:"Novel",comic:"Komik",video:"Video"}[story.kind]||"Cerita"))+'</small></div></article>').join(""):'<p class="empty-drafts">Koleksimu masih kosong. Simpan cerita favorit untuk menemukannya di sini.</p>';
+   $("#libraryList").innerHTML=saved.length?saved.map(story=>'<article class="card" data-id="'+esc(story.id)+'"><img src="'+esc(story.cover_url||"")+'" alt=""><div><b>'+esc(story.title)+'</b><small>'+esc((story.genre||[]).map(genreIndonesia).join(" · ")||"Cerita")+' · '+esc(({novel:"Novel",comic:"Komik",video:"Video"}[story.kind]||"Cerita"))+'</small></div></article>').join("") :'<div class="empty-drafts"><b>Belum ada cerita di koleksimu</b><br>Simpan karya yang kamu sukai saat membaca, dan semuanya akan tersusun rapi di sini.</div>';
    $("#libraryList").classList.toggle("story-grid",saved.length>0);
   }catch(error){$("#libraryList").innerHTML='<p class="empty-drafts">Koleksi gagal dimuat: '+esc(error.message)+'</p>';}
   return;
