@@ -942,3 +942,29 @@ body.creator-mode,body.standalone-mode{padding-bottom:calc(82px + env(safe-area-
 @media(min-width:700px){
  #catalog.story-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px}
 }
+
+
+/* VELORA v106 — preserve full cover artwork on story detail */
+#detail .detail>img{
+ display:block;
+ float:none!important;
+ width:min(100%,360px)!important;
+ height:auto!important;
+ max-height:none!important;
+ aspect-ratio:auto!important;
+ object-fit:contain!important;
+ object-position:center center!important;
+ margin:18px auto 24px!important;
+ border-radius:18px;
+ background:rgba(255,255,255,.025);
+}
+@media(max-width:650px){
+ #detail .detail>img{
+  width:min(100%,340px)!important;
+  max-height:none!important;
+  height:auto!important;
+  object-fit:contain!important;
+  margin:16px auto 20px!important;
+  border-radius:15px;
+ }
+}
