@@ -968,3 +968,50 @@ body.creator-mode,body.standalone-mode{padding-bottom:calc(82px + env(safe-area-
   border-radius:15px;
  }
 }
+
+
+/* VELORA v107 — metadata outside artwork and balanced single-card layout */
+#catalog .discovery-meta{
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:6px;
+ margin-bottom:9px;
+}
+#catalog .discovery-meta .discovery-kind,
+#catalog .discovery-meta .discovery-age{
+ position:static;
+ display:inline-flex;
+ align-items:center;
+ max-width:100%;
+ padding:5px 8px;
+ border-radius:7px;
+ font-size:9px;
+ line-height:1.2;
+ letter-spacing:.35px;
+ white-space:nowrap;
+ overflow:visible;
+}
+#catalog .discovery-meta .discovery-kind{
+ background:rgba(201,169,96,.12);
+ color:#e4c47d;
+ border:1px solid rgba(201,169,96,.24);
+}
+#catalog .discovery-meta .discovery-age{
+ background:rgba(255,255,255,.045);
+ color:#cdbbd8;
+ border:1px solid rgba(201,169,234,.18);
+}
+#catalog .discovery-card:only-child{
+ grid-column:1/-1;
+ width:min(100%,440px);
+ justify-self:center;
+}
+#catalog .discovery-cover{position:relative}
+#catalog .discovery-popularity{bottom:10px;left:10px;right:auto}
+@media(max-width:650px){
+ #catalog .discovery-card:only-child{width:min(100%,440px)}
+ #catalog .discovery-meta{gap:6px;margin-bottom:8px}
+ #catalog .discovery-meta .discovery-kind,
+ #catalog .discovery-meta .discovery-age{font-size:9px;padding:5px 7px}
+}
