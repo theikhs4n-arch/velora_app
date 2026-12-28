@@ -109,27 +109,40 @@ async function loadPopularity(){
 function buildFeaturedCarousel(){
  const track=$("#heroTrack"),dots=$("#heroDots");
  if(!track||!dots)return;
- const picks=(stories||[]).slice(0,4);
- if(!picks.length)return;
- track.innerHTML=picks.map((work,index)=>'<article class="hero-slide" data-slide="'+index+'" style="--slide-cover:url('+esc(cover(work))+')"><div class="hero-shade"></div><div class="hero-copy"><span class="eyebrow"><i></i> '+esc(({comic:"KOMIK EKSKLUSIF",novel:"NOVEL PILIHAN",video:"CERITA PILIHAN"}[work.kind]||"CERITA PILIHAN"))+'</span><h1>'+esc(work.title)+'</h1><p>'+esc(work.synopsis||"Temukan kisah menarik dari kreator VELORA.")+'</p><button type="button" class="primary-cta hero-read" data-id="'+esc(work.id)+'">Baca Sekarang <b>›</b></button></div></article>').join("");
- dots.innerHTML=picks.map((work,index)=>'<button type="button" class="'+(index===0?"active":"")+'" data-slide-to="'+index+'" aria-label="Banner '+(index+1)+'"></button>').join("");
- const slides=[...track.querySelectorAll(".hero-slide")];
- const setActive=index=>dots.querySelectorAll("button").forEach((dot,i)=>dot.classList.toggle("active",i===index));
- let raf=0;
+ const art=[
+  "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1500&auto=format&fit=crop&q=85",
+  "https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1500&auto=format&fit=crop&q=85",
+  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1500&auto=format&fit=crop&q=85"
+ ];
+ const published=(stories||[]).slice(0,3);
+ const promos=[
+  {eyebrow:"JELAJAHI VELORA",title:"Satu dunia, tak terhitung cerita.",description:"Temukan petualangan, romansa, dan fantasi dari para kreator.",action:"catalog",cta:"Jelajahi Cerita"},
+  {eyebrow:"UNTUK PARA KREATOR",title:"Ceritamu layak ditemukan.",description:"Mulai perjalanan kreatifmu dan bagikan kisah kepada pembaca VELORA.",action:"creator",cta:"Mulai Berkarya"}
+ ];
+ const slides=published.map((work,index)=>({work,art:art[index],eyebrow:({comic:"KOMIK PILIHAN",novel:"NOVEL PILIHAN",video:"SERIAL PILIHAN"}[work.kind]||"CERITA PILIHAN"),title:work.title,description:work.synopsis||"Temukan kisah menarik dari kreator VELORA.",action:"story",cta:"Baca Sekarang"}));
+ while(slides.length<3){const p=promos[slides.length-published.length]||promos[0];slides.push({...p,art:art[slides.length]});}
+ track.innerHTML=slides.map((item,index)=>'<article class="hero-slide" data-slide="'+index+'" style="--slide-art:url(&quot;'+item.art+'&quot;)"><div class="hero-shade"></div><div class="hero-copy"><span class="eyebrow"><i></i> '+esc(item.eyebrow)+'</span><h1>'+esc(item.title)+'</h1><p>'+esc(item.description)+'</p><button type="button" class="primary-cta hero-read" data-action="'+item.action+'"'+(item.work?' data-id="'+esc(item.work.id)+'"':'')+'>'+esc(item.cta)+' <b>›</b></button></div></article>').join("");
+ dots.innerHTML=slides.map((item,index)=>'<button type="button" class="'+(index===0?"active":"")+'" data-slide-to="'+index+'" aria-label="Banner '+(index+1)+'"></button>').join("");
+ const panels=[...track.querySelectorAll(".hero-slide")];
+ let timer=null,raf=0;
+ const setActive=index=>{
+  dots.querySelectorAll("button").forEach((dot,i)=>dot.classList.toggle("active",i===index));
+ };
+ const goTo=index=>{const safe=(index+panels.length)%panels.length;track.scrollTo({left:safe*track.clientWidth,behavior:"smooth"});setActive(safe);};
  track.onscroll=()=>{
   cancelAnimationFrame(raf);
-  raf=requestAnimationFrame(()=>{
-   const width=track.clientWidth||1;
-   setActive(Math.max(0,Math.min(slides.length-1,Math.round(track.scrollLeft/width))));
-  });
+  raf=requestAnimationFrame(()=>{const width=track.clientWidth||1;setActive(Math.max(0,Math.min(panels.length-1,Math.round(track.scrollLeft/width))));});
  };
- dots.onclick=e=>{
-  const dot=e.target.closest("[data-slide-to]");
-  if(!dot)return;
-  const index=Number(dot.dataset.slideTo);
-  track.scrollTo({left:index*track.clientWidth,behavior:"smooth"});
- };
+ dots.onclick=e=>{const dot=e.target.closest("[data-slide-to]");if(dot)goTo(Number(dot.dataset.slideTo));};
+ const stop=()=>{if(timer){clearInterval(timer);timer=null;}};
+ const startAuto=()=>{stop();if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)timer=setInterval(()=>{const index=Math.round(track.scrollLeft/(track.clientWidth||1));goTo(index+1);},5200);};
+ track.addEventListener("touchstart",stop,{passive:true});
+ track.addEventListener("touchend",()=>{stop();startAuto();},{passive:true});
+ track.addEventListener("mouseenter",stop);
+ track.addEventListener("mouseleave",startAuto);
+ startAuto();
 }
+
 document.querySelectorAll(".quick-menu [data-quick], .category-nav [data-quick]").forEach(button=>button.addEventListener("click",()=>{
  const action=button.dataset.quick;
  if(action==="popular"){activeKind="ranking";applyStoryFilters();$("#explore").scrollIntoView({behavior:"smooth"});return;}
@@ -138,8 +151,12 @@ document.querySelectorAll(".quick-menu [data-quick], .category-nav [data-quick]"
  toast(({reward:"Program reward VELORA sedang disiapkan.",event:"Event VELORA akan segera hadir.",editor:"Pilihan Editor akan segera hadir."}[action]||"Segera hadir."));
 }));
 document.addEventListener("click",event=>{
- const featured=event.target.closest(".hero-read[data-id]");
- if(featured){const story=stories.find(item=>String(item.id)===String(featured.dataset.id));if(story)showDetail(story);}
+ const featured=event.target.closest(".hero-read");
+ if(!featured)return;
+ const action=featured.dataset.action;
+ if(action==="story"){const story=stories.find(item=>String(item.id)===String(featured.dataset.id));if(story)showDetail(story);}
+ else if(action==="catalog")$("#explore")?.scrollIntoView({behavior:"smooth"});
+ else if(action==="creator")document.querySelector('[data-tab="creator"]')?.click();
 });
 
 async function loadStories() {
