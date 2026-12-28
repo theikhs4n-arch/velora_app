@@ -224,7 +224,7 @@ $("#searchBtn").addEventListener("click", () => {
 $("#clearSearch").addEventListener("click", () => { $("#searchInput").value = ""; render(stories); $("#searchInput").focus(); });
 $("#searchInput").addEventListener("input", (event) => {
   const query = event.target.value.toLowerCase();
-  render(stories.filter((story) => (story.title + " " + (story.genre || []).join(" ")).toLowerCase().includes(query)));
+  render(stories.filter((story) => (story.title+" "+(story.synopsis||"")+" "+(story.genre||[]).join(" ")+" "+(story.kind||"")).toLowerCase().includes(query)));
 });
 $("#featured").addEventListener("click", () => $("#catalog").scrollIntoView({ behavior: "smooth" }));
 $("#premiumBtn").addEventListener("click", () => toast("Fitur pembayaran premium sedang disiapkan."));
