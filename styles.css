@@ -1164,3 +1164,160 @@ body:not(.creator-mode):not(.standalone-mode){
  .catalog-section{padding-top:25px!important}
  .bottom-nav button[data-tab="creator"] span{width:35px;height:32px}
 }
+
+
+/* VELORA v112 — homepage composition inspired by the supplied premium UI reference.
+   Presentation-only changes: existing data, navigation handlers and creator/library flows remain intact. */
+:root{
+ --bg:#090513;--surface:#160d25;--surface2:#211132;--line:rgba(177,112,225,.28);
+ --violet:#d99aff;--violet2:#8d2bd0;--gold:#f2d38a;
+}
+body:not(.creator-mode){
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(104,39,151,.24),transparent 42%),
+  #090513!important;
+}
+#appShell{max-width:1440px;margin:0 auto}
+.topbar{
+ height:88px!important;margin:0 -22px!important;padding:0 28px!important;
+ background:rgba(10,5,20,.96)!important;
+ border-bottom:1px solid rgba(190,126,236,.2)!important;
+}
+.brand{gap:13px!important;font-size:clamp(24px,3vw,34px)!important;letter-spacing:1.2px!important}
+.brand-symbol{
+ width:62px!important;height:62px!important;border-radius:18px!important;
+ background:linear-gradient(145deg,#58227c,#1a0b2b)!important;
+ border:1px solid #a65cda!important;box-shadow:0 0 24px rgba(180,91,235,.3)!important;
+}
+.brand small{font-size:11px!important;letter-spacing:.5px!important;color:#d3bfdc!important}
+.top-actions{gap:12px!important}
+.icon-btn,.notification-btn,.account-btn{
+ width:58px!important;height:58px!important;border-radius:50%!important;
+ display:grid;place-items:center;background:linear-gradient(145deg,#211132,#12091f)!important;
+ border:1px solid rgba(187,124,229,.25)!important;color:#f3e8fb!important;
+}
+.icon-btn{font-size:30px!important}
+.notification-btn{position:relative;font-size:27px!important}
+#notificationBadge{position:absolute;top:8px;right:8px}
+.account-btn{width:58px!important;padding:0!important;font-size:0!important}
+.account-btn::before{content:"V";font:italic 30px 'Playfair Display',serif;color:#f0d5ff}
+.category-nav{
+ gap:12px!important;padding:18px 0 20px!important;overflow-x:auto!important;
+}
+.category-nav button{
+ flex:0 0 auto;border:1px solid rgba(181,123,220,.25)!important;
+ border-radius:999px!important;padding:13px 23px!important;
+ background:linear-gradient(145deg,#1d102b,#10081b)!important;
+ color:#f0e4f7!important;font-size:15px!important;font-weight:700!important;
+}
+.category-nav button.selected{
+ color:#fff!important;background:linear-gradient(135deg,#c34df0,#7825b6)!important;
+ border-color:#e0a4ff!important;box-shadow:0 5px 22px rgba(160,54,220,.32)!important;
+}
+.hero{
+ min-height:420px!important;padding:clamp(30px,5vw,64px)!important;
+ border-radius:26px!important;border:1px solid rgba(203,142,246,.5)!important;
+ background-position:center 42%!important;
+ box-shadow:0 18px 55px rgba(0,0,0,.34),0 0 35px rgba(130,57,177,.12)!important;
+}
+.hero-shade{
+ background:linear-gradient(90deg,rgba(10,4,21,.96),rgba(19,7,35,.82) 42%,rgba(20,8,37,.18) 100%),
+ linear-gradient(0deg,rgba(9,4,18,.55),transparent 55%)!important;
+}
+.hero-copy{max-width:560px!important}
+.hero .eyebrow{font-size:11px!important;letter-spacing:2px!important;color:#e7c5ff!important}
+.hero h1{font-size:clamp(40px,5.5vw,66px)!important;line-height:1.04!important}
+.hero h1 em{color:#e2b1ff!important}
+.hero p{font-size:16px!important;line-height:1.65!important;color:#f0e4f5!important}
+.primary-cta{
+ padding:14px 24px!important;border-radius:999px!important;
+ color:#fff!important;background:linear-gradient(135deg,#c34cf0,#7624b4)!important;
+ border:1px solid rgba(255,255,255,.25)!important;
+ box-shadow:0 8px 25px rgba(148,45,205,.34)!important;font-size:15px!important;
+}
+.welcome-strip{display:none!important}
+.catalog-section{padding:30px 0 34px!important}
+.section-heading{margin-bottom:18px!important}
+.section-heading h2{font-size:clamp(22px,3vw,30px)!important;color:#fff!important}
+.section-heading .eyebrow{font-size:12px!important;letter-spacing:.4px!important;color:#d9b0f1!important}
+.section-heading p{color:#bba9c9!important}
+#catalog.story-grid{
+ display:grid!important;grid-auto-flow:column!important;
+ grid-auto-columns:minmax(190px,1fr)!important;
+ grid-template-columns:none!important;
+ gap:16px!important;overflow-x:auto!important;overscroll-behavior-x:contain;
+ padding:3px 2px 14px!important;scroll-snap-type:x mandatory;
+}
+#catalog .discovery-card{
+ scroll-snap-align:start;min-width:0!important;max-width:none!important;
+ border:1px solid rgba(184,121,229,.35)!important;border-radius:18px!important;
+ background:linear-gradient(160deg,#211132,#100819)!important;
+ box-shadow:0 9px 28px rgba(0,0,0,.28)!important;
+}
+#catalog .discovery-cover{aspect-ratio:3/4!important}
+#catalog .discovery-copy{padding:12px!important;background:linear-gradient(180deg,#1d102c,#11091b)!important}
+#catalog .discovery-copy h3{font-size:16px!important;color:#fff!important}
+#catalog .discovery-copy p{color:#c8b7d3!important}
+#recommendSection{padding:12px 0 35px!important}
+#recommendTitle{font-size:clamp(22px,3vw,30px)!important;color:#fff!important}
+#recommendEyebrow{color:#e2bdff!important}
+#recommendGrid{
+ display:grid!important;grid-auto-flow:column!important;grid-auto-columns:minmax(190px,1fr)!important;
+ grid-template-columns:none!important;gap:16px!important;overflow-x:auto!important;
+ padding:3px 2px 14px!important;scroll-snap-type:x mandatory;
+}
+.recommend-card{
+ min-width:0!important;scroll-snap-align:start;overflow:hidden!important;
+ border:1px solid rgba(184,121,229,.34)!important;border-radius:18px!important;
+ background:linear-gradient(160deg,#211132,#100819)!important;
+}
+.recommend-card img{width:100%!important;aspect-ratio:3/4!important;object-fit:cover!important}
+.recommend-card span{padding:12px!important}
+.premium{display:none!important}
+.bottom-nav{
+ justify-content:space-around!important;gap:4px!important;
+ padding:9px max(10px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))!important;
+ background:rgba(12,5,23,.97)!important;
+ border:1px solid rgba(193,118,240,.45)!important;border-bottom:0!important;
+ border-radius:28px 28px 0 0!important;
+ box-shadow:0 -8px 35px rgba(0,0,0,.38),0 0 25px rgba(141,55,194,.12)!important;
+}
+.bottom-nav button{width:20%!important;max-width:150px!important;color:#b9a5c9!important}
+.bottom-nav button span{font-size:25px!important}
+.bottom-nav button small{font-size:11px!important;font-weight:650!important}
+.bottom-nav button.active{color:#e8c4ff!important}
+.bottom-nav button[data-tab="creator"] span{
+ display:grid!important;place-items:center;width:52px;height:48px;margin-top:-23px;
+ border:2px solid #d48aff;border-radius:18px;
+ background:linear-gradient(145deg,#c044ef,#6820a3);color:#fff!important;
+ box-shadow:0 0 22px rgba(193,75,241,.45);
+}
+.bottom-nav button[data-tab="creator"] small{color:#e8c4ff!important}
+@media(max-width:680px){
+ body{padding:0 15px 100px!important}
+ .topbar{height:76px!important;margin:0 -15px!important;padding:0 15px!important}
+ .brand{gap:9px!important;font-size:25px!important}
+ .brand-symbol{width:49px!important;height:49px!important;border-radius:15px!important}
+ .brand small{font-size:9px!important;letter-spacing:.25px!important}
+ .top-actions{gap:7px!important}
+ .icon-btn,.notification-btn,.account-btn{width:43px!important;height:43px!important}
+ .icon-btn{font-size:23px!important}
+ .notification-btn{font-size:22px!important}
+ .account-btn::before{font-size:24px}
+ .category-nav{margin:0 -15px!important;padding:13px 15px 16px!important;gap:9px!important}
+ .category-nav button{padding:10px 15px!important;font-size:12px!important}
+ .hero{min-height:360px!important;padding:25px 21px!important;border-radius:20px!important;background-position:60% center!important}
+ .hero-shade{background:linear-gradient(90deg,rgba(10,4,21,.95),rgba(19,7,35,.76) 58%,rgba(20,8,37,.18)),linear-gradient(0deg,rgba(9,4,18,.5),transparent 55%)!important}
+ .hero-copy{max-width:88%!important}
+ .hero h1{font-size:clamp(34px,8vw,46px)!important}
+ .hero p{font-size:13px!important;max-width:300px!important}
+ .primary-cta{padding:12px 18px!important;font-size:13px!important}
+ .catalog-section{padding:25px 0 24px!important}
+ #catalog.story-grid,#recommendGrid{grid-auto-columns:minmax(155px,44vw)!important;gap:12px!important}
+ #catalog .discovery-copy h3{font-size:14px!important}
+ #catalog .discovery-copy p{font-size:10px!important}
+ .bottom-nav{border-radius:22px 22px 0 0!important}
+ .bottom-nav button span{font-size:22px!important}
+ .bottom-nav button small{font-size:9px!important}
+ .bottom-nav button[data-tab="creator"] span{width:45px;height:43px;margin-top:-20px}
+}
