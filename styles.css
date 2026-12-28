@@ -592,3 +592,23 @@ body.standalone-mode[data-page=publicCreator] #publicCreator{display:block!impor
 .comic-reader-pages{display:flex;flex-direction:column;align-items:center;gap:0;max-width:760px;margin:14px auto 0}
 .comic-reader-pages img{display:block;width:100%;height:auto;object-fit:contain;margin:0;padding:0}
 .comic-reader-pages p{padding:28px;text-align:center;color:var(--muted)}
+
+/* VELORA v78 — comic preview workspace */
+.comic-editor-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+.comic-editor-toolbar button{border:1px solid rgba(201,169,96,.38);border-radius:10px;background:rgba(185,138,67,.12);color:#e9cf9a;padding:10px 14px;font-size:12px;font-weight:700}
+.comic-editor-toolbar button:disabled{opacity:.4}
+.comic-editor-toolbar span{font-size:11px;color:var(--muted)}
+.comic-preview-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:14px;background:rgba(5,3,10,.94);backdrop-filter:blur(12px)}
+.comic-preview-modal[hidden]{display:none}
+.comic-preview-shell{width:min(100%,760px);height:min(94dvh,900px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(201,169,234,.22);border-radius:18px;background:#130e1b}
+.comic-preview-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(201,169,234,.14)}
+.comic-preview-head>div{display:grid;gap:5px}.comic-preview-head b{font-size:14px;color:#f4eafa}
+.comic-preview-head button{border:0;background:transparent;color:#f4eafa;font-size:20px;padding:5px 9px}
+.comic-preview-stage{flex:1;min-height:0;display:grid;place-items:center;overflow:auto;padding:8px}
+.comic-preview-stage img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.comic-preview-stage p{color:var(--muted)}
+.comic-preview-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border-top:1px solid rgba(201,169,234,.14)}
+.comic-preview-controls button{border:1px solid rgba(201,169,234,.2);border-radius:9px;background:rgba(255,255,255,.04);color:#f4eafa;padding:10px 12px;font-size:12px}
+.comic-preview-controls button:disabled{opacity:.35}
+.comic-preview-controls span{font-size:12px;color:#e9cf9a;font-variant-numeric:tabular-nums}
+body.modal-open{overflow:hidden}
