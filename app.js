@@ -359,7 +359,7 @@ async function persistCreatorWork(nextStatus){
   }
   const item={cloudId:saved.id,slug:saved.slug,title:saved.title,type:saved.kind,typeLabel:type==="novel"?"Novel":type==="comic"?"Komik":"Video",genre:$("#workGenre").value.trim(),synopsis:$("#workSynopsis").value.trim(),body:chapters[0]?.body||"",chapters,coverUrl:saved.cover_url,status:saved.status,savedAt:new Date().toISOString()};
   if(index===null)drafts.unshift(item);else drafts[index]=item;
-  saveDrafts();editingDraftIndex=null;$("#creatorForm").reset();chapterDrafts=[{title:"Bab 1",body:""}];renderChapters();updateCreatorType();
+  saveDrafts();$("#creatorStudio").refreshCreatorMetrics?.();editingDraftIndex=null;$("#creatorForm").reset();chapterDrafts=[{title:"Bab 1",body:""}];renderChapters();updateCreatorType();
   $("#saveDraftBtn").textContent="Simpan Draf ke Akun";$("#cancelEditDraft").hidden=true;
   $("#creatorStatus").textContent=nextStatus==="published"?"Karya berhasil diterbitkan dan sekarang tersedia untuk dibaca.":"Draf berhasil disimpan ke akun VELORA.";
  }catch(error){
@@ -408,6 +408,51 @@ $("#chapterEditorList").addEventListener("click",e=>{const btn=e.target.closest(
 async function loadCreatorProfile(){if(!session)return;const {data,error}=await supabase.from("creator_profiles").select("pen_name,about").eq("user_id",session.user.id).maybeSingle();if(error){$("#profileStatus").textContent="Profil belum dapat dimuat: "+error.message;return;}$("#penName").value=data?.pen_name||"";$("#penAbout").value=data?.about||"";}
 $("#saveCreatorProfile").addEventListener("click",async()=>{if(!session){openAuth();return;}const pen_name=$("#penName").value.trim();if(!pen_name){$("#profileStatus").textContent="Isi nama pena terlebih dahulu.";return;}const btn=$("#saveCreatorProfile");btn.disabled=true;$("#profileStatus").textContent="Menyimpan profil...";const {error}=await supabase.from("creator_profiles").upsert({user_id:session.user.id,pen_name,about:$("#penAbout").value.trim()},{onConflict:"user_id"});$("#profileStatus").textContent=error?"Profil gagal disimpan: "+error.message:"Profil penulis berhasil disimpan.";btn.disabled=false;});
 renderDrafts();renderChapters();updateCreatorType();
+
+// Creator Studio: ubah ruang kreator menjadi halaman mandiri dengan sub-halaman.
+(function setupCreatorStudio(){
+ const studio=$("#creatorStudio"), form=$("#creatorForm"), heading=studio.querySelector(".draft-heading"),
+       draftList=$("#draftList"), profile=studio.querySelector(".creator-profile-editor"),
+       dashboard=$("#creatorDashboard");
+ if(!studio||!form||!heading||!draftList||!profile||!dashboard)return;
+ const views={dashboard:document.createElement("section"),works:document.createElement("section"),
+              write:document.createElement("section"),profile:document.createElement("section")};
+ Object.entries(views).forEach(([key,node])=>{node.className="creator-view";node.dataset.creatorPanel=key;node.hidden=key!=="dashboard";});
+ dashboard.appendChild(views.dashboard);
+ views.dashboard.innerHTML='<div class="creator-welcome"><span class="eyebrow">RUANG KREATOR VELORA</span><h1>Studio Kreator</h1><p>Tempat mengelola karya, menulis cerita, dan membangun identitas penulismu.</p><button type="button" class="creator-primary" data-go-creator="write">＋ Mulai Karya Baru</button></div><div class="creator-metrics"><article><small>Total karya</small><strong id="studioTotalWorks">0</strong></article><article><small>Draf tersimpan</small><strong id="studioDraftCount">0</strong></article><article><small>Telah diterbitkan</small><strong id="studioPublishedCount">0</strong></article><article><small>Statistik pembaca</small><strong class="metric-soon">Segera hadir</strong></article></div><div class="creator-quick"><h2>Akses cepat</h2><button type="button" data-go-creator="works">Kelola karya saya <span>→</span></button><button type="button" data-go-creator="write">Tulis karya baru <span>→</span></button><button type="button" data-go-creator="profile">Atur profil kreator <span>→</span></button></div>';
+ views.write.appendChild(form);
+ views.works.append(heading,draftList);
+ views.profile.appendChild(profile);
+ studio.append(views.dashboard,views.works,views.write,views.profile);
+ function refreshMetrics(){
+  const total=drafts.length;
+  $("#studioTotalWorks").textContent=String(total);
+  $("#studioDraftCount").textContent=String(drafts.filter(d=>d.status!=="published").length);
+  $("#studioPublishedCount").textContent=String(drafts.filter(d=>d.status==="published").length);
+ }
+ function showView(name){
+  if(!views[name])name="dashboard";
+  Object.entries(views).forEach(([key,node])=>node.hidden=key!==name);
+  studio.querySelectorAll("[data-creator-view]").forEach(btn=>btn.classList.toggle("active",btn.dataset.creatorView===name));
+  refreshMetrics();
+  if(name==="write")$("#workTitle").focus({preventScroll:true});
+  window.scrollTo({top:0,behavior:"instant"});
+ }
+ studio.addEventListener("click",e=>{
+  const nav=e.target.closest("[data-creator-view],[data-go-creator]");
+  if(nav){showView(nav.dataset.creatorView||nav.dataset.goCreator);return;}
+ });
+ $("#creatorBack").addEventListener("click",()=>{
+  document.body.classList.remove("creator-mode");
+  studio.hidden=true;
+  document.querySelector('[data-tab="home"]')?.classList.add("active");
+  document.querySelectorAll("[data-tab]:not([data-tab=home])").forEach(b=>b.classList.remove("active"));
+  window.scrollTo({top:0,behavior:"smooth"});
+ });
+ studio.showCreatorView=showView;
+ studio.refreshCreatorMetrics=refreshMetrics;
+ showView("dashboard");
+})();
 document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListener("click", async () => {
  const tab=button.dataset.tab;
  document.querySelectorAll("[data-tab]").forEach(item=>item.classList.toggle("active",item===button));
@@ -415,6 +460,7 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
  $("#detail").hidden=true;
  $("#library").hidden=true;
  $("#creatorStudio").hidden=true;
+ document.body.classList.remove("creator-mode");
  $("#userProfile").hidden=true;
  if(tab==="account"){
   if(!session){openAuth();document.querySelectorAll("[data-tab]").forEach(item=>item.classList.toggle("active",item.dataset.tab==="home"));return;}
@@ -426,9 +472,11 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
  }
  if(tab==="creator"){
   if(!session){openAuth();document.querySelectorAll("[data-tab]").forEach(item=>item.classList.toggle("active",item.dataset.tab==="home"));return;}
+  document.body.classList.add("creator-mode");
   $("#creatorStudio").hidden=false;
   renderDrafts();await loadCreatorWorks();await loadCreatorProfile();
-  $("#creatorStudio").scrollIntoView({behavior:"smooth",block:"start"});
+  $("#creatorStudio").showCreatorView?.("dashboard");
+  $("#creatorStudio").refreshCreatorMetrics?.();
   return;
  }
  if(tab==="library"){
@@ -447,11 +495,13 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
   return;
  }
  if(tab==="explore"){
+  document.body.classList.remove("creator-mode");
   $("#searchBox").hidden=false;
   $("#catalog").scrollIntoView({behavior:"smooth",block:"start"});
   $("#searchInput").focus({preventScroll:true});
   return;
  }
+ document.body.classList.remove("creator-mode");
  $("#searchBox").hidden=true;
  await loadStories();
  window.scrollTo({top:0,behavior:"smooth"});
