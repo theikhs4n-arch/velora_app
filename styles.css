@@ -381,3 +381,16 @@ body.creator-mode #creatorStudio{display:block!important;max-width:1120px;min-he
 .creator-view[hidden]{display:none!important}.creator-view #creatorForm,.creator-view .creator-profile-editor{max-width:780px;margin:24px 0}
 .creator-view .draft-heading{margin-top:24px}
 @media(max-width:650px){body.creator-mode{padding:0 16px 28px}.creator-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.creator-metrics article{padding:14px}.creator-metrics strong{font-size:23px}.creator-nav button{padding:10px 13px;font-size:12px}}
+
+
+/* Dedicated standalone reader/member pages */
+.page-topline{max-width:1120px;margin:0 auto;padding:18px 0;display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--line);font-weight:800;letter-spacing:.5px}
+.page-back{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:12px;padding:10px 14px;font-weight:700}
+body.standalone-mode{max-width:none;padding:0 22px 32px;min-height:100vh}
+body.standalone-mode .topbar,body.standalone-mode .category-nav,body.standalone-mode .bottom-nav{display:none!important}
+body.standalone-mode main{max-width:1120px;margin:0 auto;min-height:85vh}
+body.standalone-mode main> :not(#pageTopline):not(#userProfile):not(#library):not(#detail):not(.catalog-section){display:none!important}
+body.standalone-mode[data-page=account] #userProfile,body.standalone-mode[data-page=library] #library,body.standalone-mode[data-page=detail] #detail,body.standalone-mode[data-page=explore] .catalog-section{display:block!important}
+body.standalone-mode #userProfile,body.standalone-mode #library,body.standalone-mode #detail{margin:22px auto;max-width:900px}
+body.standalone-mode[data-page=explore] .catalog-section{padding-top:24px}
+@media(max-width:650px){body.standalone-mode{padding:0 16px 28px}}
