@@ -199,7 +199,7 @@ async function showDetail(story) {
  $("#saveStory").onclick=async()=>{if(!session){openAuth();return;}if(!isRealWork)return;const {error}=await supabase.from("user_library").upsert({user_id:session.user.id,work_id:story.id},{onConflict:"user_id,work_id"});$("#engagementStatus").textContent=error?"Gagal menyimpan: "+error.message:"Berhasil disimpan ke Koleksi Saya.";};
  $("#openReport").onclick=()=>{if(!session){openAuth();return;}$("#reportForm").hidden=!$("#reportForm").hidden;};
  $("#reportForm").onsubmit=async(e)=>{e.preventDefault();if(!session){openAuth();return;}const reason=$("#reportReason").value;if(!reason){$("#reportStatus").textContent="Pilih alasan laporan.";return;}const btn=$("#reportForm button[type=submit]");btn.disabled=true;const {error}=await supabase.from("content_reports").insert({reporter_id:session.user.id,work_id:story.id,reason,details:$("#reportDetails").value.trim()});$("#reportStatus").textContent=error?"Laporan gagal dikirim: "+error.message:"Laporan berhasil dikirim untuk diperiksa.";if(!error){$("#reportForm").reset();$("#reportForm").hidden=true;}btn.disabled=false;};
- $("#commentForm").onsubmit=async(e)=>{e.preventDefault();if(!session){openAuth();return;}if(!isRealWork)return;const body=$("#commentBody").value.trim();if(!body){$("#commentStatus").textContent="Tulis komentar terlebih dahulu.";return;}const btn=$("#commentForm button");btn.disabled=true;const {error}=await supabase.from("work_comments").insert({work_id:story.id,user_id:session.user.id,body,status:"pending"});$("#commentStatus").textContent=error?"Komentar gagal dikirim: "+error.message:"Komentar dikirim dan menunggu pemeriksaan sebelum tampil.";if(!error)$("#commentBody").value="";btn.disabled=false;};
+ $("#commentForm").onsubmit=async(e)=>{e.preventDefault();if(!session){openAuth();return;}if(!isRealWork)return;const body=$("#commentBody").value.trim();if(!body){$("#commentStatus").textContent="Tulis komentar terlebih dahulu.";return;}const btn=$("#commentForm button");btn.disabled=true;const {error}=await supabase.from("work_comments").insert({work_id:story.id,user_id:session.user.id,body,status:"visible"});$("#commentStatus").textContent=error?"Komentar gagal dikirim: "+error.message:"Komentar berhasil dipublikasikan.";if(!error)$("#commentBody").value="";btn.disabled=false;};
  $("#detail").scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("#userProfileForm").addEventListener("submit",async(e)=>{
@@ -208,9 +208,9 @@ $("#userProfileForm").addEventListener("submit",async(e)=>{
  if(username&&!/^[a-z0-9_]{3,30}$/.test(username)){$("#userProfileStatus").textContent="Nama pengguna harus 3–30 karakter: huruf, angka, atau garis bawah.";return;}
  if(!display_name){$("#userProfileStatus").textContent="Nama tampilan wajib diisi.";return;}
  const btn=$("#saveUserProfile");btn.disabled=true;$("#userProfileStatus").textContent="Menyimpan profil...";
- const {error}=await supabase.from("profiles").upsert({id:session.user.id,display_name,username:username||null,bio},{onConflict:"id"});
+ const {error}=await supabase.from("profiles").upsert({id:session.user.id,display_name,username:username||null,bio,avatar_url:session.user.user_metadata?.avatar_url||session.user.user_metadata?.picture||null},{onConflict:"id"}).select("id").single();
  $("#userProfileStatus").textContent=error?(error.code==="23505"?"Nama pengguna sudah dipakai. Pilih nama lain.":"Profil gagal disimpan: "+error.message):"Profil berhasil disimpan.";
- if(!error)$("#profileAvatar").textContent=(display_name[0]||"V").toUpperCase();
+ if(!error){$("#profileAvatar").textContent=(display_name[0]||"V").toUpperCase();$("#profileEmail").textContent=session.user.email||"Akun Google";}
  btn.disabled=false;
 });
 $("#profileSignOut").addEventListener("click",()=>$("#signOut").click());
