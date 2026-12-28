@@ -398,3 +398,8 @@ body.standalone-mode[data-page=explore] .catalog-section{padding-top:24px}
 /* Keep primary navigation available across all standalone workspaces */
 body.creator-mode,body.standalone-mode{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 body.creator-mode .bottom-nav,body.standalone-mode .bottom-nav{display:flex!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:100!important}
+
+/* Explore page keeps its own genre/type filters when the global header is hidden */
+body.standalone-mode[data-page=explore] .category-nav{display:flex!important;max-width:1120px;margin:0 auto;padding:16px 0 4px;position:relative;z-index:2}
+body.standalone-mode[data-page=explore] .category-nav button{flex:0 0 auto}
+body.standalone-mode[data-page=explore] .bottom-nav{display:flex!important}
