@@ -336,3 +336,6 @@ body.logged-out #googleLogin:disabled{opacity:.75;cursor:wait}
 #reportForm label{display:block;color:#F5F0FF;margin:4px 0 8px;font-size:13px}
 #reportForm select,#reportForm textarea{box-sizing:border-box;width:100%;margin:5px 0 10px;padding:10px;border:1px solid #3B2853;border-radius:9px;background:#1A0F2E;color:#F5F0FF}
 #reportForm button[type=submit]{border:0;border-radius:9px;background:#7C3AED;color:white;padding:9px 13px}
+
+#genreFilter{max-width:130px;border:1px solid #3B2853;border-radius:9px;background:#1A0F2E;color:#F5F0FF;padding:8px;font-size:11px}
+@media(max-width:520px){#genreFilter{max-width:105px}}
