@@ -106,6 +106,43 @@ async function loadPopularity(){
  return true;
 }
 
+
+function buildFeaturedCarousel(){
+ const track=$("#heroTrack"),dots=$("#heroDots");
+ if(!track||!dots)return;
+ const picks=(stories||[]).slice(0,4);
+ if(!picks.length)return;
+ track.innerHTML=picks.map((work,index)=>'<article class="hero-slide" data-slide="'+index+'" style="--hero-image:url(&quot;'+esc(cover(work))+'&quot;)"><div class="hero-shade"></div><div class="hero-copy"><span class="eyebrow"><i></i> '+esc(({comic:"KOMIK EKSKLUSIF",novel:"NOVEL PILIHAN",video:"CERITA PILIHAN"}[work.kind]||"CERITA PILIHAN"))+'</span><h1>'+esc(work.title)+'</h1><p>'+esc(work.synopsis||"Temukan kisah menarik dari kreator VELORA.")+'</p><button type="button" class="primary-cta hero-read" data-id="'+esc(work.id)+'">Baca Sekarang <b>›</b></button></div></article>').join("");
+ dots.innerHTML=picks.map((work,index)=>'<button type="button" class="'+(index===0?"active":"")+'" data-slide-to="'+index+'" aria-label="Banner '+(index+1)+'"></button>').join("");
+ const slides=[...track.querySelectorAll(".hero-slide")];
+ const setActive=index=>dots.querySelectorAll("button").forEach((dot,i)=>dot.classList.toggle("active",i===index));
+ let raf=0;
+ track.onscroll=()=>{
+  cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(()=>{
+   const width=track.clientWidth||1;
+   setActive(Math.max(0,Math.min(slides.length-1,Math.round(track.scrollLeft/width))));
+  });
+ };
+ dots.onclick=e=>{
+  const dot=e.target.closest("[data-slide-to]");
+  if(!dot)return;
+  const index=Number(dot.dataset.slideTo);
+  track.scrollTo({left:index*track.clientWidth,behavior:"smooth"});
+ };
+}
+document.querySelectorAll(".quick-menu [data-quick]").forEach(button=>button.addEventListener("click",()=>{
+ const action=button.dataset.quick;
+ if(action==="popular"){activeKind="ranking";applyStoryFilters();$("#explore").scrollIntoView({behavior:"smooth"});return;}
+ if(action==="latest"){activeKind="all";applyStoryFilters();$("#explore").scrollIntoView({behavior:"smooth"});return;}
+ if(action==="premium"){$("#premiumBtn").click();return;}
+ toast(({reward:"Program reward VELORA sedang disiapkan.",event:"Event VELORA akan segera hadir.",editor:"Pilihan Editor akan segera hadir."}[action]||"Segera hadir."));
+}));
+document.addEventListener("click",event=>{
+ const featured=event.target.closest(".hero-read[data-id]");
+ if(featured){const story=stories.find(item=>String(item.id)===String(featured.dataset.id));if(story)showDetail(story);}
+});
+
 async function loadStories() {
   $("#status").textContent = "Menghubungkan ke basis data VELORA...";
   try {
@@ -115,12 +152,12 @@ async function loadStories() {
     if (error) throw error;
     stories = (data || []).map(work => ({...work, cover_path:work.cover_url, rating:"Baru"}));
     $("#status").textContent = stories.length ? "Karya kreator berhasil dimuat." : "Belum ada cerita terbit. Jadilah kreator pertama yang menerbitkan karya di VELORA.";
-    await loadPopularity();populateGenreFilter();applyStoryFilters();loadRecommendations();
+    await loadPopularity();populateGenreFilter();applyStoryFilters();loadRecommendations();buildFeaturedCarousel();
   } catch (error) {
     console.error("VELORA stories:", error);
     stories = demo;
     $("#status").textContent = "Mode pratinjau aktif. Basis data belum siap: " + (error.message || "koneksi gagal");
-    await loadPopularity();populateGenreFilter();applyStoryFilters();loadRecommendations();
+    await loadPopularity();populateGenreFilter();applyStoryFilters();loadRecommendations();buildFeaturedCarousel();
   }
 }
 
