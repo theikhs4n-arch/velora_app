@@ -415,17 +415,61 @@ $("#searchInput").addEventListener("input", (event) => {
 $("#featured").addEventListener("click", () => $("#catalog").scrollIntoView({ behavior: "smooth" }));
 $("#premiumBtn").addEventListener("click", () => toast("Fitur pembayaran premium sedang disiapkan."));
 const workType=$("#workType");
+let comicPages=[];
+function renderComicPages(){
+ const host=$("#comicPageList");if(!host)return;
+ host.innerHTML=comicPages.map((page,i)=>'<article class="comic-page-item"><img src="'+esc(page.previewUrl||page.image_url||"")+'" alt="Halaman komik '+(i+1)+'"><div class="comic-page-meta"><b>Halaman '+(i+1)+'</b><small>'+(page.file?esc(page.file.name):"Tersimpan")+'</small><div><button type="button" data-page-up="'+i+'" '+(i===0?"disabled":"")+'>↑</button><button type="button" data-page-down="'+i+'" '+(i===comicPages.length-1?"disabled":"")+'>↓</button><button type="button" data-page-remove="'+i+'">Hapus</button></div></div></article>').join("");
+ $("#comicPageSummary").textContent=comicPages.length+" halaman komik · Urutkan halaman sebelum menyimpan.";
+}
+function resetComicPages(pages=[]){comicPages=pages.map(p=>({...p}));renderComicPages();}
 function updateCreatorType(){
- const t=workType.value,isNovel=t==="novel";
+ const t=workType.value,isNovel=t==="novel",isComic=t==="comic";
  $("#novelEditor").hidden=!isNovel;
- $("#mediaNotice").hidden=isNovel;
- $("#mediaNotice").textContent=t==="comic"
-  ?"Mode komik masih dalam persiapan. Simpan sebagai draf; penerbitan dibuka setelah editor halaman komik tersedia."
-  :"Mode video masih dalam persiapan. Simpan sebagai draf; penerbitan dibuka setelah unggah dan pemutar video tersedia.";
+ $("#comicEditor").hidden=!isComic;
+ $("#mediaNotice").hidden=isNovel||isComic;
+ $("#mediaNotice").textContent="Mode video masih dalam persiapan. Simpan sebagai draf; penerbitan dibuka setelah unggah dan pemutar video tersedia.";
  const publish=$("#submitWorkBtn");
  publish.disabled=!isNovel;
  publish.title=isNovel?"":"Penerbitan untuk format ini belum tersedia.";
  publish.textContent=isNovel?"Terbitkan karya":"Segera Hadir";
+}
+$("#comicPageFiles").addEventListener("change",e=>{
+ const files=[...e.target.files||[]];
+ const allowed=["image/jpeg","image/png","image/webp"];
+ for(const file of files){
+  if(!allowed.includes(file.type)){toast("Halaman komik harus JPG, PNG, atau WebP.");continue;}
+  if(file.size>8*1024*1024){toast("Ukuran setiap halaman maksimal 8 MB.");continue;}
+  if(comicPages.length>=80){toast("Maksimal 80 halaman per karya.");break;}
+  comicPages.push({file,previewUrl:URL.createObjectURL(file)});
+ }
+ e.target.value="";renderComicPages();
+});
+$("#comicPageList").addEventListener("click",e=>{
+ const up=e.target.closest("[data-page-up]"),down=e.target.closest("[data-page-down]"),remove=e.target.closest("[data-page-remove]");
+ const i=Number((up||down||remove)?.dataset.pageUp??(up||down||remove)?.dataset.pageDown??(up||down||remove)?.dataset.pageRemove);
+ if(!Number.isInteger(i)||!comicPages[i])return;
+ if(up&&i>0)[comicPages[i-1],comicPages[i]]=[comicPages[i],comicPages[i-1]];
+ else if(down&&i<comicPages.length-1)[comicPages[i+1],comicPages[i]]=[comicPages[i],comicPages[i+1]];
+ else if(remove){const page=comicPages.splice(i,1)[0];if(page.previewUrl)URL.revokeObjectURL(page.previewUrl);}
+ renderComicPages();
+});
+async function persistComicPages(workId){
+ const uploaded=[];
+ for(let i=0;i<comicPages.length;i++){
+  const page=comicPages[i];let imageUrl=page.image_url||null;
+  if(page.file){
+   const ext=page.file.type==="image/png"?"png":page.file.type==="image/webp"?"webp":"jpg";
+   const path=session.user.id+"/"+workId+"/"+crypto.randomUUID()+"."+ext;
+   const {error}=await supabase.storage.from("comic-pages").upload(path,page.file,{contentType:page.file.type,upsert:false});
+   if(error)throw error;
+   imageUrl=supabase.storage.from("comic-pages").getPublicUrl(path).data.publicUrl;
+  }
+  if(!imageUrl)continue;
+  uploaded.push({work_id:workId,page_number:i+1,image_url:imageUrl});
+ }
+ const {error:deleteError}=await supabase.from("comic_pages").delete().eq("work_id",workId);
+ if(deleteError)throw deleteError;
+ if(uploaded.length){const {error}=await supabase.from("comic_pages").insert(uploaded);if(error)throw error;}
 }
 workType.addEventListener("change",updateCreatorType);
 function slugify(value){return value.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70)||"karya";}
@@ -476,6 +520,7 @@ async function persistCreatorWork(nextStatus){
    if(error)throw error;saved=data;
   }
   let chapters=[];
+  if(type==="comic"){if(!comicPages.length)throw new Error("Tambahkan minimal satu halaman komik sebelum menyimpan.");await persistComicPages(saved.id);}
   if(type==="novel"){
    chapters=collectChapters().filter(ch=>ch.body);
    if(!chapters.length)throw new Error("Isi minimal satu bab sebelum menyimpan atau menerbitkan.");
@@ -486,9 +531,9 @@ async function persistCreatorWork(nextStatus){
    const {error:cleanupError}=await supabase.from("work_chapters").delete().eq("work_id",saved.id).not("chapter_number","in",`(${keepNumbers.join(",")})`);
    if(cleanupError)console.warn("Bab lama yang dihapus belum tersinkron:",cleanupError.message);
   }
-  const item={cloudId:saved.id,slug:saved.slug,title:saved.title,type:saved.kind,typeLabel:type==="novel"?"Novel":type==="comic"?"Komik":"Video",genre:$("#workGenre").value.trim(),synopsis:$("#workSynopsis").value.trim(),body:chapters[0]?.body||"",chapters,coverUrl:saved.cover_url,status:saved.status,savedAt:new Date().toISOString()};
+  const item={cloudId:saved.id,slug:saved.slug,title:saved.title,type:saved.kind,typeLabel:type==="novel"?"Novel":type==="comic"?"Komik":"Video",genre:$("#workGenre").value.trim(),synopsis:$("#workSynopsis").value.trim(),body:chapters[0]?.body||"",chapters,comicPages:type==="comic"?comicPages.map(p=>({image_url:p.image_url||null})):[],coverUrl:saved.cover_url,status:saved.status,savedAt:new Date().toISOString()};
   if(index===null)drafts.unshift(item);else drafts[index]=item;
-  saveDrafts();$("#creatorStudio").refreshCreatorMetrics?.();editingDraftIndex=null;$("#creatorForm").reset();chapterDrafts=[{title:"Bab 1",body:""}];renderChapters();updateCreatorType();
+  saveDrafts();$("#creatorStudio").refreshCreatorMetrics?.();editingDraftIndex=null;$("#creatorForm").reset();chapterDrafts=[{title:"Bab 1",body:""}];renderChapters();resetComicPages();updateCreatorType();
   $("#saveDraftBtn").textContent="Simpan Draf ke Akun";$("#cancelEditDraft").hidden=true;
   $("#creatorStatus").textContent=nextStatus==="published"?"Karya berhasil diterbitkan dan sekarang tersedia untuk dibaca.":"Draf berhasil disimpan ke akun VELORA.";
  }catch(error){
@@ -503,7 +548,7 @@ $("#draftList").addEventListener("click",async e=>{
  const edit=e.target.closest("[data-edit-draft]");
  if(edit){
   editingDraftIndex=Number(edit.dataset.editDraft);const d=drafts[editingDraftIndex];
-  workType.value=d.type||"novel";$("#workTitle").value=d.title||"";$("#workGenre").value=d.genre||"";$("#workSynopsis").value=d.synopsis||"";chapterDrafts=Array.isArray(d.chapters)&&d.chapters.length?d.chapters.map(ch=>({title:ch.title||"",body:ch.body||""})):[{title:"Bab 1",body:d.body||""}];renderChapters();$("#workCover").value="";
+  workType.value=d.type||"novel";resetComicPages(d.comicPages||[]);$("#workTitle").value=d.title||"";$("#workGenre").value=d.genre||"";$("#workSynopsis").value=d.synopsis||"";chapterDrafts=Array.isArray(d.chapters)&&d.chapters.length?d.chapters.map(ch=>({title:ch.title||"",body:ch.body||""})):[{title:"Bab 1",body:d.body||""}];renderChapters();$("#workCover").value="";
   updateCreatorType();$("#saveDraftBtn").textContent="Perbarui Draf";$("#cancelEditDraft").hidden=false;
   $("#creatorStatus").textContent="Kamu sedang melanjutkan draf. Simpan untuk memperbarui perubahan.";
   $("#creatorStudio").scrollIntoView({behavior:"smooth",block:"start"});$("#workTitle").focus();return;
@@ -514,7 +559,7 @@ $("#draftList").addEventListener("click",async e=>{
  if(editingDraftIndex===index){editingDraftIndex=null;$("#creatorForm").reset();$("#saveDraftBtn").textContent="Simpan Draf ke Akun";$("#cancelEditDraft").hidden=true;updateCreatorType();}
  saveDrafts();
 });
-$("#cancelEditDraft").addEventListener("click",()=>{editingDraftIndex=null;$("#creatorForm").reset();updateCreatorType();$("#saveDraftBtn").textContent="Simpan Draf ke Akun";$("#cancelEditDraft").hidden=true;$("#creatorStatus").textContent="Pengeditan draf dibatalkan.";});
+$("#cancelEditDraft").addEventListener("click",()=>{editingDraftIndex=null;$("#creatorForm").reset();resetComicPages();updateCreatorType();$("#saveDraftBtn").textContent="Simpan Draf ke Akun";$("#cancelEditDraft").hidden=true;$("#creatorStatus").textContent="Pengeditan draf dibatalkan.";});
 async function loadCreatorWorks(){
  if(!session)return;
  $("#creatorStatus").textContent="Memuat karya dari akun...";
@@ -522,13 +567,14 @@ async function loadCreatorWorks(){
  if(error){$("#creatorStatus").textContent="Belum dapat memuat karya akun: "+error.message;return;}
  const works=data||[];
  const workIds=works.map(w=>w.id);
- let chaptersByWork={};
+ let chaptersByWork={},comicPagesByWork={};
+ if(workIds.length){const {data:pages,error:pageError}=await supabase.from("comic_pages").select("work_id,page_number,image_url").in("work_id",workIds).order("page_number",{ascending:true});if(pageError){$("#creatorStatus").textContent="Karya dimuat, tetapi halaman komik belum dapat dibaca: "+pageError.message;return;}for(const page of (pages||[])){(comicPagesByWork[page.work_id] ||= []).push(page);}}
  if(workIds.length){
   const {data:chapters,error:chapterError}=await supabase.from("work_chapters").select("work_id,body,title,chapter_number,status").in("work_id",workIds).order("chapter_number",{ascending:true});
   if(chapterError){$("#creatorStatus").textContent="Karya dimuat, tetapi isi bab belum bisa dibaca: "+chapterError.message;return;}
   for(const chapter of (chapters||[])){(chaptersByWork[chapter.work_id] ||= []).push({title:chapter.title||("Bab "+chapter.chapter_number),body:chapter.body||"",status:chapter.status});}
  }
- const cloud=works.map(w=>({cloudId:w.id,slug:w.slug,title:w.title,type:w.kind,typeLabel:w.kind==="novel"?"Novel":w.kind==="comic"?"Komik":"Video",genre:(w.genre||[]).join(", "),synopsis:w.synopsis||"",chapters:chaptersByWork[w.id]||[],body:chaptersByWork[w.id]?.[0]?.body||"",coverUrl:w.cover_url,status:w.status,savedAt:w.updated_at}));
+ const cloud=works.map(w=>({cloudId:w.id,slug:w.slug,title:w.title,type:w.kind,typeLabel:w.kind==="novel"?"Novel":w.kind==="comic"?"Komik":"Video",genre:(w.genre||[]).join(", "),synopsis:w.synopsis||"",chapters:chaptersByWork[w.id]||[],comicPages:comicPagesByWork[w.id]||[],body:chaptersByWork[w.id]?.[0]?.body||"",coverUrl:w.cover_url,status:w.status,savedAt:w.updated_at}));
  const localOnly=drafts.filter(d=>!d.cloudId);
  drafts=[...cloud,...localOnly];saveDrafts();
  $("#creatorStatus").textContent=works.length?"Karya akun berhasil dimuat. Draf tersimpan aman di basis data.":"Belum ada karya di akun ini. Mulai karya pertamamu melalui menu Tulis Karya.";
