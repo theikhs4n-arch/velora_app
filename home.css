@@ -198,3 +198,52 @@ body:not(.logged-out){max-width:none;padding:0 28px 118px;background:radial-grad
  #catalog .discovery-card,
  #recommendGrid .recommend-card{flex-basis:48%!important;width:48%!important}
 }
+
+
+/* Final mobile polish: reference-led hero, calmer controls and distinct actions */
+.hero-slide{
+ background-size:cover,cover,auto 100%!important;
+ background-position:center,center,right center!important;
+ background-repeat:no-repeat!important;
+}
+.hero-slide:before{
+ background:linear-gradient(90deg,rgba(10,4,20,.98) 0%,rgba(15,6,27,.94) 42%,rgba(14,6,25,.16) 100%),linear-gradient(0deg,rgba(9,4,18,.28),transparent 58%)!important;
+}
+.hero-slide .hero-copy{max-width:48%}
+.section-heading .eyebrow,.recommend-heading .eyebrow{display:none!important}
+.section-heading,.recommend-heading{align-items:center;margin-bottom:15px}
+.section-heading h2,.recommend-heading h2{margin:0;font-size:clamp(21px,2.5vw,29px);white-space:nowrap}
+.quick-menu button{
+ box-shadow:none;
+ background:linear-gradient(155deg,rgba(35,19,49,.9),rgba(18,9,27,.96));
+ border-color:rgba(190,135,225,.2);
+}
+.quick-menu button span{filter:none}
+.bottom-nav button[data-tab="write"]{color:#b9a8c7}
+.bottom-nav button[data-tab="write"] span{
+ display:grid;place-items:center;width:auto;height:auto;margin:0;
+ border:0;border-radius:0;background:none;box-shadow:none;color:inherit;
+}
+.bottom-nav button.nav-create span{
+ display:grid;place-items:center;width:54px;height:52px;margin-top:-24px;
+ border:1.5px solid #c58be6;border-radius:18px;
+ background:linear-gradient(145deg,#a83bd2,#63208f);
+ color:#fff;box-shadow:0 5px 16px rgba(149,58,194,.28);
+}
+.bottom-nav button.active:not(.nav-create) span{filter:none}
+@media(max-width:760px){
+ .hero-slide{min-height:300px;padding:22px 17px 38px}
+ .hero-slide .hero-copy{max-width:58%}
+ .hero-slide h1{font-size:clamp(25px,6.1vw,35px)}
+ .hero-slide p{font-size:11px;max-width:220px}
+ .section-heading h2,.recommend-heading h2{font-size:19px}
+ .quick-menu button{min-height:76px}
+ #catalog .discovery-card,#recommendGrid .recommend-card{flex-basis:44%!important;width:44%!important}
+}
+@media(max-width:390px){
+ .hero-slide .hero-copy{max-width:62%}
+ .hero-slide h1{font-size:25px}
+ .section-heading h2,.recommend-heading h2{font-size:17px}
+ .section-more{font-size:11px}
+ .bottom-nav button.nav-create span{width:48px;height:46px}
+}
