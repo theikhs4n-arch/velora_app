@@ -89,7 +89,7 @@ async function loadStories() {
     console.error("VELORA stories:", error);
     stories = demo;
     $("#status").textContent = "Mode pratinjau aktif. Basis data belum siap: " + (error.message || "koneksi gagal");
-    populateGenreFilter();applyStoryFilters();
+    populateGenreFilter();applyStoryFilters();loadRecommendations();
   }
 }
 
