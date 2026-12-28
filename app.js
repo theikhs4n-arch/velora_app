@@ -65,11 +65,12 @@ function render(items) {
   $("#count").textContent = items.length + " cerita";
   $("#catalog").innerHTML = items.map((story) => {
     const kind=({novel:"NOVEL",comic:"KOMIK",video:"VIDEO"}[story.kind]||"CERITA");
+    const age=story.age_rating||"general";
     const genres=(story.genre||[]).slice(0,2).map(genreIndonesia).join(" · ");
     const popularity=story.likeCount||0;
     return `
     <article class="discovery-card" data-id="${esc(story.id)}" tabindex="0" role="button" aria-label="Buka cerita ${esc(story.title)}">
-      <div class="discovery-cover"><img loading="lazy" src="${esc(cover(story))}" alt="Sampul ${esc(story.title)}"><span class="discovery-kind">${kind}</span>${activeKind==="ranking"?`<span class="discovery-popularity">♥ ${popularity} suka</span>`:""}<span class="discovery-open">BACA CERITA ↗</span></div>
+      <div class="discovery-cover"><img loading="lazy" src="${esc(cover(story))}" alt="Sampul ${esc(story.title)}"><span class="discovery-kind">${kind}</span><span class="discovery-age age-${age}">${esc(ageRatingLabel(age))}</span>${activeKind==="ranking"?`<span class="discovery-popularity">♥ ${popularity} suka</span>`:""}<span class="discovery-open">BACA CERITA ↗</span></div>
       <div class="discovery-copy"><span class="discovery-genre">${esc(genres||"Karya VELORA")}</span><h3>${esc(story.title)}</h3><p>${esc(story.synopsis||"Temukan kisah selengkapnya di VELORA.")}</p><span class="discovery-link">Jelajahi cerita <b>→</b></span></div>
     </article>`;
   }).join("") || '<div class="discovery-empty"><b>Belum ada cerita di kategori ini.</b><span>Coba kategori lain atau hapus filter pencarian.</span></div>';
@@ -109,7 +110,7 @@ async function loadStories() {
   $("#status").textContent = "Menghubungkan ke basis data VELORA...";
   try {
     const { data, error } = await supabase.from("works")
-      .select("id,slug,title,synopsis,kind,genre,cover_url,status,created_at,published_at")
+      .select("id,slug,title,synopsis,kind,genre,cover_url,age_rating,status,created_at,published_at")
       .eq("status", "published").order("published_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).limit(60);
     if (error) throw error;
     stories = (data || []).map(work => ({...work, cover_path:work.cover_url, rating:"Baru"}));
@@ -212,7 +213,7 @@ async function openPublicCreator(creatorId){
  $("#publicCreatorWorks").innerHTML="";
  const [{data:profile,error:profileError},{data:works,error:worksError},{count:followers,error:followError}]=await Promise.all([
   supabase.from("creator_profiles").select("pen_name,about").eq("user_id",creatorId).maybeSingle(),
-  supabase.from("works").select("id,title,kind,genre,synopsis,cover_url,status,published_at").eq("creator_id",creatorId).eq("status","published").order("published_at",{ascending:false}).limit(30),
+  supabase.from("works").select("id,title,kind,genre,synopsis,cover_url,age_rating,status,published_at").eq("creator_id",creatorId).eq("status","published").order("published_at",{ascending:false}).limit(30),
   supabase.from("creator_follows").select("*",{count:"exact",head:true}).eq("creator_id",creatorId)
  ]);
  if(profileError||worksError||followError){$("#publicCreatorStatus").textContent="Profil kreator belum dapat dimuat. Coba beberapa saat lagi.";return;}
@@ -241,7 +242,7 @@ async function showDetail(story) {
  openStandalonePage("detail","Detail Cerita");
  $("#detail").hidden=false;
  $("#detail").innerHTML=`
-  <article class="detail"><button id="closeDetail">‹ Kembali</button><img src="${esc(cover(story))}" alt=""><small>${esc((story.kind||"CERITA").toUpperCase())}</small><h2>${esc(story.title)}</h2><p>${esc(story.synopsis||"Sinopsis belum tersedia.")}</p>
+  <article class="detail"><button id="closeDetail">‹ Kembali</button><img src="${esc(cover(story))}" alt=""><small>${esc((story.kind||"CERITA").toUpperCase())} · ${esc(ageRatingLabel(story.age_rating||"general"))}</small><h2>${esc(story.title)}</h2><p>${esc(story.synopsis||"Sinopsis belum tersedia.")}</p>
    <section id="comicReaderPanel" class="comic-reader-panel" hidden><div class="reader-section-heading"><div><span class="eyebrow muted">BACA KOMIK</span><h3>Halaman Komik</h3></div><span id="comicReaderCount"></span></div><div id="comicReaderPages" class="comic-reader-pages"></div></section>
    <section class="toc-panel"><div class="reader-section-heading"><div><span class="eyebrow muted">PERJALANAN CERITA</span><h3>Daftar Isi</h3></div><span class="reader-chapter-count" id="readerChapterCount"></span></div><p id="tocStatus">Memuat daftar bab...</p><ol id="chapterToc"></ol></section>
    <section class="reader-workspace">
@@ -506,6 +507,7 @@ async function persistComicPages(workId){
  if(uploaded.length){const {error}=await supabase.from("comic_pages").insert(uploaded);if(error)throw error;}
 }
 workType.addEventListener("change",updateCreatorType);
+function ageRatingLabel(value){return ({general:"Semua umur",13_plus:"13+",17_plus:"17+"}[value]||"Semua umur");}
 function slugify(value){return value.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70)||"karya";}
 async function uploadCreatorCover(){
  const file=$("#workCover").files[0];
@@ -544,11 +546,11 @@ async function persistCreatorWork(nextStatus){
    creator_id:session.user.id,title,slug:current?.slug||slugify(title)+"-"+Date.now(),
    synopsis:$("#workSynopsis").value.trim(),
    kind:type,genre:$("#workGenre").value.split(",").map(x=>x.trim()).filter(Boolean),
-   cover_url:coverUrl||current?.coverUrl||null,status:nextStatus
+   age_rating:$("#workAgeRating").value||"general",cover_url:coverUrl||current?.coverUrl||null,status:nextStatus
   };
   let saved;
   if(current?.cloudId){
-   const {data,error}=await supabase.from("works").update(payload).eq("id",current.cloudId).select("id,slug,title,kind,genre,status,cover_url").single();
+   const {data,error}=await supabase.from("works").update(payload).eq("id",current.cloudId).select("id,slug,title,kind,genre,age_rating,status,cover_url").single();
    if(error)throw error;saved=data;
   }else{
    const {data,error}=await supabase.from("works").insert(payload).select("id,slug,title,kind,genre,status,cover_url").single();
@@ -566,7 +568,7 @@ async function persistCreatorWork(nextStatus){
    const {error:cleanupError}=await supabase.from("work_chapters").delete().eq("work_id",saved.id).not("chapter_number","in",`(${keepNumbers.join(",")})`);
    if(cleanupError)console.warn("Bab lama yang dihapus belum tersinkron:",cleanupError.message);
   }
-  const item={cloudId:saved.id,slug:saved.slug,title:saved.title,type:saved.kind,typeLabel:type==="novel"?"Novel":type==="comic"?"Komik":"Video",genre:$("#workGenre").value.trim(),synopsis:$("#workSynopsis").value.trim(),body:chapters[0]?.body||"",chapters,comicPages:type==="comic"?comicPages.map(p=>({image_url:p.image_url||null})):[],coverUrl:saved.cover_url,status:saved.status,savedAt:new Date().toISOString()};
+  const item={cloudId:saved.id,slug:saved.slug,title:saved.title,type:saved.kind,typeLabel:type==="novel"?"Novel":type==="comic"?"Komik":"Video",genre:$("#workGenre").value.trim(),synopsis:$("#workSynopsis").value.trim(),ageRating:$("#workAgeRating").value||"general",body:chapters[0]?.body||"",chapters,comicPages:type==="comic"?comicPages.map(p=>({image_url:p.image_url||null})):[],coverUrl:saved.cover_url,status:saved.status,savedAt:new Date().toISOString()};
   if(index===null)drafts.unshift(item);else drafts[index]=item;
   saveDrafts();$("#creatorStudio").refreshCreatorMetrics?.();editingDraftIndex=null;$("#creatorForm").reset();chapterDrafts=[{title:"Bab 1",body:""}];renderChapters();resetComicPages();updateCreatorType();
   $("#saveDraftBtn").textContent="Simpan Draf ke Akun";$("#cancelEditDraft").hidden=true;
@@ -583,7 +585,7 @@ $("#draftList").addEventListener("click",async e=>{
  const edit=e.target.closest("[data-edit-draft]");
  if(edit){
   editingDraftIndex=Number(edit.dataset.editDraft);const d=drafts[editingDraftIndex];
-  workType.value=d.type||"novel";resetComicPages(d.comicPages||[]);$("#workTitle").value=d.title||"";$("#workGenre").value=d.genre||"";$("#workSynopsis").value=d.synopsis||"";chapterDrafts=Array.isArray(d.chapters)&&d.chapters.length?d.chapters.map(ch=>({title:ch.title||"",body:ch.body||""})):[{title:"Bab 1",body:d.body||""}];renderChapters();$("#workCover").value="";
+  workType.value=d.type||"novel";resetComicPages(d.comicPages||[]);$("#workTitle").value=d.title||"";$("#workGenre").value=d.genre||"";$("#workSynopsis").value=d.synopsis||"";$("#workAgeRating").value=d.ageRating||"general";chapterDrafts=Array.isArray(d.chapters)&&d.chapters.length?d.chapters.map(ch=>({title:ch.title||"",body:ch.body||""})):[{title:"Bab 1",body:d.body||""}];renderChapters();$("#workCover").value="";
   updateCreatorType();$("#saveDraftBtn").textContent="Perbarui Draf";$("#cancelEditDraft").hidden=false;
   $("#creatorStatus").textContent="Kamu sedang melanjutkan draf. Simpan untuk memperbarui perubahan.";
   $("#creatorStudio").scrollIntoView({behavior:"smooth",block:"start"});$("#workTitle").focus();return;
@@ -598,7 +600,7 @@ $("#cancelEditDraft").addEventListener("click",()=>{editingDraftIndex=null;$("#c
 async function loadCreatorWorks(){
  if(!session)return;
  $("#creatorStatus").textContent="Memuat karya dari akun...";
- const {data,error}=await supabase.from("works").select("id,slug,title,kind,genre,status,synopsis,cover_url,updated_at").eq("creator_id",session.user.id).order("updated_at",{ascending:false});
+ const {data,error}=await supabase.from("works").select("id,slug,title,kind,genre,status,synopsis,cover_url,age_rating,updated_at").eq("creator_id",session.user.id).order("updated_at",{ascending:false});
  if(error){$("#creatorStatus").textContent="Belum dapat memuat karya akun: "+error.message;return;}
  const works=data||[];
  const workIds=works.map(w=>w.id);
@@ -609,7 +611,7 @@ async function loadCreatorWorks(){
   if(chapterError){$("#creatorStatus").textContent="Karya dimuat, tetapi isi bab belum bisa dibaca: "+chapterError.message;return;}
   for(const chapter of (chapters||[])){(chaptersByWork[chapter.work_id] ||= []).push({title:chapter.title||("Bab "+chapter.chapter_number),body:chapter.body||"",status:chapter.status});}
  }
- const cloud=works.map(w=>({cloudId:w.id,slug:w.slug,title:w.title,type:w.kind,typeLabel:w.kind==="novel"?"Novel":w.kind==="comic"?"Komik":"Video",genre:(w.genre||[]).join(", "),synopsis:w.synopsis||"",chapters:chaptersByWork[w.id]||[],comicPages:comicPagesByWork[w.id]||[],body:chaptersByWork[w.id]?.[0]?.body||"",coverUrl:w.cover_url,status:w.status,savedAt:w.updated_at}));
+ const cloud=works.map(w=>({cloudId:w.id,slug:w.slug,title:w.title,type:w.kind,typeLabel:w.kind==="novel"?"Novel":w.kind==="comic"?"Komik":"Video",genre:(w.genre||[]).join(", "),synopsis:w.synopsis||"",ageRating:w.age_rating||"general",chapters:chaptersByWork[w.id]||[],comicPages:comicPagesByWork[w.id]||[],body:chaptersByWork[w.id]?.[0]?.body||"",coverUrl:w.cover_url,status:w.status,savedAt:w.updated_at}));
  const localOnly=drafts.filter(d=>!d.cloudId);
  drafts=[...cloud,...localOnly];saveDrafts();
  $("#creatorStatus").textContent=works.length?"Karya akun berhasil dimuat. Draf tersimpan aman di basis data.":"Belum ada karya di akun ini. Mulai karya pertamamu melalui menu Tulis Karya.";
