@@ -5,32 +5,32 @@
 <meta name="theme-color" content="#160b22"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="VELORA — Baca, tulis, dan tonton cerita. Rumah bagi pembaca dan kreator."><link rel="icon" type="image/svg+xml" href="assets/velora-mark.svg?v=14">
 <link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=111"><title>VELORA — Enter a World of Stories</title>
+<link rel="stylesheet" href="styles.css?v=112"><title>VELORA — Enter a World of Stories</title>
 </head>
 <body>
 <div id="appShell">
 <header class="topbar">
- <a class="brand" href="#" aria-label="VELORA Beranda"><img class="brand-symbol" src="assets/velora-mark.svg?v=14" alt=""><span>VELORA<small>MASUK KE DUNIA CERITA</small></span></a>
+ <a class="brand" href="#" aria-label="VELORA Beranda"><img class="brand-symbol" src="assets/velora-mark.svg?v=14" alt=""><span>VELORA<small>Enter a World of Stories</small></span></a>
  <div class="top-actions"><button id="searchBtn" class="icon-btn" aria-label="Cari">⌕</button><button id="notificationBtn" class="notification-btn" aria-label="Notifikasi" title="Notifikasi">♧<span id="notificationBadge" hidden>0</span></button><button id="accountBtn" class="account-btn">Masuk</button></div>
 </header>
 <nav class="category-nav" aria-label="Kategori cerita">
- <button class="selected" data-kind="all">Untukmu</button><button data-kind="comic">Komik</button><button data-kind="novel">Novel</button><button data-kind="ranking">Terpopuler</button>
+ <button class="selected" data-kind="all">⌂ &nbsp;Beranda</button><button data-kind="comic">▣ &nbsp;Komik</button><button data-kind="novel">▤ &nbsp;Novel</button><button data-kind="ranking">♜ &nbsp;Ranking</button>
 </nav>
 <main><div id="pageTopline" class="page-topline" hidden><button type="button" id="pageBack" class="page-back">← Beranda</button><span id="pageTitle">VELORA</span></div>
  <section class="hero" aria-label="Cerita pilihan">
-  <div class="hero-shade"></div><div class="hero-copy"><span class="eyebrow"><i></i> DUNIA CERITA DIMULAI DI SINI</span>
-   <h1>Temukan cerita.<br><em>Rasakan dunianya.</em></h1><p>Jelajahi kisah pilihan, temukan karakter baru, dan nikmati setiap bab dalam satu tempat.</p>
-   <button class="primary-cta" id="featured">Jelajahi Cerita</button>
+  <div class="hero-shade"></div><div class="hero-copy"><span class="eyebrow"><i></i> KOMIK & NOVEL PILIHAN</span>
+   <h1>Masuki dunia cerita.<br><em>Temukan kisah favoritmu.</em></h1><p>Kumpulan komik dan novel pilihan untuk menemani setiap petualanganmu.</p>
+   <button class="primary-cta" id="featured">Baca Sekarang &nbsp; ›</button>
   </div>
  </section>
- <section class="welcome-strip"><div><span class="strip-kicker">SELAMAT DATANG DI VELORA</span><strong>Satu tempat untuk cerita yang tak terlupakan.</strong></div><span class="strip-star">✳</span></section>
+ <section class="welcome-strip"><div><span class="strip-kicker">CERITA PILIHAN HARI INI</span><strong>Temukan cerita yang ingin kamu ikuti sampai akhir.</strong></div><span class="strip-star">✳</span></section>
  <section class="recommend-section" id="recommendSection" hidden>
   <div class="recommend-heading"><div><span class="eyebrow muted" id="recommendEyebrow">PILIHAN VELORA</span><h2 id="recommendTitle">Cerita untuk dijelajahi</h2><p id="recommendDescription">Temukan kisah baru dari kreator VELORA.</p></div></div>
   <div class="recommend-grid" id="recommendGrid"></div>
  </section>
  <section class="catalog-section" id="explore">
   <div id="searchBox" class="search-box" hidden><span>⌕</span><input id="searchInput" placeholder="Cari judul, genre, atau sinopsis..." aria-label="Cari cerita"><select id="genreFilter" aria-label="Saring genre"><option value="">Semua Genre</option></select><button id="clearSearch" type="button" aria-label="Hapus pencarian">×</button></div>
-  <div class="section-heading"><div><span class="eyebrow muted">TEMUKAN DUNIA BARU</span><h2>Jelajahi Cerita</h2><p>Temukan kisah yang ingin kamu ikuti sampai akhir.</p></div><span id="count" class="story-count"></span></div>
+  <div class="section-heading"><div><span class="eyebrow muted">🔥 TRENDING HARI INI</span><h2>Trending Hari Ini</h2><p>Temukan kisah yang ingin kamu ikuti sampai akhir.</p></div><span id="count" class="story-count"></span></div>
   <div class="discovery-note"><span>✦</span><div><b>Selalu ada cerita berikutnya.</b><small>Jelajahi novel dan komik dari kreator VELORA.</small></div></div>
   <p id="status" class="status" aria-live="polite">Menyiapkan koleksi cerita...</p>
   <div id="catalog" class="story-grid" aria-live="polite"></div>
