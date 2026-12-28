@@ -429,6 +429,8 @@ function renderComicPages(){
  const host=$("#comicPageList");if(!host)return;
  host.innerHTML=comicPages.map((page,i)=>'<article class="comic-page-item"><img src="'+esc(page.previewUrl||page.image_url||"")+'" alt="Halaman komik '+(i+1)+'"><div class="comic-page-meta"><b>Halaman '+(i+1)+'</b><small>'+(page.file?esc(page.file.name):"Tersimpan")+'</small><div><button type="button" data-page-up="'+i+'" '+(i===0?"disabled":"")+'>↑</button><button type="button" data-page-down="'+i+'" '+(i===comicPages.length-1?"disabled":"")+'>↓</button><button type="button" data-page-remove="'+i+'">Hapus</button></div></div></article>').join("");
  $("#comicPageSummary").textContent=comicPages.length+" halaman komik · Urutkan halaman sebelum menyimpan.";
+ const preview=$("#previewComicBtn");if(preview)preview.disabled=!comicPages.length;
+ const hint=$("#comicPreviewHint");if(hint)hint.textContent=comicPages.length?"Periksa urutan halaman sebelum menyimpan.":"Tambahkan halaman untuk melihat pratinjau.";
 }
 function resetComicPages(pages=[]){comicPages=pages.map(p=>({...p}));renderComicPages();}
 function updateCreatorType(){
@@ -442,6 +444,29 @@ function updateCreatorType(){
  publish.title=isNovel?"":"Penerbitan untuk format ini belum tersedia.";
  publish.textContent=isNovel?"Terbitkan karya":"Segera Hadir";
 }
+let comicPreviewIndex=0;
+function renderComicPreview(){
+ const page=comicPages[comicPreviewIndex],src=page?.previewUrl||page?.image_url||"";
+ $("#comicPreviewImage").hidden=!src;$("#comicPreviewEmpty").hidden=!!src;
+ if(src)$("#comicPreviewImage").src=src;
+ $("#comicPreviewCounter").textContent=comicPages.length?(comicPreviewIndex+1)+" / "+comicPages.length:"0 / 0";
+ $("#comicPreviewPrev").disabled=comicPreviewIndex<=0;
+ $("#comicPreviewNext").disabled=comicPreviewIndex>=comicPages.length-1;
+}
+function openComicPreview(){
+ if(!comicPages.length)return;
+ comicPreviewIndex=0;renderComicPreview();$("#comicPreviewTitle").textContent=$("#workTitle").value.trim()||"Pratinjau komik";
+ $("#comicPreviewModal").hidden=false;document.body.classList.add("modal-open");
+}
+function closeComicPreview(){
+ $("#comicPreviewModal").hidden=true;document.body.classList.remove("modal-open");
+}
+$("#previewComicBtn").addEventListener("click",openComicPreview);
+$("#closeComicPreview").addEventListener("click",closeComicPreview);
+$("#comicPreviewModal").addEventListener("click",e=>{if(e.target.id==="comicPreviewModal")closeComicPreview();});
+$("#comicPreviewPrev").addEventListener("click",()=>{comicPreviewIndex=Math.max(0,comicPreviewIndex-1);renderComicPreview();});
+$("#comicPreviewNext").addEventListener("click",()=>{comicPreviewIndex=Math.min(comicPages.length-1,comicPreviewIndex+1);renderComicPreview();});
+document.addEventListener("keydown",e=>{if($("#comicPreviewModal")?.hidden)return;if(e.key==="Escape")closeComicPreview();if(e.key==="ArrowLeft")$("#comicPreviewPrev").click();if(e.key==="ArrowRight")$("#comicPreviewNext").click();});
 $("#comicPageFiles").addEventListener("change",e=>{
  const files=[...e.target.files||[]];
  const allowed=["image/jpeg","image/png","image/webp"];
