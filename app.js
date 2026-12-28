@@ -283,7 +283,7 @@ async function showDetail(story) {
    const readChapter=async(index)=>{
     if(index<0||index>=chapters.length)return;
     currentChapterIndex=index;const ch=chapters[index];
-    reader.innerHTML='<section class="reading-chapter"><span class="reading-kicker">BAB '+esc(ch.chapter_number)+'</span><h3>'+esc(ch.title||("Bab "+ch.chapter_number))+'</h3><p>'+esc(ch.body)+'</p></section>';
+    const paragraphs=String(ch.body||"").replace(/\r\n?/g,"\n").trim().split(/\n\s*\n+/).map(part=>part.replace(/\n+/g," ").trim()).filter(Boolean);reader.innerHTML='<section class="reading-chapter"><div class="reading-chapter-heading"><span class="reading-kicker">BAB '+esc(ch.chapter_number)+'</span><h3>'+esc(ch.title||("Bab "+ch.chapter_number))+'</h3><div class="reading-ornament">✦</div></div><div class="reading-prose">'+paragraphs.map(part=>'<p>'+esc(part)+'</p>').join("")+'</div></section>';
     toc.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===index));
     $("#readerChapterCount").textContent=(index+1)+" / "+chapters.length+" bab";
     $("#readerChapterLabel").textContent="Bab "+(index+1)+" dari "+chapters.length;
