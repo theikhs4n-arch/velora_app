@@ -446,16 +446,35 @@ renderDrafts();renderChapters();updateCreatorType();
               write:document.createElement("section"),profile:document.createElement("section")};
  Object.entries(views).forEach(([key,node])=>{node.className="creator-view";node.dataset.creatorPanel=key;node.hidden=key!=="dashboard";});
  dashboard.appendChild(views.dashboard);
- views.dashboard.innerHTML='<div class="creator-welcome"><span class="eyebrow">RUANG KREATOR VELORA</span><h1>Studio Kreator</h1><p>Tempat mengelola karya, menulis cerita, dan membangun identitas penulismu.</p><button type="button" class="creator-primary" data-go-creator="write">＋ Mulai Karya Baru</button></div><div class="creator-metrics"><article><small>Total karya</small><strong id="studioTotalWorks">0</strong></article><article><small>Draf tersimpan</small><strong id="studioDraftCount">0</strong></article><article><small>Telah diterbitkan</small><strong id="studioPublishedCount">0</strong></article><article><small>Statistik pembaca</small><strong class="metric-soon">Segera hadir</strong></article></div><div class="creator-quick"><h2>Akses cepat</h2><button type="button" data-go-creator="works">Kelola karya saya <span>→</span></button><button type="button" data-go-creator="write">Tulis karya baru <span>→</span></button><button type="button" data-go-creator="profile">Atur profil kreator <span>→</span></button></div>';
+ views.dashboard.innerHTML='<div class="creator-welcome"><span class="eyebrow">RUANG KREATOR VELORA</span><h1>Studio Kreator</h1><p>Pantau karya dan respons pembaca dari satu ruang kerja.</p><button type="button" class="creator-primary" data-go-creator="write">＋ Mulai Karya Baru</button></div><div class="creator-metrics"><article><small>Total karya</small><strong id="studioTotalWorks">0</strong></article><article><small>Draf</small><strong id="studioDraftCount">0</strong></article><article><small>Terbit</small><strong id="studioPublishedCount">0</strong></article><article><small>Pengikut</small><strong id="studioFollowerCount">—</strong></article></div><section class="studio-insights"><div class="studio-insights-head"><div><span class="eyebrow muted">RESPONS PEMBACA</span><h2>Performa karya</h2></div><span id="studioInsightStatus">Memuat data...</span></div><div class="studio-engagement-grid"><article><small>Total suka</small><strong id="studioLikeCount">—</strong></article><article><small>Komentar</small><strong id="studioCommentCount">—</strong></article><article><small>Catatan baca</small><strong id="studioReadCount">—</strong></article></div><div id="studioTopWorks" class="studio-top-works"><p>Menyiapkan ringkasan karya...</p></div></section><div class="creator-quick"><h2>Akses cepat</h2><button type="button" data-go-creator="works">Kelola karya saya <span>→</span></button><button type="button" data-go-creator="write">Tulis karya baru <span>→</span></button><button type="button" data-go-creator="profile">Atur profil kreator <span>→</span></button></div>';
  views.write.appendChild(form);
  views.works.append(heading,draftList);
  views.profile.appendChild(profile);
  studio.append(views.dashboard,views.works,views.write,views.profile);
- function refreshMetrics(){
+ async function refreshMetrics(){
   const total=drafts.length;
   $("#studioTotalWorks").textContent=String(total);
   $("#studioDraftCount").textContent=String(drafts.filter(d=>d.status!=="published").length);
   $("#studioPublishedCount").textContent=String(drafts.filter(d=>d.status==="published").length);
+  if(!session||!supabase)return;
+  $("#studioInsightStatus").textContent="Memuat data akun...";
+  const {data:works,error:worksError}=await supabase.from("works").select("id,title,status,updated_at").eq("creator_id",session.user.id).order("updated_at",{ascending:false});
+  if(worksError){$("#studioInsightStatus").textContent="Data statistik belum tersedia";$("#studioTopWorks").innerHTML="<p>Belum dapat membaca performa karya: "+esc(worksError.message)+"</p>";return;}
+  const rows=works||[],ids=rows.map(w=>w.id);
+  const requests=[
+   supabase.from("creator_follows").select("*",{count:"exact",head:true}).eq("creator_id",session.user.id),
+   ids.length?supabase.from("work_likes").select("*",{count:"exact",head:true}).in("work_id",ids):Promise.resolve({count:0}),
+   ids.length?supabase.from("work_comments").select("*",{count:"exact",head:true}).in("work_id",ids).eq("status","visible"):Promise.resolve({count:0}),
+   ids.length?supabase.from("reading_progress").select("*",{count:"exact",head:true}).in("work_id",ids):Promise.resolve({count:0})
+  ];
+  const [followers,likes,comments,reads]=await Promise.all(requests);
+  $("#studioFollowerCount").textContent=followers.error?"—":String(followers.count||0);
+  $("#studioLikeCount").textContent=likes.error?"—":String(likes.count||0);
+  $("#studioCommentCount").textContent=comments.error?"—":String(comments.count||0);
+  $("#studioReadCount").textContent=reads.error?"—":String(reads.count||0);
+  const metricErrors=[followers,likes,comments,reads].filter(x=>x.error);
+  $("#studioInsightStatus").textContent=metricErrors.length?"Sebagian data dibatasi kebijakan akses":"Diperbarui dari Supabase";
+  $("#studioTopWorks").innerHTML=rows.length?'<div class="studio-work-list-title">Karya terbaru</div>'+rows.slice(0,4).map(w=>'<div class="studio-work-row"><span><b>'+esc(w.title)+'</b><small>'+esc(({draft:"Draf",submitted:"Menunggu tinjauan",published:"Terbit",rejected:"Ditolak",archived:"Diarsipkan"}[w.status]||w.status))+'</small></span><span class="studio-work-date">'+(w.updated_at?new Date(w.updated_at).toLocaleDateString("id-ID"):"—")+'</span></div>').join(""):'<p>Belum ada karya di akunmu. Mulai dengan menerbitkan novel pertamamu.</p>';
  }
  function showView(name){
   if(!views[name])name="dashboard";
