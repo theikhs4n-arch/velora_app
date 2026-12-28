@@ -428,3 +428,27 @@ body.standalone-mode[data-page=explore] .bottom-nav{display:flex!important}
 .reader-chapter-nav button:disabled{opacity:.35}
 .reader-chapter-nav span{font-size:12px;color:var(--muted);font-weight:700}
 @media(max-width:600px){#chapterToc{grid-template-columns:1fr}.toc-panel,.reader-workspace{padding:15px;border-radius:17px}.reader-chapter-nav button{font-size:11px;padding:9px}.reader-paper{padding:22px 18px}}
+
+/* VELORA Discovery Experience — inspired by proven story-platform patterns */
+.discovery-note{display:flex;align-items:center;gap:13px;padding:15px 18px;margin:18px 0 22px;border:1px solid rgba(202,165,91,.28);border-radius:16px;background:linear-gradient(110deg,rgba(202,165,91,.11),rgba(83,48,111,.08))}
+.discovery-note>span{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(202,165,91,.16);color:var(--gold);font-size:21px}
+.discovery-note b,.discovery-note small{display:block}.discovery-note b{font-size:13px}.discovery-note small{font-size:11px;color:var(--muted);margin-top:3px}
+.story-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.discovery-card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:19px;background:var(--surface);cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+.discovery-card:hover,.discovery-card:focus-visible{transform:translateY(-4px);border-color:rgba(202,165,91,.55);box-shadow:0 14px 34px rgba(0,0,0,.16);outline:none}
+.discovery-cover{height:220px;position:relative;overflow:hidden;background:var(--surface2)}
+.discovery-cover:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(13,8,20,.75))}
+.discovery-cover img{width:100%;height:100%;object-fit:cover;transition:transform .45s}
+.discovery-card:hover .discovery-cover img{transform:scale(1.045)}
+.discovery-kind{position:absolute;top:12px;left:12px;z-index:1;padding:6px 9px;border-radius:7px;background:rgba(27,13,42,.86);color:#e7c987;font-size:9px;font-weight:800;letter-spacing:1px}
+.discovery-open{position:absolute;bottom:13px;left:15px;z-index:1;color:white;font-size:10px;font-weight:800;letter-spacing:1.2px}
+.discovery-copy{padding:16px 17px 18px}
+.discovery-genre{font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--gold);font-weight:800}
+.discovery-copy h3{font-family:'Playfair Display',serif;font-size:19px;line-height:1.3;margin:8px 0}
+.discovery-copy p{font-size:12px;line-height:1.6;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:38px;margin:0 0 15px}
+.discovery-link{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--line);font-size:11px;font-weight:800}
+.discovery-link b{color:var(--gold);font-size:16px}
+.discovery-empty{grid-column:1/-1;padding:38px 20px;text-align:center;border:1px dashed var(--line);border-radius:18px;color:var(--muted)}
+.discovery-empty b,.discovery-empty span{display:block}.discovery-empty b{color:var(--text);margin-bottom:6px}
+@media(max-width:850px){.story-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.discovery-cover{height:205px}}
+@media(max-width:520px){.story-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.discovery-card{border-radius:14px}.discovery-cover{height:165px}.discovery-copy{padding:12px}.discovery-copy h3{font-size:16px}.discovery-copy p{font-size:11px;min-height:52px}.discovery-note{padding:12px}.discovery-note small{font-size:10px}}
