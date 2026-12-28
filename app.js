@@ -218,7 +218,11 @@ $("#userProfileForm").addEventListener("submit",async(e)=>{
 });
 $("#profileSignOut").addEventListener("click",()=>$("#signOut").click());
 
-$("#accountBtn").addEventListener("click", (event) => { event.preventDefault(); openAuth(); });
+$("#accountBtn").addEventListener("click", (event) => {
+ event.preventDefault();
+ if(!session){openAuth();return;}
+ document.querySelector('[data-tab="account"]')?.click();
+});
 $("#closeAuth").addEventListener("click", closeAuth);
 $("#googleLogin").addEventListener("click", async (event) => {
   event.preventDefault();
@@ -405,32 +409,52 @@ async function loadCreatorProfile(){if(!session)return;const {data,error}=await 
 $("#saveCreatorProfile").addEventListener("click",async()=>{if(!session){openAuth();return;}const pen_name=$("#penName").value.trim();if(!pen_name){$("#profileStatus").textContent="Isi nama pena terlebih dahulu.";return;}const btn=$("#saveCreatorProfile");btn.disabled=true;$("#profileStatus").textContent="Menyimpan profil...";const {error}=await supabase.from("creator_profiles").upsert({user_id:session.user.id,pen_name,about:$("#penAbout").value.trim()},{onConflict:"user_id"});$("#profileStatus").textContent=error?"Profil gagal disimpan: "+error.message:"Profil penulis berhasil disimpan.";btn.disabled=false;});
 renderDrafts();renderChapters();updateCreatorType();
 document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListener("click", async () => {
-  if (button.dataset.tab === "account") { if(!session){openAuth();return;} $("#library").hidden=true;$("#creatorStudio").hidden=true;$("#detail").hidden=true;$("#userProfile").hidden=false;loadUserProfile();$("#userProfile").scrollIntoView({behavior:"smooth",block:"start"});return; }
-  if (button.dataset.tab === "creator") { $("#library").hidden=true; $("#detail").hidden=true; $("#creatorStudio").hidden=false; renderDrafts(); loadCreatorWorks(); loadCreatorProfile(); $("#creatorStudio").scrollIntoView({behavior:"smooth",block:"start"}); return; }
-  $("#creatorStudio").hidden=true;$("#userProfile").hidden=true;
-  if (button.dataset.tab === "library") {
-    if (!session) { openAuth(); return; }
-    $("#library").hidden=false;
-    try {
-      const { data, error } = await supabase.from("user_library")
-        .select("work_id,works(id,title,synopsis,kind,genre,cover_url,status)").eq("user_id", session.user.id).order("created_at",{ascending:false});
-      if (error) throw error;
-      const saved=(data||[]).map(row=>row.works).filter(Boolean);
-      stories=[...stories.filter(s=>!saved.some(x=>x.id===s.id)),...saved];
-      $("#libraryList").innerHTML=saved.length?saved.map(story=>'<article class="card" data-id="'+esc(story.id)+'"><img src="'+esc(story.cover_url||"")+'" alt=""><div><b>'+esc(story.title)+'</b><small>'+esc((story.genre||[]).map(genreIndonesia).join(" · ")||"Cerita")+' · '+esc(({novel:"Novel",comic:"Komik",video:"Video"}[story.kind]||"Cerita"))+'</small></div></article>').join(""):'<p class="empty-drafts">Koleksimu masih kosong. Simpan cerita favorit untuk menemukannya di sini.</p>';
-      $("#libraryList").classList.toggle("story-grid",saved.length>0);
-      $("#library").scrollIntoView({behavior:"smooth",block:"start"});
-    } catch (error) { toast("Koleksi belum bisa dimuat: "+error.message); }
-
-  } else {
-    $("#auth").hidden = true;
-    $("#creatorStudio").hidden = true;
-    $("#library").hidden = true;
-    $("#userProfile").hidden = true;
-    $("#detail").hidden = true;
-    await loadStories();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+ const tab=button.dataset.tab;
+ document.querySelectorAll("[data-tab]").forEach(item=>item.classList.toggle("active",item===button));
+ $("#auth").hidden=true;
+ $("#detail").hidden=true;
+ $("#library").hidden=true;
+ $("#creatorStudio").hidden=true;
+ $("#userProfile").hidden=true;
+ if(tab==="account"){
+  if(!session){openAuth();document.querySelectorAll("[data-tab]").forEach(item=>item.classList.toggle("active",item.dataset.tab==="home"));return;}
+  $("#userProfile").hidden=false;
+  $("#userProfileStatus").textContent="Memuat profil...";
+  await loadUserProfile();
+  $("#userProfile").scrollIntoView({behavior:"smooth",block:"start"});
+  return;
+ }
+ if(tab==="creator"){
+  if(!session){openAuth();document.querySelectorAll("[data-tab]").forEach(item=>item.classList.toggle("active",item.dataset.tab==="home"));return;}
+  $("#creatorStudio").hidden=false;
+  renderDrafts();await loadCreatorWorks();await loadCreatorProfile();
+  $("#creatorStudio").scrollIntoView({behavior:"smooth",block:"start"});
+  return;
+ }
+ if(tab==="library"){
+  if(!session){openAuth();document.querySelectorAll("[data-tab]").forEach(item=>item.classList.toggle("active",item.dataset.tab==="home"));return;}
+  $("#library").hidden=false;
+  $("#libraryList").innerHTML="<p>Memuat koleksi...</p>";
+  try{
+   const {data,error}=await supabase.from("user_library").select("work_id,works(id,title,synopsis,kind,genre,cover_url,status)").eq("user_id",session.user.id).order("created_at",{ascending:false});
+   if(error)throw error;
+   const saved=(data||[]).map(row=>row.works).filter(Boolean);
+   stories=[...stories.filter(s=>!saved.some(x=>x.id===s.id)),...saved];
+   $("#libraryList").innerHTML=saved.length?saved.map(story=>'<article class="card" data-id="'+esc(story.id)+'"><img src="'+esc(story.cover_url||"")+'" alt=""><div><b>'+esc(story.title)+'</b><small>'+esc((story.genre||[]).map(genreIndonesia).join(" · ")||"Cerita")+' · '+esc(({novel:"Novel",comic:"Komik",video:"Video"}[story.kind]||"Cerita"))+'</small></div></article>').join(""):'<p class="empty-drafts">Koleksimu masih kosong. Simpan cerita favorit untuk menemukannya di sini.</p>';
+   $("#libraryList").classList.toggle("story-grid",saved.length>0);
+  }catch(error){$("#libraryList").innerHTML='<p class="empty-drafts">Koleksi gagal dimuat: '+esc(error.message)+'</p>';}
+  $("#library").scrollIntoView({behavior:"smooth",block:"start"});
+  return;
+ }
+ if(tab==="explore"){
+  $("#searchBox").hidden=false;
+  $("#catalog").scrollIntoView({behavior:"smooth",block:"start"});
+  $("#searchInput").focus({preventScroll:true});
+  return;
+ }
+ $("#searchBox").hidden=true;
+ await loadStories();
+ window.scrollTo({top:0,behavior:"smooth"});
 }));
 
 (async function init() {
