@@ -355,3 +355,6 @@ body.logged-out #googleLogin:disabled{opacity:.75;cursor:wait}
 .toast-notice{position:fixed;z-index:1000;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translate(-50%,12px);max-width:min(90vw,520px);padding:12px 16px;border:1px solid #60457D;border-radius:12px;background:#24143B;color:#F5F0FF;box-shadow:0 12px 32px #0008;font-size:13px;text-align:center;opacity:0;transition:opacity .18s ease,transform .18s ease}
 .toast-notice.visible{opacity:1;transform:translate(-50%,0)}
 #libraryList.story-grid{margin-top:18px}#libraryList .card{cursor:pointer}
+
+/* Login state feedback */
+.auth-google.is-loading{opacity:.72;cursor:wait;pointer-events:none}
