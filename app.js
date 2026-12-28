@@ -84,13 +84,35 @@ async function loadStories() {
     if (error) throw error;
     stories = (data || []).map(work => ({...work, cover_path:work.cover_url, rating:"Baru"}));
     $("#status").textContent = stories.length ? "Karya kreator berhasil dimuat." : "Belum ada cerita yang diterbitkan.";
-    populateGenreFilter();applyStoryFilters();
+    populateGenreFilter();applyStoryFilters();loadRecommendations();
   } catch (error) {
     console.error("VELORA stories:", error);
     stories = demo;
     $("#status").textContent = "Mode pratinjau aktif. Basis data belum siap: " + (error.message || "koneksi gagal");
     populateGenreFilter();applyStoryFilters();
   }
+}
+
+async function loadRecommendations(){
+ const section=$("#recommendSection"),host=$("#recommendGrid");
+ if(!section||!host)return;
+ let preferred=[];
+ if(session){
+  try{
+   const {data,error}=await supabase.from("reading_progress").select("work_id,works(genre)").eq("user_id",session.user.id).order("updated_at",{ascending:false}).limit(20);
+   if(!error)preferred=(data||[]).flatMap(row=>(row.works?.genre||[]).map(g=>String(g).toLowerCase()));
+  }catch(error){console.warn("VELORA recommendations:",error);}
+ }
+ const weights=preferred.reduce((map,g)=>{map[g]=(map[g]||0)+1;return map;},{});
+ const scored=stories.map((work,index)=>({...work,_score:(work.genre||[]).reduce((n,g)=>n+(weights[String(g).toLowerCase()]||0),0),_index:index}))
+  .sort((a,b)=>b._score-a._score||a._index-b._index).slice(0,6);
+ if(!scored.length){section.hidden=true;return;}
+ const personalized=preferred.length>0&&scored.some(w=>w._score>0);
+ $("#recommendEyebrow").textContent=personalized?"SESUAI MINAT BACA":"PILIHAN VELORA";
+ $("#recommendTitle").textContent=personalized?"Mungkin kamu suka":"Cerita untuk dijelajahi";
+ $("#recommendDescription").textContent=personalized?"Dipilih dari genre karya yang pernah kamu baca.":"Mulai temukan kisah baru dari kreator VELORA.";
+ host.innerHTML=scored.map(work=>'<article class="recommend-card" data-id="'+esc(work.id)+'" tabindex="0" role="button" aria-label="Buka '+esc(work.title)+'"><img loading="lazy" src="'+esc(cover(work))+'" alt="Sampul '+esc(work.title)+'"><span><small>'+esc((work.genre||[]).slice(0,2).map(genreIndonesia).join(" · ")||"Karya VELORA")+'</small><b>'+esc(work.title)+'</b><em>'+esc(({novel:"Novel",comic:"Komik",video:"Video"}[work.kind]||"Cerita"))+' · Baca sekarang →</em></span></article>').join("");
+ section.hidden=false;
 }
 
 async function loadContinueReading(){
