@@ -808,15 +808,23 @@ renderDrafts();renderChapters();updateCreatorType();
  showView("dashboard");
 })();
 async function loadNotifications(){
- if(!session||!supabase)return;
  const status=$("#notificationStatus"),host=$("#notificationList");
+ if(!status||!host)return;
+ if(!session||!supabase){status.textContent="Masuk ke akun untuk melihat notifikasi.";host.innerHTML='<div class="notification-empty">Notifikasi tersimpan pada akunmu. Masuk untuk melihat aktivitas terbaru.</div>';updateNotificationBadge(0);return;}
  status.textContent="Memuat notifikasi...";
- const {data,error}=await supabase.from("notifications").select("id,kind,message,created_at,read_at,work_id,works(title)").eq("user_id",session.user.id).order("created_at",{ascending:false}).limit(50);
- if(error){status.textContent="Notifikasi belum dapat dimuat. Jalankan SQL migrasi VELORA v70 di Supabase terlebih dahulu.";host.innerHTML="<p class=\"notification-empty\">"+esc(error.message)+"</p>";return;}
- const rows=data||[],unread=rows.filter(n=>!n.read_at).length;
- updateNotificationBadge(unread);
- status.textContent=rows.length?rows.length+" notifikasi terakhir":"Belum ada notifikasi";
- host.innerHTML=rows.length?rows.map(n=>'<article class="notification-item '+(n.read_at?"":"unread")+'" data-notification-id="'+esc(n.id)+'"><span class="notification-icon">'+({like:"♥",comment:"▤",follow:"＋"}[n.kind]||"✦")+'</span><div class="notification-copy"><b>'+esc(n.message)+'</b>'+(n.works?.title?'<small>Karya: '+esc(n.works.title)+'</small>':"")+'<time>'+new Date(n.created_at).toLocaleString("id-ID")+"</time></div>"+(n.read_at?"":'<span class="notification-unread-dot" aria-label="Belum dibaca"></span>')+"</article>").join(""):'<div class="notification-empty">Belum ada aktivitas baru. Suka, komentar, dan pengikut baru akan muncul di sini.</div>';
+ host.setAttribute("aria-busy","true");
+ try{
+  const {data,error}=await supabase.from("notifications").select("id,kind,message,created_at,read_at,work_id,works(title)").eq("user_id",session.user.id).order("created_at",{ascending:false}).limit(50);
+  if(error)throw error;
+  const rows=data||[],unread=rows.filter(n=>!n.read_at).length;
+  updateNotificationBadge(unread);
+  status.textContent=rows.length?rows.length+" notifikasi terakhir":"Belum ada notifikasi";
+  host.innerHTML=rows.length?rows.map(n=>'<article class="notification-item '+(n.read_at?"":"unread")+'" data-notification-id="'+esc(n.id)+'" data-work-id="'+esc(n.work_id||"")+'" role="button" tabindex="0" aria-label="'+esc(n.message)+'"><span class="notification-icon">'+({like:"♥",comment:"▤",follow:"＋"}[n.kind]||"✦")+'</span><div class="notification-copy"><b>'+esc(n.message)+'</b>'+(n.works?.title?'<small>Karya: '+esc(n.works.title)+'</small>':"")+'<time>'+new Date(n.created_at).toLocaleString("id-ID")+"</time></div>"+(n.read_at?"":'<span class="notification-unread-dot" aria-label="Belum dibaca"></span>')+"</article>").join(""):'<div class="notification-empty">Belum ada aktivitas baru. Suka, komentar, dan pengikut baru akan muncul di sini.</div>';
+ }catch(error){
+  console.error("VELORA notifications:",error);
+  status.textContent="Notifikasi belum dapat dimuat.";
+  host.innerHTML='<div class="notification-empty">Terjadi kendala saat memuat notifikasi. Periksa koneksi, tabel notifications, dan izin akses akun di Supabase.<br><small>'+esc(error.message||"Kesalahan tidak diketahui")+'</small></div>';
+ }finally{host.removeAttribute("aria-busy");}
 }
 function updateNotificationBadge(count){
  const badge=$("#notificationBadge");if(!badge)return;const n=Number(count)||0;badge.textContent=n>99?"99+":String(n);badge.hidden=n===0;
@@ -840,13 +848,24 @@ $("#notificationBtn").addEventListener("click",async()=>{
  openStandalonePage("notifications","Notifikasi");$("#notifications").hidden=false;await loadNotifications();
 });
 $("#markAllNotifications").addEventListener("click",markAllNotificationsRead);
-$("#notificationList").addEventListener("click",async(event)=>{
- const item=event.target.closest("[data-notification-id]");
- if(!item||!session)return;
- if(!item.classList.contains("unread"))return;
- const {error}=await supabase.from("notifications").update({read_at:new Date().toISOString()}).eq("id",item.dataset.notificationId).eq("user_id",session.user.id).is("read_at",null);
- if(error){$("#notificationStatus").textContent="Status notifikasi gagal diperbarui: "+error.message;return;}
- await loadNotifications();await refreshNotificationBadge();
+async function activateNotification(item){
+ if(!item||!session||!supabase)return;
+ const workId=item.dataset.workId;
+ if(item.classList.contains("unread")){
+  const {error}=await supabase.from("notifications").update({read_at:new Date().toISOString()}).eq("id",item.dataset.notificationId).eq("user_id",session.user.id).is("read_at",null);
+  if(error){$("#notificationStatus").textContent="Status notifikasi gagal diperbarui: "+error.message;return;}
+  await loadNotifications();await refreshNotificationBadge();
+ }
+ if(workId){
+  let story=stories.find(work=>String(work.id)===String(workId));
+  if(!story){await loadStories();story=stories.find(work=>String(work.id)===String(workId));}
+  if(story)showDetail(story);
+  else $("#notificationStatus").textContent="Notifikasi sudah dibaca. Karya terkait mungkin sudah tidak tersedia.";
+ }
+}
+$("#notificationList").addEventListener("click",event=>activateNotification(event.target.closest("[data-notification-id]")));
+$("#notificationList").addEventListener("keydown",event=>{
+ if((event.key==="Enter"||event.key===" ")&&event.target.matches("[data-notification-id]")){event.preventDefault();activateNotification(event.target);}
 });
 function openStandalonePage(page,title){
  document.body.classList.remove("creator-mode");
