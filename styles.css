@@ -1574,3 +1574,18 @@ body:not(.creator-mode){
 .account-hub-list button b{position:absolute;right:17px;top:50%;transform:translateY(-50%);font-size:24px;color:#d9b9ed}
 #accountProfileEditor{margin-top:18px}
 @media(max-width:680px){.bottom-nav{padding:9px max(10px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))!important}.bottom-nav button span{font-size:22px!important}}
+
+
+/* VELORA Floating Dock — premium Android navigation */
+.bottom-nav{position:fixed!important;left:50%!important;right:auto!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:calc(100% - 30px)!important;max-width:560px!important;min-height:82px!important;box-sizing:border-box!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:center!important;gap:5px!important;padding:8px!important;border:1px solid rgba(190,132,229,.34)!important;border-radius:28px!important;background:linear-gradient(145deg,rgba(35,19,51,.94),rgba(14,8,24,.96))!important;box-shadow:0 12px 34px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.08),0 0 24px rgba(153,66,207,.12)!important;backdrop-filter:blur(22px) saturate(145%)!important;-webkit-backdrop-filter:blur(22px) saturate(145%)!important;border-top:1px solid rgba(190,132,229,.34)!important}
+.bottom-nav button{width:100%!important;max-width:none!important;min-width:0!important;height:64px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:5px 2px!important;border:1px solid transparent!important;border-radius:19px!important;background:transparent!important;color:#b7a8c5!important;transition:background .22s ease,border-color .22s ease,color .22s ease,box-shadow .22s ease!important;-webkit-tap-highlight-color:transparent!important}
+.bottom-nav button .nav-icon{width:27px!important;height:27px!important;display:grid!important;place-items:center!important;font-size:0!important;line-height:1!important;filter:none!important}
+.bottom-nav button .nav-icon svg{width:25px!important;height:25px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;display:block!important}
+.bottom-nav button small{font-size:10px!important;line-height:1.2!important;font-weight:600!important;letter-spacing:.1px!important;color:inherit!important;white-space:nowrap!important}
+.bottom-nav button.active{color:#fff!important;border-color:rgba(216,157,255,.55)!important;background:linear-gradient(145deg,#963bc5,#68269d)!important;box-shadow:0 5px 18px rgba(166,62,220,.32),inset 0 1px 0 rgba(255,255,255,.22)!important}
+.bottom-nav button.active .nav-icon svg{stroke-width:2.1!important}
+.bottom-nav button:focus-visible{outline:2px solid #e1b7ff!important;outline-offset:2px!important}
+body{padding-bottom:124px!important}
+@media(min-width:900px){.bottom-nav{bottom:18px!important}}
+@media(max-width:380px){.bottom-nav{width:calc(100% - 20px)!important;min-height:76px!important;padding:6px!important;border-radius:24px!important}.bottom-nav button{height:60px!important}.bottom-nav button small{font-size:9px!important}}
+@media(prefers-reduced-motion:reduce){.bottom-nav button{transition:none!important}}
