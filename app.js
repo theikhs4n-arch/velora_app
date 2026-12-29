@@ -70,7 +70,7 @@ function render(items) {
     return `
     <article class="discovery-card" data-id="${esc(story.id)}" tabindex="0" role="button" aria-label="Buka cerita ${esc(story.title)}">
       <div class="discovery-cover"><img loading="lazy" src="${esc(cover(story))}" alt="Sampul ${esc(story.title)}">${activeKind==="ranking"?`<span class="discovery-popularity">♥ ${popularity} suka</span>`:""}<span class="discovery-open">BACA CERITA ↗</span></div>
-      <div class="discovery-copy"><div class="discovery-meta"><span class="discovery-kind">${kind}</span></div><span class="discovery-genre">${esc(genres||"Karya VELORA")}</span><h3>${esc(story.title)}</h3><p>${esc(story.synopsis||"Temukan kisah selengkapnya di VELORA.")}</p><span class="discovery-link">Jelajahi cerita <b>→</b></span></div>
+      <div class="discovery-copy"><div class="discovery-meta"><span class="discovery-kind">${kind}</span></div><span class="discovery-genre">${esc(genres||"Karya VELORA")}</span><h3>${esc(story.title)}</h3><small class="discovery-author">Oleh ${esc(story.creatorName||"Penulis VELORA")}</small><p>${esc(story.synopsis||"Temukan kisah selengkapnya di VELORA.")}</p><span class="discovery-link">Jelajahi cerita <b>→</b></span></div>
     </article>`;
   }).join("") || '<div class="discovery-empty"><b>Belum ada cerita di kategori ini.</b><span>Coba kategori lain atau hapus filter pencarian.</span></div>';
 }
@@ -166,7 +166,14 @@ async function loadStories() {
       .select("id,slug,title,synopsis,kind,genre,cover_url,age_rating,status,creator_id,created_at,published_at")
       .eq("status", "published").order("published_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).limit(60);
     if (error) throw error;
-    stories = (data || []).map(work => ({...work, cover_path:work.cover_url, rating:"Baru"}));
+    const creatorIds=[...new Set((data||[]).map(work=>work.creator_id).filter(Boolean))];
+    let creatorNames={};
+    if(creatorIds.length){
+      const {data:profiles,error:profilesError}=await supabase.from("creator_profiles").select("user_id,pen_name").in("user_id",creatorIds);
+      if(profilesError)console.warn("VELORA creator names:",profilesError.message);
+      else for(const profile of (profiles||[]))creatorNames[profile.user_id]=profile.pen_name||"Penulis VELORA";
+    }
+    stories = (data || []).map(work => ({...work, creatorName:creatorNames[work.creator_id]||"Penulis VELORA", cover_path:work.cover_url, rating:"Baru"}));
     $("#status").textContent = stories.length ? "" : "Belum ada cerita terbit. Jadilah kreator pertama yang menerbitkan karya di VELORA.";
     await loadPopularity();populateGenreFilter();applyStoryFilters();loadRecommendations();buildFeaturedCarousel();
   } catch (error) {
@@ -392,7 +399,7 @@ async function showDetail(story) {
   const {data:work}=await supabase.from("works").select("creator_id").eq("id",story.id).maybeSingle();
   if(work?.creator_id){
    const {data:profile}=await supabase.from("creator_profiles").select("pen_name,about").eq("user_id",work.creator_id).maybeSingle();
-   $("#authorPanel").hidden=false;$("#authorName").textContent=profile?.pen_name||"Penulis VELORA";$("#authorBio").textContent=profile?.about||"Penulis di VELORA.";
+   $("#authorPanel").hidden=false;$("#authorName").textContent=profile?.pen_name||story.creatorName||"Penulis VELORA";$("#authorBio").textContent=profile?.about||"Penulis di VELORA.";
    $("#viewCreatorProfile").onclick=()=>openPublicCreator(work.creator_id);
    const [{count:followers},{data:myFollow}]=await Promise.all([
     supabase.from("creator_follows").select("*",{count:"exact",head:true}).eq("creator_id",work.creator_id),
@@ -716,8 +723,33 @@ async function loadCreatorWorks(){
 $("#addChapterBtn").addEventListener("click",()=>{chapterDrafts=collectChapters();chapterDrafts.push({title:"Bab "+(chapterDrafts.length+1),body:""});renderChapters();});
 $("#chapterEditorList").addEventListener("input",updateChapterStats);
 $("#chapterEditorList").addEventListener("click",e=>{const btn=e.target.closest("[data-remove-chapter]");if(!btn)return;chapterDrafts=collectChapters();chapterDrafts.splice(Number(btn.dataset.removeChapter),1);if(!chapterDrafts.length)chapterDrafts=[{title:"Bab 1",body:""}];renderChapters();});
-async function loadCreatorProfile(){if(!session)return;const {data,error}=await supabase.from("creator_profiles").select("pen_name,about").eq("user_id",session.user.id).maybeSingle();if(error){$("#profileStatus").textContent="Profil belum dapat dimuat: "+error.message;return;}$("#penName").value=data?.pen_name||"";$("#penAbout").value=data?.about||"";}
-$("#saveCreatorProfile").addEventListener("click",async()=>{if(!session){openAuth();return;}const pen_name=$("#penName").value.trim();if(!pen_name){$("#profileStatus").textContent="Isi nama pena terlebih dahulu.";return;}const btn=$("#saveCreatorProfile");btn.disabled=true;$("#profileStatus").textContent="Menyimpan profil...";const {error}=await supabase.from("creator_profiles").upsert({user_id:session.user.id,pen_name,about:$("#penAbout").value.trim()},{onConflict:"user_id"});$("#profileStatus").textContent=error?"Profil gagal disimpan: "+error.message:"Profil penulis berhasil disimpan.";btn.disabled=false;});
+async function loadCreatorProfile(){
+ if(!session)return;
+ const {data,error}=await supabase.from("creator_profiles").select("pen_name,about").eq("user_id",session.user.id).maybeSingle();
+ if(error){$("#profileStatus").textContent="Profil belum dapat dimuat: "+error.message;return;}
+ $("#penName").value=data?.pen_name||"";
+ $("#penAbout").value=data?.about||"";
+ const status=$("#profileStatus");
+ if(status&&!data?.pen_name)status.textContent="Lengkapi nama pena agar identitasmu tampil pada setiap karya.";
+}
+$("#saveCreatorProfile").addEventListener("click",async()=>{
+ if(!session){openAuth();return;}
+ const pen_name=$("#penName").value.trim();
+ if(!pen_name){$("#penName").focus();$("#profileStatus").textContent="Isi nama pena terlebih dahulu.";return;}
+ const btn=$("#saveCreatorProfile"),about=$("#penAbout").value.trim();
+ btn.disabled=true;$("#profileStatus").textContent="Menyimpan profil penulis...";
+ try{
+  const {data,error}=await supabase.from("creator_profiles").upsert({user_id:session.user.id,pen_name,about},{onConflict:"user_id"}).select("user_id,pen_name,about").single();
+  if(error)throw error;
+  if(!data?.pen_name)throw new Error("Profil tersimpan tetapi nama pena belum terkonfirmasi.");
+  $("#penName").value=data.pen_name;$("#penAbout").value=data.about||"";
+  $("#profileStatus").textContent="Profil penulis berhasil disimpan dan siap ditampilkan pada karya terbit.";
+  await loadStories();
+ }catch(error){
+  console.error("VELORA creator profile save:",error);
+  $("#profileStatus").textContent="Profil belum berhasil dikonfirmasi: "+(error.message||"Coba lagi.");
+ }finally{btn.disabled=false;}
+});
 renderDrafts();renderChapters();updateCreatorType();
 
 // Creator Studio: ubah ruang kreator menjadi halaman mandiri dengan sub-halaman.
@@ -899,10 +931,15 @@ $("#accountHub").addEventListener("click",async event=>{
  $("#userProfile").hidden=true;$("#creatorStudio").hidden=false;
  document.body.classList.remove("standalone-mode");document.body.classList.add("creator-mode");
  delete document.body.dataset.page;$("#pageTopline").hidden=true;renderDrafts();
- if(session){await loadCreatorWorks();await loadCreatorProfile();$("#creatorStudio").refreshCreatorMetrics?.();}
- else {const note=$("#creatorStatus");if(note)note.textContent="Mode tamu: masuk untuk menyimpan dan menerbitkan karya.";}
- $("#creatorStudio").showCreatorView?.(action==="monetization"?"monetization":"dashboard");
- window.scrollTo({top:0,behavior:"smooth"});
+ const destination=action==="monetization"?"monetization":"dashboard";
+ $("#creatorStudio").showCreatorView?.(destination);
+ window.scrollTo({top:0,behavior:"instant"});
+ if(session){
+  await Promise.all([loadCreatorWorks(),loadCreatorProfile()]);
+  $("#creatorStudio").refreshCreatorMetrics?.();
+ }else{
+  const note=$("#creatorStatus");if(note)note.textContent="Mode tamu: masuk untuk menyimpan dan menerbitkan karya.";
+ }
 });
 $("#accountProfileBack").addEventListener("click",()=>{$("#accountProfileEditor").hidden=true;$("#accountHelpCenter").hidden=true;$("#accountHub").hidden=false;});
 $("#accountHelpBack").addEventListener("click",()=>{$("#accountHelpCenter").hidden=true;$("#accountHub").hidden=false;});
