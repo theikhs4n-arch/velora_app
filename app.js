@@ -163,7 +163,7 @@ async function loadStories() {
   $("#status").textContent = "Menghubungkan ke basis data VELORA...";
   try {
     const { data, error } = await supabase.from("works")
-      .select("id,slug,title,synopsis,kind,genre,cover_url,age_rating,status,created_at,published_at")
+      .select("id,slug,title,synopsis,kind,genre,cover_url,age_rating,status,creator_id,created_at,published_at")
       .eq("status", "published").order("published_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).limit(60);
     if (error) throw error;
     stories = (data || []).map(work => ({...work, cover_path:work.cover_url, rating:"Baru"}));
@@ -180,22 +180,37 @@ async function loadStories() {
 async function loadRecommendations(){
  const section=$("#recommendSection"),host=$("#recommendGrid");
  if(!section||!host)return;
- let preferred=[];
- if(session){
+ const genreWeights={},creatorWeights={};
+ let signals=0;
+ if(session&&supabase){
   try{
-   const {data,error}=await supabase.from("reading_progress").select("work_id,works(genre)").eq("user_id",session.user.id).order("updated_at",{ascending:false}).limit(20);
-   if(!error)preferred=(data||[]).flatMap(row=>(row.works?.genre||[]).map(g=>String(g).toLowerCase()));
-  }catch(error){console.warn("VELORA recommendations:",error);}
+   const [reading,saved,follows]=await Promise.all([
+    supabase.from("reading_progress").select("work_id,works(genre,creator_id)").eq("user_id",session.user.id).order("updated_at",{ascending:false}).limit(30),
+    supabase.from("user_library").select("work_id,works(genre,creator_id)").eq("user_id",session.user.id).limit(50),
+    supabase.from("creator_follows").select("creator_id").eq("follower_id",session.user.id).limit(50)
+   ]);
+   const addWorkSignal=(work,multiplier)=>{
+    if(!work)return;
+    (work.genre||[]).forEach(g=>{const key=String(g).trim().toLowerCase();if(key){genreWeights[key]=(genreWeights[key]||0)+multiplier;signals++;}});
+    if(work.creator_id){creatorWeights[work.creator_id]=(creatorWeights[work.creator_id]||0)+multiplier*2;signals++;}
+   };
+   if(!reading.error)(reading.data||[]).forEach(row=>addWorkSignal(row.works,3));
+   if(!saved.error)(saved.data||[]).forEach(row=>addWorkSignal(row.works,2));
+   if(!follows.error)(follows.data||[]).forEach(row=>{creatorWeights[row.creator_id]=(creatorWeights[row.creator_id]||0)+5;signals++;});
+  }catch(error){console.warn("VELORA discovery signals:",error);}
  }
- const weights=preferred.reduce((map,g)=>{map[g]=(map[g]||0)+1;return map;},{});
- const scored=stories.map((work,index)=>({...work,_score:(work.genre||[]).reduce((n,g)=>n+(weights[String(g).toLowerCase()]||0),0),_index:index}))
-  .sort((a,b)=>b._score-a._score||a._index-b._index);
+ const scored=stories.map((work,index)=>{
+  const genreScore=(work.genre||[]).reduce((sum,g)=>sum+(genreWeights[String(g).trim().toLowerCase()]||0),0);
+  const creatorScore=creatorWeights[work.creator_id]||0;
+  const freshness=work.published_at?Math.max(0,7-Math.floor((Date.now()-new Date(work.published_at).getTime())/86400000)):0;
+  return {...work,_score:genreScore+creatorScore+Math.min(freshness,7)*0.15+(work.likeCount||0)*0.02,_index:index};
+ }).sort((a,b)=>b._score-a._score||a._index-b._index);
  if(!scored.length){section.hidden=true;return;}
- const personalized=preferred.length>0&&scored.some(w=>w._score>0);
+ const personalized=signals>0&&scored.some(w=>w._score>0);
  $("#recommendEyebrow").textContent=personalized?"SESUAI MINAT BACA":"PILIHAN VELORA";
  $("#recommendTitle").textContent=personalized?"Mungkin kamu suka":"Cerita untuk dijelajahi";
- $("#recommendDescription").textContent=personalized?"Dipilih dari genre karya yang pernah kamu baca.":"Mulai temukan kisah baru dari kreator VELORA.";
- host.innerHTML=scored.map(work=>'<article class="recommend-card" data-id="'+esc(work.id)+'" tabindex="0" role="button" aria-label="Buka '+esc(work.title)+'"><img loading="lazy" src="'+esc(cover(work))+'" alt="Sampul '+esc(work.title)+'"><span><small>'+esc((work.genre||[]).slice(0,2).map(genreIndonesia).join(" · ")||"Karya VELORA")+'</small><b>'+esc(work.title)+'</b><em>'+esc(({novel:"Novel",comic:"Komik",video:"Video"}[work.kind]||"Cerita"))+' · Baca sekarang →</em></span></article>').join("");
+ $("#recommendDescription").textContent=personalized?"Disusun dari genre yang dibaca, koleksi, kreator yang diikuti, dan kebaruan karya.":"Mulai temukan kisah baru dari kreator VELORA.";
+ host.innerHTML=scored.slice(0,12).map(work=>'<article class="recommend-card" data-id="'+esc(work.id)+'" tabindex="0" role="button" aria-label="Buka '+esc(work.title)+'"><img loading="lazy" src="'+esc(cover(work))+'" alt="Sampul '+esc(work.title)+'"><span><small>'+esc((work.genre||[]).slice(0,2).map(genreIndonesia).join(" · ")||"Karya VELORA")+'</small><b>'+esc(work.title)+'</b><em>'+esc(({novel:"Novel",comic:"Komik",video:"Video"}[work.kind]||"Cerita"))+' · Baca sekarang →</em></span></article>').join("");
  section.hidden=false;
 }
 
@@ -226,6 +241,7 @@ async function loadUserProfile(){
 }
 
 function applySession(currentSession) {
+  const previousUserId = session?.user?.id || null;
   session = currentSession || null;
   $("#accountBtn").setAttribute("aria-label",session ? "Profil akun" : "Masuk ke akun");
   $("#accountBtn").title=session ? "Profil akun" : "Masuk ke akun";
@@ -236,25 +252,44 @@ function applySession(currentSession) {
   $("#signedInPanel").hidden = !session;
   $("#signOut").hidden = !session;
   $("#signedInIdentity").textContent = session ? (session.user.email || session.user.phone || "Pengguna VELORA") : "";
-  if (session) {
+  if (session && session.user.id !== previousUserId) {
     $("#authStatus").textContent = "";
-    loadContinueReading();
-    loadUserProfile();
-    refreshNotificationBadge();
+    // Defer data requests until the Supabase auth callback has released its lock.
+    window.setTimeout(() => {
+      if (!session || session.user.id !== currentSession.user.id) return;
+      loadContinueReading();
+      loadUserProfile();
+      refreshNotificationBadge();
+      loadRecommendations();
+    }, 0);
+  } else if (!session) {
+    updateNotificationBadge(0);
+    $("#continueSection").hidden = true;
   }
 }
 async function refreshSession() {
   if (!supabase) return;
   const { data, error } = await supabase.auth.getSession();
-  if (error) console.error(error);
+  if (error) {
+    console.error(error);
+    $("#authStatus").textContent = "Sesi akun belum dapat diperiksa. Coba muat ulang aplikasi.";
+  }
   applySession(data?.session || null);
 }
 function openAuth() {
-  if (!session) { toast("Fitur akun sementara dinonaktifkan. VELORA dapat dijelajahi tanpa login."); return; }
+  if (session) {
+    document.querySelector('[data-tab="account"]')?.click();
+    return;
+  }
   $("#auth").hidden = false;
+  $("#authMethods").hidden = false;
+  $("#signedInPanel").hidden = true;
+  $("#authStatus").textContent = "";
   $("#auth").scrollIntoView({ behavior: "smooth", block: "center" });
 }
-function closeAuth() { if (!session) return; $("#auth").hidden = true; }
+function closeAuth() {
+  $("#auth").hidden = true;
+}
 let detailReturnPage="home";
 function closeStoryDetail(){
  $("#detail").hidden=true;
@@ -422,13 +457,38 @@ $("#accountBtn").addEventListener("click", (event) => {
  document.querySelector('[data-tab="account"]')?.click();
 });
 $("#closeAuth").addEventListener("click", closeAuth);
-// Google login uses the native anchor href in index.html.
- // This keeps the sign-in link usable even if the JavaScript module or CDN fails.
+$("#googleLogin").addEventListener("click", async () => {
+  if (!supabase) {
+    $("#authStatus").textContent = "Layanan akun belum tersambung. Periksa koneksi lalu coba lagi.";
+    return;
+  }
+  const button = $("#googleLogin");
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  $("#authStatus").textContent = "Menghubungkan ke Google...";
+  try {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: VELORA_REDIRECT_URL, queryParams: { prompt: "select_account" } }
+    });
+    if (error) throw error;
+  } catch (error) {
+    console.error("VELORA Google sign-in:", error);
+    $("#authStatus").textContent = "Login Google belum berhasil: " + (error.message || "Coba beberapa saat lagi.");
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+  }
+});
 $("#signOut").addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
   $("#authStatus").textContent = error ? error.message : "Kamu sudah keluar.";
   await refreshSession();
-  if (!session) { $("#auth").hidden = false; document.body.classList.add("logged-out"); $("#appShell").hidden = true; }
+  if (!session) {
+    $("#auth").hidden = true;
+    document.body.classList.remove("logged-out");
+    $("#appShell").hidden = false;
+    toast("Kamu sudah keluar. VELORA tetap bisa dijelajahi sebagai tamu.");
+  }
 });
 
 document.addEventListener("click", (event) => {
@@ -889,6 +949,13 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
  await loadStories();
  window.scrollTo({top:0,behavior:"smooth"});
 }));
+
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js?v=2", { scope: "./" })
+      .catch(error => console.warn("VELORA offline shell unavailable:", error));
+  }, { once: true });
+}
 
 (async function init() {
   try {
