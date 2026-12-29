@@ -107,29 +107,42 @@ async function loadPopularity(){
 
 
 function buildFeaturedCarousel(){
- const track=$("#heroTrack"),dots=$("#heroDots");
- if(!track||!dots)return;
+ const track=$("#heroTrack"),dots=$("#heroDots");if(!track||!dots)return;
  const slides=[
   {art:"assets/hero-velora-moonlit.svg",eyebrow:"SELAMAT DATANG DI VELORA",title:"Temukan kisah yang akan kamu cintai.",description:"Novel, komik, dan serial video dalam satu tempat.",action:"catalog",cta:"Jelajahi Cerita"},
   {art:"assets/hero-velora-rose.svg",eyebrow:"PILIH CERITAMU",title:"Romansa, fantasi, dan petualangan.",description:"Buka halaman baru dan temukan dunia yang terasa dekat.",action:"catalog",cta:"Temukan Bacaan"},
   {art:"assets/hero-velora-starlight.svg",eyebrow:"RUANG NYAMAN UNTUK PEMBACA",title:"Simpan cerita. Lanjutkan kapan saja.",description:"Koleksi bacaan favoritmu dan nikmati pengalaman membaca yang lebih nyaman.",action:"catalog",cta:"Lihat Koleksi"},
   {art:"assets/hero-velora-moonlit.svg",eyebrow:"UNTUK PARA KREATOR",title:"Mulai kisahmu bersama VELORA.",description:"Terbitkan novel atau komik dan bagikan ceritamu kepada pembaca.",action:"creator",cta:"Mulai Berkarya"}
  ];
- track.innerHTML=slides.map((item,index)=>'<article class="hero-slide hero-slide-art" data-slide="'+index+'" style="--slide-art:url(&quot;'+item.art+'&quot;)"><div class="hero-shade"></div><div class="hero-copy"><span class="eyebrow"><i></i> '+esc(item.eyebrow)+'</span><h1>'+esc(item.title)+'</h1><p>'+esc(item.description)+'</p><button type="button" class="primary-cta hero-read" data-action="'+item.action+'">'+esc(item.cta)+' <b>›</b></button></div></article>').join("");
+ const markup=(item,index)=>'<article class="hero-slide hero-slide-art" data-slide="'+index+'" style="--slide-art:url(&quot;'+item.art+'&quot;)"><div class="hero-shade"></div><div class="hero-copy"><span class="eyebrow"><i></i> '+esc(item.eyebrow)+'</span><h1>'+esc(item.title)+'</h1><p>'+esc(item.description)+'</p><button type="button" class="primary-cta hero-read" data-action="'+item.action+'">'+esc(item.cta)+' <b>›</b></button></div></article>';
+ track.innerHTML=slides.map((item,index)=>markup(item,index)).join("")+markup(slides[0],slides.length);
  dots.innerHTML=slides.map((item,index)=>'<button type="button" class="'+(index===0?"active":"")+'" data-slide-to="'+index+'" aria-label="Banner '+(index+1)+'"></button>').join("");
- const panels=[...track.querySelectorAll(".hero-slide")];
- let timer=null,raf=0;
- const setActive=index=>dots.querySelectorAll("button").forEach((dot,i)=>dot.classList.toggle("active",i===index));
- const goTo=index=>{const safe=(index+panels.length)%panels.length;track.scrollTo({left:safe*track.clientWidth,behavior:"smooth"});setActive(safe);};
- track.onscroll=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const width=track.clientWidth||1;setActive(Math.max(0,Math.min(panels.length-1,Math.round(track.scrollLeft/width))));});};
+ const count=slides.length;let timer=null,raf=0,settleTimer=null,current=0;
+ const width=()=>track.clientWidth||1;
+ const setActive=index=>{current=((index%count)+count)%count;dots.querySelectorAll("button").forEach((dot,i)=>dot.classList.toggle("active",i===current));};
+ const jumpFirst=()=>{track.scrollTo({left:0,behavior:"instant"});setActive(0);};
+ const goTo=index=>{
+  const target=((index%count)+count)%count;
+  const currentPhysical=Math.round(track.scrollLeft/width());
+  if(currentPhysical===count-1&&target===0){track.scrollTo({left:count*width(),behavior:"smooth"});setActive(0);return;}
+  track.scrollTo({left:target*width(),behavior:"smooth"});setActive(target);
+ };
+ const sync=()=>{
+  const raw=Math.round(track.scrollLeft/width());
+  if(raw>=count){
+   setActive(0);if(settleTimer)clearTimeout(settleTimer);
+   settleTimer=setTimeout(()=>{if(Math.round(track.scrollLeft/width())>=count)jumpFirst();},220);
+  }else setActive(Math.max(0,Math.min(count-1,raw)));
+ };
+ track.onscroll=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(sync);};
+ track.addEventListener("scrollend",()=>{if(Math.round(track.scrollLeft/width())>=count)jumpFirst();},{passive:true});
  dots.onclick=e=>{const dot=e.target.closest("[data-slide-to]");if(dot)goTo(Number(dot.dataset.slideTo));};
  const stop=()=>{if(timer){clearInterval(timer);timer=null;}};
- const startAuto=()=>{stop();if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)timer=setInterval(()=>{const index=Math.round(track.scrollLeft/(track.clientWidth||1));goTo(index+1);},5200);};
- track.addEventListener("touchstart",stop,{passive:true});
- track.addEventListener("touchend",()=>{stop();startAuto();},{passive:true});
- track.addEventListener("mouseenter",stop);track.addEventListener("mouseleave",startAuto);startAuto();
+ const startAuto=()=>{stop();if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)timer=setInterval(()=>goTo(current+1),5600);};
+ track.addEventListener("touchstart",stop,{passive:true});track.addEventListener("touchend",()=>{stop();startAuto();},{passive:true});
+ track.addEventListener("mouseenter",stop);track.addEventListener("mouseleave",startAuto);
+ track.addEventListener("focusin",stop);track.addEventListener("focusout",startAuto);startAuto();
 }
-
 document.querySelectorAll(".quick-menu [data-quick], .category-nav [data-quick]").forEach(button=>button.addEventListener("click",()=>{
  const action=button.dataset.quick;
  if(action==="popular"){activeKind="ranking";applyStoryFilters();$("#explore").scrollIntoView({behavior:"smooth"});return;}
