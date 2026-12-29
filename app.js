@@ -989,28 +989,7 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
  window.scrollTo({top:0,behavior:"smooth"});
 }));
 
-/* Compact bottom navigation: hide on downward reading scroll, reveal on upward scroll. */
-(() => {
- const nav=document.querySelector(".bottom-nav");
- if(!nav)return;
- let previousY=window.scrollY||0;
- let scheduled=false;
- const reveal=()=>nav.classList.remove("nav-hidden");
- document.querySelectorAll(".bottom-nav button").forEach(button=>button.addEventListener("click",reveal));
- window.addEventListener("scroll",()=>{
-  if(scheduled)return;
-  scheduled=true;
-  window.requestAnimationFrame(()=>{
-   const currentY=window.scrollY||0;
-   const delta=currentY-previousY;
-   if(currentY<48||delta < -5) reveal();
-   else if(delta > 8 && currentY>120) nav.classList.add("nav-hidden");
-   previousY=currentY;
-   scheduled=false;
-  });
- },{passive:true});
-})();
-
+/* Bottom navigation remains visible while the user scrolls. */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js?v=2", { scope: "./" })
