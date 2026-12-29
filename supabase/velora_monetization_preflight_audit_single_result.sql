@@ -59,7 +59,7 @@ sequence_grants as (
   ) x
 ),
 triggers_data as (
-  select coalesce(jsonb_agg(to_jsonb(x) order by x.event_object_table,x.trigger_name),'[]'::jsonb) v
+  select coalesce(jsonb_agg(to_jsonb(x) order by x.table_name,x.trigger_name),'[]'::jsonb) v
   from (
     select event_object_table table_name,trigger_name,action_timing,event_manipulation,action_statement
     from information_schema.triggers where trigger_schema='public'
