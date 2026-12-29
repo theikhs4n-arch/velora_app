@@ -228,11 +228,17 @@ async function loadUserProfile(){
  if(ensureError){$("#userProfileStatus").textContent="Data anggota belum dapat disiapkan: "+ensureError.message;return;}
  const {data,error}=await supabase.from("profiles").select("display_name,username,bio,avatar_url,created_at").eq("id",session.user.id).maybeSingle();
  if(error){$("#userProfileStatus").textContent="Profil belum dapat dimuat: "+error.message;return;}
- $("#profileDisplayName").value=data?.display_name||session.user.user_metadata?.full_name||session.user.user_metadata?.name||"";
+ const displayName=data?.display_name||meta.full_name||meta.name||"";
+ $("#profileDisplayName").value=displayName;
  $("#profileUsername").value=data?.username||"";
  $("#profileBio").value=data?.bio||"";
- $("#accountHubName").textContent=data?.display_name||meta.full_name||meta.name||"Pengguna VELORA";$("#accountHubEmail").textContent=session.user.email||"Anggota VELORA";$("#accountHubAvatar").textContent=(($("#accountHubName").textContent||"V").trim()[0]||"V").toUpperCase();
- $("#profileAvatar").textContent=(($("#profileDisplayName").value||"V").trim()[0]||"V").toUpperCase();
+ $("#accountHubName").textContent=displayName||"Pengguna VELORA";$("#accountHubEmail").textContent=data?.username?"@"+data.username:(session.user.email||"Anggota VELORA");$("#accountHubAvatar").textContent=((displayName||"V").trim()[0]||"V").toUpperCase();
+ $("#profileAvatar").textContent=((displayName||"V").trim()[0]||"V").toUpperCase();
+ const saved=!!(data?.display_name);
+ const summary=$("#profileSavedSummary"),form=$("#userProfileForm");
+ if(summary){summary.hidden=!saved;$("#savedProfileName").textContent=displayName||"Pengguna VELORA";$("#savedProfileUsername").textContent=data?.username?"@"+data.username:"Nama pengguna belum diatur";$("#savedProfileBio").textContent=data?.bio||"Belum ada deskripsi.";}
+ if(form)form.hidden=saved;
+ $("#userProfileStatus").textContent=saved?"Profil akun tersimpan.":"Lengkapi profil agar identitasmu tampil di VELORA.";
 }
 
 function applySession(currentSession) {
@@ -439,10 +445,24 @@ $("#userProfileForm").addEventListener("submit",async(e)=>{
  if(username&&!/^[a-z0-9_]{3,30}$/.test(username)){$("#userProfileStatus").textContent="Nama pengguna harus 3–30 karakter: huruf, angka, atau garis bawah.";return;}
  if(!display_name){$("#userProfileStatus").textContent="Nama tampilan wajib diisi.";return;}
  const btn=$("#saveUserProfile");btn.disabled=true;$("#userProfileStatus").textContent="Menyimpan profil...";
- const {error}=await supabase.from("profiles").upsert({id:session.user.id,display_name,username:username||null,bio,avatar_url:session.user.user_metadata?.avatar_url||session.user.user_metadata?.picture||null},{onConflict:"id"}).select("id").single();
- $("#userProfileStatus").textContent=error?(error.code==="23505"?"Nama pengguna sudah dipakai. Pilih nama lain.":"Profil gagal disimpan: "+error.message):"Profil berhasil disimpan.";
- if(!error){$("#profileAvatar").textContent=(display_name[0]||"V").toUpperCase();$("#profileEmail").textContent=session.user.email||"Akun Google";}
- btn.disabled=false;
+ try{
+  const {data,error}=await supabase.from("profiles").upsert({id:session.user.id,display_name,username:username||null,bio,avatar_url:session.user.user_metadata?.avatar_url||session.user.user_metadata?.picture||null},{onConflict:"id"}).select("id,display_name,username,bio").single();
+  if(error)throw error;
+  if(!data?.display_name)throw new Error("Profil belum terkonfirmasi tersimpan.");
+  await loadUserProfile();
+  $("#accountHubName").textContent=data.display_name;
+  $("#accountHubEmail").textContent=data.username?"@"+data.username:(session.user.email||"Anggota VELORA");
+  $("#userProfileStatus").textContent="Profil berhasil disimpan.";
+ }catch(error){
+  console.error("VELORA profile save:",error);
+  $("#userProfileStatus").textContent=error.code==="23505"?"Nama pengguna sudah dipakai. Pilih nama lain.":"Profil gagal disimpan: "+(error.message||"Coba lagi.");
+ }finally{btn.disabled=false;}
+});
+$("#editSavedProfile")?.addEventListener("click",()=>{
+ $("#profileSavedSummary").hidden=true;
+ $("#userProfileForm").hidden=false;
+ $("#userProfileStatus").textContent="Ubah informasi profilmu, lalu simpan kembali.";
+ $("#profileDisplayName").focus();
 });
 $("#profileSignOut").addEventListener("click",()=>$("#signOut").click());
 
