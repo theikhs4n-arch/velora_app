@@ -1645,3 +1645,8 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important}
 /* VELORA — persistent bottom navigation: never hide on scroll */
 .bottom-nav{transform:none!important;transition:none!important;visibility:visible!important;opacity:1!important}
 .bottom-nav.nav-hidden{transform:none!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+
+
+/* VELORA — refined micro back buttons across account and creator screens */
+#accountProfileBack,#accountHelpBack,#creatorBack,.creator-back{display:inline-flex!important;flex:0 0 auto!important;align-self:flex-start!important;align-items:center!important;justify-content:center!important;width:max-content!important;max-width:max-content!important;min-width:0!important;height:29px!important;min-height:29px!important;max-height:29px!important;margin:0 0 14px!important;padding:4px 9px!important;border:1px solid rgba(190,145,218,.2)!important;border-radius:7px!important;background:rgba(35,22,48,.45)!important;color:#d9c8e4!important;font-family:inherit!important;font-size:10.5px!important;font-weight:550!important;line-height:1!important;letter-spacing:0!important;white-space:nowrap!important;box-shadow:none!important}
+#accountProfileBack:active,#accountHelpBack:active,#creatorBack:active,.creator-back:active{background:rgba(76,43,99,.55)!important}
