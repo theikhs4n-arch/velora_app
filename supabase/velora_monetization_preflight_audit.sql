@@ -53,10 +53,10 @@ from information_schema.role_table_grants
 where table_schema = 'public'
 order by table_name, grantee, privilege_type;
 
-select sequence_schema, sequence_name, grantee, privilege_type
+select object_schema as sequence_schema, object_name as sequence_name, grantee, privilege_type
 from information_schema.role_usage_grants
 where object_type = 'SEQUENCE' and object_schema = 'public'
-order by sequence_name, grantee, privilege_type;
+order by object_name, grantee, privilege_type;
 
 -- 6) Triggers on public tables.
 select event_object_table as table_name, trigger_name, action_timing,
@@ -74,7 +74,7 @@ select n.nspname as schema_name, p.proname as function_name,
        pg_get_functiondef(p.oid) as definition
 from pg_proc p
 join pg_namespace n on n.oid = p.pronamespace
-where n.nspname = 'public'
+where n.nspname = 'public' and p.prokind in ('f','p')
 order by p.proname;
 
 -- 8) Storage buckets and policies, if Supabase Storage is enabled.
