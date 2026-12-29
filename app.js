@@ -226,6 +226,7 @@ async function loadUserProfile(){
 }
 
 function applySession(currentSession) {
+  const previousUserId = session?.user?.id || null;
   session = currentSession || null;
   $("#accountBtn").setAttribute("aria-label",session ? "Profil akun" : "Masuk ke akun");
   $("#accountBtn").title=session ? "Profil akun" : "Masuk ke akun";
@@ -236,25 +237,44 @@ function applySession(currentSession) {
   $("#signedInPanel").hidden = !session;
   $("#signOut").hidden = !session;
   $("#signedInIdentity").textContent = session ? (session.user.email || session.user.phone || "Pengguna VELORA") : "";
-  if (session) {
+  if (session && session.user.id !== previousUserId) {
     $("#authStatus").textContent = "";
-    loadContinueReading();
-    loadUserProfile();
-    refreshNotificationBadge();
+    // Defer data requests until the Supabase auth callback has released its lock.
+    window.setTimeout(() => {
+      if (!session || session.user.id !== currentSession.user.id) return;
+      loadContinueReading();
+      loadUserProfile();
+      refreshNotificationBadge();
+      loadRecommendations();
+    }, 0);
+  } else if (!session) {
+    updateNotificationBadge(0);
+    $("#continueSection").hidden = true;
   }
 }
 async function refreshSession() {
   if (!supabase) return;
   const { data, error } = await supabase.auth.getSession();
-  if (error) console.error(error);
+  if (error) {
+    console.error(error);
+    $("#authStatus").textContent = "Sesi akun belum dapat diperiksa. Coba muat ulang aplikasi.";
+  }
   applySession(data?.session || null);
 }
 function openAuth() {
-  if (!session) { toast("Fitur akun sementara dinonaktifkan. VELORA dapat dijelajahi tanpa login."); return; }
+  if (session) {
+    document.querySelector('[data-tab="account"]')?.click();
+    return;
+  }
   $("#auth").hidden = false;
+  $("#authMethods").hidden = false;
+  $("#signedInPanel").hidden = true;
+  $("#authStatus").textContent = "";
   $("#auth").scrollIntoView({ behavior: "smooth", block: "center" });
 }
-function closeAuth() { if (!session) return; $("#auth").hidden = true; }
+function closeAuth() {
+  $("#auth").hidden = true;
+}
 let detailReturnPage="home";
 function closeStoryDetail(){
  $("#detail").hidden=true;
@@ -422,8 +442,28 @@ $("#accountBtn").addEventListener("click", (event) => {
  document.querySelector('[data-tab="account"]')?.click();
 });
 $("#closeAuth").addEventListener("click", closeAuth);
-// Google login uses the native anchor href in index.html.
- // This keeps the sign-in link usable even if the JavaScript module or CDN fails.
+$("#googleLogin").addEventListener("click", async () => {
+  if (!supabase) {
+    $("#authStatus").textContent = "Layanan akun belum tersambung. Periksa koneksi lalu coba lagi.";
+    return;
+  }
+  const button = $("#googleLogin");
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  $("#authStatus").textContent = "Menghubungkan ke Google...";
+  try {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: VELORA_REDIRECT_URL, queryParams: { prompt: "select_account" } }
+    });
+    if (error) throw error;
+  } catch (error) {
+    console.error("VELORA Google sign-in:", error);
+    $("#authStatus").textContent = "Login Google belum berhasil: " + (error.message || "Coba beberapa saat lagi.");
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+  }
+});
 $("#signOut").addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
   $("#authStatus").textContent = error ? error.message : "Kamu sudah keluar.";
