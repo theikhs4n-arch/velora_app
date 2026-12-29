@@ -112,27 +112,22 @@ function buildFeaturedCarousel(){
  const art=[
   "assets/hero-velora-moonlit.svg",
   "assets/hero-velora-rose.svg",
-  "assets/hero-velora-starlight.svg"
+  "assets/hero-velora-starlight.svg",
+  "assets/hero-velora-moonlit.svg"
  ];
- const published=(stories||[]).slice(0,3);
- const promos=[
-  {eyebrow:"JELAJAHI VELORA",title:"Satu dunia, tak terhitung cerita.",description:"Temukan petualangan, romansa, dan fantasi dari para kreator.",action:"catalog",cta:"Jelajahi Cerita"},
-  {eyebrow:"UNTUK PARA KREATOR",title:"Ceritamu layak ditemukan.",description:"Mulai perjalanan kreatifmu dan bagikan kisah kepada pembaca VELORA.",action:"creator",cta:"Mulai Berkarya"}
- ];
- const slides=published.map((work,index)=>({work,art:art[index],eyebrow:({comic:"KOMIK PILIHAN",novel:"NOVEL PILIHAN",video:"SERIAL PILIHAN"}[work.kind]||"CERITA PILIHAN"),title:work.title,description:work.synopsis||"Temukan kisah menarik dari kreator VELORA.",action:"story",cta:"Baca Sekarang"}));
- while(slides.length<3){const p=promos[slides.length-published.length]||promos[0];slides.push({...p,art:art[slides.length]});}
- track.innerHTML=slides.map((item,index)=>'<article class="hero-slide" data-slide="'+index+'" style="--slide-art:url(&quot;'+item.art+'&quot;)"><div class="hero-shade"></div><div class="hero-copy"><span class="eyebrow"><i></i> '+esc(item.eyebrow)+'</span><h1>'+esc(item.title)+'</h1><p>'+esc(item.description)+'</p><button type="button" class="primary-cta hero-read" data-action="'+item.action+'"'+(item.work?' data-id="'+esc(item.work.id)+'"':'')+'>'+esc(item.cta)+' <b>›</b></button></div></article>').join("");
+ const slides=[
+  {eyebrow:"SELAMAT DATANG DI VELORA",title:"Satu dunia, tak terhitung cerita.",description:"Temukan novel, komik, dan serial video dari para kreator.",action:"catalog",cta:"Jelajahi Cerita"},
+  {eyebrow:"DUNIA CERITA MENANTIMU",title:"Masuki kisah yang kamu sukai.",description:"Dari romansa hingga fantasi, selalu ada cerita baru untuk ditemukan.",action:"catalog",cta:"Temukan Cerita"},
+  {eyebrow:"PENGALAMAN MEMBACA VELORA",title:"Nikmati cerita dengan nyaman.",description:"Jelajahi karya, simpan bacaan favorit, dan lanjutkan perjalananmu.",action:"catalog",cta:"Mulai Membaca"},
+  {eyebrow:"UNTUK PARA KREATOR",title:"Ceritamu punya tempat di sini.",description:"Tulis novel atau komik, lalu bagikan duniamu kepada pembaca VELORA.",action:"creator",cta:"Mulai Berkarya"}
+ ].map((item,index)=>({...item,art:art[index]}));
+ track.innerHTML=slides.map((item,index)=>'<article class="hero-slide" data-slide="'+index+'" style="--slide-art:url(&quot;'+item.art+'&quot;)"><div class="hero-shade"></div><div class="hero-copy"><span class="eyebrow"><i></i> '+esc(item.eyebrow)+'</span><h1>'+esc(item.title)+'</h1><p>'+esc(item.description)+'</p><button type="button" class="primary-cta hero-read" data-action="'+item.action+'">'+esc(item.cta)+' <b>›</b></button></div></article>').join("");
  dots.innerHTML=slides.map((item,index)=>'<button type="button" class="'+(index===0?"active":"")+'" data-slide-to="'+index+'" aria-label="Banner '+(index+1)+'"></button>').join("");
  const panels=[...track.querySelectorAll(".hero-slide")];
  let timer=null,raf=0;
- const setActive=index=>{
-  dots.querySelectorAll("button").forEach((dot,i)=>dot.classList.toggle("active",i===index));
- };
+ const setActive=index=>dots.querySelectorAll("button").forEach((dot,i)=>dot.classList.toggle("active",i===index));
  const goTo=index=>{const safe=(index+panels.length)%panels.length;track.scrollTo({left:safe*track.clientWidth,behavior:"smooth"});setActive(safe);};
- track.onscroll=()=>{
-  cancelAnimationFrame(raf);
-  raf=requestAnimationFrame(()=>{const width=track.clientWidth||1;setActive(Math.max(0,Math.min(panels.length-1,Math.round(track.scrollLeft/width))));});
- };
+ track.onscroll=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const width=track.clientWidth||1;setActive(Math.max(0,Math.min(panels.length-1,Math.round(track.scrollLeft/width))));});};
  dots.onclick=e=>{const dot=e.target.closest("[data-slide-to]");if(dot)goTo(Number(dot.dataset.slideTo));};
  const stop=()=>{if(timer){clearInterval(timer);timer=null;}};
  const startAuto=()=>{stop();if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)timer=setInterval(()=>{const index=Math.round(track.scrollLeft/(track.clientWidth||1));goTo(index+1);},5200);};
