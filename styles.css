@@ -1653,3 +1653,13 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important}
 
 /* Creator attribution on published story cards */
 .discovery-author{display:block;margin-top:5px;color:#bda9cb;font-size:11px;line-height:1.35;font-style:normal;opacity:.9}
+
+/* Saved member profile card */
+.profile-saved-summary{margin:18px 0;padding:20px;border:1px solid rgba(194,145,230,.25);border-radius:20px;background:linear-gradient(145deg,rgba(54,30,75,.72),rgba(22,12,34,.92));}
+.profile-saved-heading{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.profile-saved-avatar{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(140deg,#913cf0,#4d1b91);color:#f8eaff;font:700 25px 'Playfair Display',serif}
+.profile-saved-heading h3{margin:3px 0 2px;color:#fff;font-size:20px}
+.profile-saved-heading p{margin:0;color:#cdb7df;font-size:14px}
+.profile-saved-bio{padding:14px 0 18px;border-top:1px solid rgba(194,145,230,.16);color:#e2d5eb;line-height:1.6;overflow-wrap:anywhere}
+.profile-saved-summary .auth-secondary{width:100%;min-height:44px;border:1px solid rgba(199,153,235,.3);border-radius:12px;background:rgba(126,62,174,.14);color:#f1dcff}
+#userProfileForm[hidden],#profileSavedSummary[hidden]{display:none!important}
