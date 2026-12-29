@@ -1640,3 +1640,8 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important}
 .help-center-list details[open] summary:after{content:"−"}
 .help-center-list details p{margin:0;padding:0 0 14px;color:var(--muted);font-size:12px;line-height:1.65}
 #accountHelpCenter .creator-back{margin-bottom:12px!important}
+
+
+/* VELORA — persistent bottom navigation: never hide on scroll */
+.bottom-nav{transform:none!important;transition:none!important;visibility:visible!important;opacity:1!important}
+.bottom-nav.nav-hidden{transform:none!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
