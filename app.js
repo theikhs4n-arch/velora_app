@@ -614,7 +614,7 @@ async function uploadCreatorCover(){
  if(error)throw error;
  return supabase.storage.from("creator-covers").getPublicUrl(path).data.publicUrl;
 }
-async function persistCreatorWork(nextStatus){
+async async function persistCreatorWork(nextStatus){
  if(!session){$("#creatorStatus").textContent="Masuk ke akun Google terlebih dahulu untuk menyimpan karya ke akun.";openAuth();return;}
  const title=$("#workTitle").value.trim(),type=workType.value;
  if(!title){$("#workTitle").focus();return;}
