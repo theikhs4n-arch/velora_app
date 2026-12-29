@@ -657,9 +657,8 @@ async function persistCreatorWork(nextStatus){
    const rows=chapters.map((ch,i)=>({work_id:saved.id,chapter_number:i+1,title:ch.title,body:ch.body,status:nextStatus==="published"?"published":"draft",published_at:nextStatus==="published"?new Date().toISOString():null}));
    const {error}=await supabase.from("work_chapters").upsert(rows,{onConflict:"work_id,chapter_number"});
    if(error)throw error;
-   const keepNumbers=rows.map(row=>row.chapter_number);
-   const {error:cleanupError}=await supabase.from("work_chapters").delete().eq("work_id",saved.id).not("chapter_number","in",`(${keepNumbers.join(",")})`);
-   if(cleanupError)console.warn("Bab lama yang dihapus belum tersinkron:",cleanupError.message);
+   // Deliberately do not delete chapters omitted from this editor submission.
+   // Existing chapters remain intact; chapter deletion must be an explicit, separately confirmed action.
   }
   const item={cloudId:saved.id,slug:saved.slug,title:saved.title,type:saved.kind,typeLabel:type==="novel"?"Novel":type==="comic"?"Komik":"Video",genre:$("#workGenre").value.trim(),synopsis:$("#workSynopsis").value.trim(),body:chapters[0]?.body||"",chapters,comicPages:type==="comic"?comicPages.map(p=>({image_url:p.image_url||null})):[],coverUrl:saved.cover_url,status:saved.status,savedAt:new Date().toISOString()};
   if(index===null)drafts.unshift(item);else drafts[index]=item;
