@@ -375,7 +375,7 @@ async function showDetail(story) {
   else{
    status.textContent=chapters.length+" bab tersedia.";
    toc.innerHTML=chapters.map((ch,i)=>'<li><button type="button" data-read-chapter="'+i+'">'+esc(ch.title||("Bab "+ch.chapter_number))+'</button></li>').join("");
-   let currentChapterIndex=0,readerFontSize=18,readerDark=false;
+   let currentChapterIndex=0,readerFontSize=18,readerDark=true;
    const paintReader=()=>{reader.style.setProperty("--reader-font-size",readerFontSize+"px");reader.classList.toggle("reader-night",readerDark);$("#readerTheme").textContent=readerDark?"☀":"☾";};
    const readChapter=async(index)=>{
     if(index<0||index>=chapters.length)return;
