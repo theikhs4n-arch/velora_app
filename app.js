@@ -671,7 +671,9 @@ async function persistCreatorWork(nextStatus){
   $("#creatorStatus").textContent="Belum berhasil disimpan: "+(error.message||"Periksa pengaturan basis data.");
  }finally{button.disabled=false;}
 }
-$("#creatorForm").addEventListener("submit",e=>{e.preventDefault();const action=e.submitter?.id==="submitWorkBtn"?"published":"draft";persistCreatorWork(action);});
+$("#saveDraftBtn").addEventListener("click",()=>{$("#creatorForm").dataset.submitAction="draft";});
+$("#submitWorkBtn").addEventListener("click",()=>{$("#creatorForm").dataset.submitAction="published";});
+$("#creatorForm").addEventListener("submit",e=>{e.preventDefault();const action=e.submitter?.id==="submitWorkBtn"||e.currentTarget.dataset.submitAction==="published"?"published":"draft";e.currentTarget.dataset.submitAction="";persistCreatorWork(action);});
 $("#draftList").addEventListener("click",async e=>{
  const preview=e.target.closest("[data-preview-work]");
  if(preview){const item=drafts[Number(preview.dataset.previewWork)];if(!item)return;await loadStories();const story=stories.find(w=>w.id===item.cloudId);if(story)showDetail(story);else $("#creatorStatus").textContent="Karya terbit belum ditemukan di katalog.";return;}
@@ -680,8 +682,9 @@ $("#draftList").addEventListener("click",async e=>{
   editingDraftIndex=Number(edit.dataset.editDraft);const d=drafts[editingDraftIndex];
   workType.value=d.type||"novel";resetComicPages(d.comicPages||[]);$("#workTitle").value=d.title||"";$("#workGenre").value=d.genre||"";$("#workSynopsis").value=d.synopsis||"";chapterDrafts=Array.isArray(d.chapters)&&d.chapters.length?d.chapters.map(ch=>({title:ch.title||"",body:ch.body||""})):[{title:"Bab 1",body:d.body||""}];renderChapters();$("#workCover").value="";
   updateCreatorType();$("#saveDraftBtn").textContent="Perbarui Draf";$("#cancelEditDraft").hidden=false;
-  $("#creatorStatus").textContent="Kamu sedang mengedit karya. Simpan perubahan atau terbitkan langsung tanpa persetujuan admin.";
-  $("#creatorStudio").scrollIntoView({behavior:"smooth",block:"start"});$("#workTitle").focus();return;
+  $("#creatorStatus").textContent="Draf dibuka. Lanjutkan menulis, lalu simpan perubahan atau terbitkan karya.";
+  $("#creatorStudio").showCreatorView?.("write");
+  requestAnimationFrame(()=>{$("#creatorForm").scrollIntoView({behavior:"smooth",block:"start"});$("#workTitle").focus({preventScroll:true});});return;
  }
  const del=e.target.closest("[data-delete-draft]");if(!del)return;
  const index=Number(del.dataset.deleteDraft),item=drafts[index];drafts.splice(index,1);
