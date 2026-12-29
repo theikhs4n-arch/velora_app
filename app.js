@@ -483,7 +483,12 @@ $("#signOut").addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
   $("#authStatus").textContent = error ? error.message : "Kamu sudah keluar.";
   await refreshSession();
-  if (!session) { $("#auth").hidden = false; document.body.classList.add("logged-out"); $("#appShell").hidden = true; }
+  if (!session) {
+    $("#auth").hidden = true;
+    document.body.classList.remove("logged-out");
+    $("#appShell").hidden = false;
+    toast("Kamu sudah keluar. VELORA tetap bisa dijelajahi sebagai tamu.");
+  }
 });
 
 document.addEventListener("click", (event) => {
