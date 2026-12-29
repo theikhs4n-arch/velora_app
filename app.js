@@ -224,8 +224,14 @@ async function loadUserProfile(){
  $("#profileEmail").textContent=session.user.email||"Akun Google";
  $("#profileSince").textContent="Bergabung "+new Date(session.user.created_at||Date.now()).toLocaleDateString("id-ID");
  const meta=session.user.user_metadata||{};
- const {error:ensureError}=await supabase.from("profiles").upsert({id:session.user.id,display_name:meta.full_name||meta.name||null,avatar_url:meta.avatar_url||meta.picture||null},{onConflict:"id"});
- if(ensureError){$("#userProfileStatus").textContent="Data anggota belum dapat disiapkan: "+ensureError.message;return;}
+ // Only create the profile row when it does not exist. Never overwrite a user's
+ // saved display_name with the Google account name during profile reload.
+ const {data:existingProfile,error:lookupError}=await supabase.from("profiles").select("id").eq("id",session.user.id).maybeSingle();
+ if(lookupError){$("#userProfileStatus").textContent="Data anggota belum dapat diperiksa: "+lookupError.message;return;}
+ if(!existingProfile){
+  const {error:ensureError}=await supabase.from("profiles").insert({id:session.user.id,display_name:meta.full_name||meta.name||null,avatar_url:meta.avatar_url||meta.picture||null});
+  if(ensureError){$("#userProfileStatus").textContent="Data anggota belum dapat disiapkan: "+ensureError.message;return;}
+ }
  const {data,error}=await supabase.from("profiles").select("display_name,username,bio,avatar_url,created_at").eq("id",session.user.id).maybeSingle();
  if(error){$("#userProfileStatus").textContent="Profil belum dapat dimuat: "+error.message;return;}
  const displayName=data?.display_name||meta.full_name||meta.name||"";
