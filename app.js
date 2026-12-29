@@ -234,6 +234,7 @@ async function loadUserProfile(){
  $("#profileBio").value=data?.bio||"";
  $("#accountHubName").textContent=displayName||"Pengguna VELORA";$("#accountHubEmail").textContent=data?.username?"@"+data.username:(session.user.email||"Anggota VELORA");$("#accountHubAvatar").textContent=((displayName||"V").trim()[0]||"V").toUpperCase();
  $("#profileAvatar").textContent=((displayName||"V").trim()[0]||"V").toUpperCase();
+ $("#savedProfileAvatar").textContent=((displayName||"V").trim()[0]||"V").toUpperCase();
  const saved=!!(data?.display_name);
  const summary=$("#profileSavedSummary"),form=$("#userProfileForm");
  if(summary){summary.hidden=!saved;$("#savedProfileName").textContent=displayName||"Pengguna VELORA";$("#savedProfileUsername").textContent=data?.username?"@"+data.username:"Nama pengguna belum diatur";$("#savedProfileBio").textContent=data?.bio||"Belum ada deskripsi.";}
