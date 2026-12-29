@@ -1407,10 +1407,10 @@ body:not(.creator-mode){
  display:flex!important;justify-content:center;align-items:center;gap:10px!important;
 }
 .hero-dots button{
- width:10px;height:10px;padding:0;border:0;border-radius:50%;
- background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(255,255,255,.25);
+ width:5px;height:5px;padding:0;border:0;border-radius:50%;
+ background:rgba(255,255,255,.48);box-shadow:none;transition:width .22s ease,background .22s ease,opacity .22s ease;
 }
-.hero-dots button.active{width:18px;border-radius:12px;background:#d98cff;box-shadow:0 0 12px #c85cff}
+.hero-dots button.active{width:12px;height:4px;border-radius:8px;background:#d7b4f2;box-shadow:0 0 6px rgba(200,140,255,.35);}
 .quick-menu{
  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
  gap:14px!important;padding:25px 2px 12px!important;
