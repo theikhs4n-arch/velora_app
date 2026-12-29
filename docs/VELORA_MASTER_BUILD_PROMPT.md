@@ -134,3 +134,31 @@ Develop VELORA into a production-minded, Android-first PWA for serialized comics
 - Creator Studio has a Video work type, but video publication is explicitly blocked in app.js because upload and playback are not implemented.
 - Existing schema path was not confirmed during this audit; do not guess migration/table definitions.
 - Cloudflare Stream integration cannot be completed until an owner-controlled Cloudflare account and secrets are configured, and the actual Supabase schema/Edge Function deployment path is verified.
+
+
+## Product expansion — approved development direction (2026-12-29)
+
+Adopt these ideas as the product direction while preserving all confirmed brand and navigation decisions:
+
+1. **VELORA Discovery Engine** — rank published works using reading progress, saved works, followed creators, genre affinity, freshness, and available engagement signals. Start with explainable heuristics; do not describe it as AI/ML until an actual trained or hosted model exists.
+2. **Creator Pages** — strengthen creator identity, portfolio, follower relationship, release schedule, and creator discovery.
+3. **Chapter/Episode Reactions** — attach reactions to a chapter or episode so creators can understand audience response at story milestones.
+4. **Creator Analytics** — instrument unique readers, returning readers, chapter completion, reading duration where appropriate, follows, likes, comments, and episode engagement. Do not mislabel progress-row counts as unique readers or completion.
+5. **Reading Journey** — optional reading goals, milestones, and ethical rewards. Avoid coercive streak mechanics or spam notifications.
+6. **Smart Collections** — user-defined shelves such as Sedang Dibaca, Favorit, Selesai, and Ingin Dibaca.
+7. **Serial Release Calendar** — creator-managed release schedules with timezone-aware reminders and clear schedule changes.
+8. **VELORA Originals** — an editorial curation and promotion program. It must not block ordinary creators from direct publishing.
+
+## Execution guardrails
+- Implement only what can be supported by the verified current schema and secure backend.
+- If a feature requires a new table, RPC, trigger, Edge Function, webhook, provider credential, or admin workflow, inspect the existing schema and deployment path first. Do not invent table structures or claim an integration is live.
+- New migrations must be additive, versioned, reviewed against current policies, and accompanied by RLS and rollback considerations.
+- Never weaken RLS to make a frontend control work.
+- Preserve guest browsing; login is required only for account-bound actions.
+- Google sign-in must be initiated through Supabase Auth SDK with the exact configured redirect URL. Do not hard-code an OAuth authorize URL or public API key into inline HTML.
+- Auth state callbacks must not perform nested Supabase network calls while the auth callback lock is held; defer follow-up data loading.
+- Offline caching must be limited to static same-origin app-shell assets. Never cache authentication, user-specific REST responses, or private storage responses.
+- Keep the app installable and Android-friendly; use standalone display rather than fullscreen unless a tested product requirement justifies fullscreen.
+
+## Current branch implementation note
+The branch `feat/velora-foundation-hardening` contains a first hardening increment: Google login entry repair, SDK-based OAuth, deferred auth side effects, guest browsing after logout, richer heuristic discovery signals, versioned static app-shell caching, and Android standalone PWA display. These changes require deployment and end-to-end verification before they can be considered complete.
