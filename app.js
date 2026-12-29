@@ -891,7 +891,7 @@ $("#accountHub").addEventListener("click",async event=>{
  const action=event.target.closest("[data-account-action]")?.dataset.accountAction;
  if(!action)return;
  if(action==="profile"){$("#accountHub").hidden=true;$("#accountProfileEditor").hidden=false;if(session)await loadUserProfile();return;}
- if(action==="notifications"){if(session)$("#notificationBtn").click();else openAuth();return;}
+ if(action==="help"){$("#accountHub").hidden=true;$("#accountProfileEditor").hidden=true;$("#accountHelpCenter").hidden=false;return;}
  if(action==="settings"){toast("Pengaturan akun sedang disiapkan.");return;}
  $("#userProfile").hidden=true;$("#creatorStudio").hidden=false;
  document.body.classList.remove("standalone-mode");document.body.classList.add("creator-mode");
@@ -901,7 +901,8 @@ $("#accountHub").addEventListener("click",async event=>{
  $("#creatorStudio").showCreatorView?.(action==="monetization"?"monetization":"dashboard");
  window.scrollTo({top:0,behavior:"smooth"});
 });
-$("#accountProfileBack").addEventListener("click",()=>{$("#accountProfileEditor").hidden=true;$("#accountHub").hidden=false;});
+$("#accountProfileBack").addEventListener("click",()=>{$("#accountProfileEditor").hidden=true;$("#accountHelpCenter").hidden=true;$("#accountHub").hidden=false;});
+$("#accountHelpBack").addEventListener("click",()=>{$("#accountHelpCenter").hidden=true;$("#accountHub").hidden=false;});
 $("#accountHubSignOut").addEventListener("click",()=>$("#signOut").click());
 document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListener("click", async () => {
  const tab=button.dataset.tab;
@@ -916,7 +917,7 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
  if(tab==="account"){
   openStandalonePage("account","Akun Saya");
   $("#userProfile").hidden=false;
-  $("#accountHub").hidden=false;$("#accountProfileEditor").hidden=true;
+  $("#accountHub").hidden=false;$("#accountProfileEditor").hidden=true;$("#accountHelpCenter").hidden=true;
   if(session){
    $("#userProfileStatus").textContent="Memuat profil...";
    await loadUserProfile();
