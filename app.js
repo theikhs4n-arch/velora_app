@@ -666,6 +666,7 @@ async function persistCreatorWork(nextStatus){
   saveDrafts();$("#creatorStudio").refreshCreatorMetrics?.();editingDraftIndex=null;$("#creatorForm").reset();chapterDrafts=[{title:"Bab 1",body:""}];renderChapters();resetComicPages();updateCreatorType();
   $("#saveDraftBtn").textContent="Simpan Draf ke Akun";$("#cancelEditDraft").hidden=true;
   $("#creatorStatus").textContent=nextStatus==="published"?"Karya langsung diterbitkan tanpa menunggu persetujuan admin.":"Draf berhasil disimpan ke akun VELORA.";
+  if(nextStatus==="published")$("#creatorStudio").showCreatorView?.("works");
  }catch(error){
   console.error("VELORA creator save:",error);
   $("#creatorStatus").textContent="Belum berhasil disimpan: "+(error.message||"Periksa pengaturan basis data.");
@@ -679,7 +680,7 @@ $("#draftList").addEventListener("click",async e=>{
  if(preview){const item=drafts[Number(preview.dataset.previewWork)];if(!item)return;await loadStories();const story=stories.find(w=>w.id===item.cloudId);if(story)showDetail(story);else $("#creatorStatus").textContent="Karya terbit belum ditemukan di katalog.";return;}
  const edit=e.target.closest("[data-edit-draft]");
  if(edit){
-  editingDraftIndex=Number(edit.dataset.editDraft);const d=drafts[editingDraftIndex];
+  editingDraftIndex=Number(edit.dataset.editDraft);const d=drafts[editingDraftIndex];if(!d)return;
   workType.value=d.type||"novel";resetComicPages(d.comicPages||[]);$("#workTitle").value=d.title||"";$("#workGenre").value=d.genre||"";$("#workSynopsis").value=d.synopsis||"";chapterDrafts=Array.isArray(d.chapters)&&d.chapters.length?d.chapters.map(ch=>({title:ch.title||"",body:ch.body||""})):[{title:"Bab 1",body:d.body||""}];renderChapters();$("#workCover").value="";
   updateCreatorType();$("#saveDraftBtn").textContent="Perbarui Draf";$("#cancelEditDraft").hidden=false;
   $("#creatorStatus").textContent="Draf dibuka. Lanjutkan menulis, lalu simpan perubahan atau terbitkan karya.";
