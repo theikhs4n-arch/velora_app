@@ -1622,3 +1622,10 @@ body{padding-bottom:84px!important}
 body{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important}
 @media(max-width:380px){.bottom-nav{height:calc(51px + env(safe-area-inset-bottom))!important}.bottom-nav button{height:44px!important}.bottom-nav button small{font-size:8.5px!important}.bottom-nav button .nav-icon svg{width:18px!important;height:18px!important}body{padding-bottom:calc(63px + env(safe-area-inset-bottom))!important}}
 @media(prefers-reduced-motion:reduce){.bottom-nav{transition:none!important}}
+
+
+/* VELORA — compact secondary back actions */
+.creator-back{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:auto!important;min-width:0!important;min-height:34px!important;padding:7px 11px!important;border:1px solid rgba(190,145,218,.24)!important;border-radius:9px!important;background:rgba(35,22,48,.72)!important;color:#e4d6ed!important;font-size:12px!important;line-height:1.2!important;font-weight:600!important;letter-spacing:.05px!important;box-shadow:none!important}
+.creator-back:active{background:rgba(76,43,99,.72)!important}
+#accountProfileBack{margin:0 0 12px!important}
+@media(max-width:680px){.creator-back{min-height:32px!important;padding:6px 10px!important;font-size:11px!important;border-radius:8px!important}}
