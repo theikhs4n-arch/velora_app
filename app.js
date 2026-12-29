@@ -945,6 +945,13 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
  window.scrollTo({top:0,behavior:"smooth"});
 }));
 
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js?v=2", { scope: "./" })
+      .catch(error => console.warn("VELORA offline shell unavailable:", error));
+  }, { once: true });
+}
+
 (async function init() {
   try {
     if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) throw new Error("Konfigurasi Supabase belum lengkap.");
