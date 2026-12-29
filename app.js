@@ -237,6 +237,7 @@ async function loadUserProfile(){
  $("#profileDisplayName").value=data?.display_name||session.user.user_metadata?.full_name||session.user.user_metadata?.name||"";
  $("#profileUsername").value=data?.username||"";
  $("#profileBio").value=data?.bio||"";
+ $("#accountHubName").textContent=data?.display_name||meta.full_name||meta.name||"Pengguna VELORA";$("#accountHubEmail").textContent=session.user.email||"Anggota VELORA";$("#accountHubAvatar").textContent=(($("#accountHubName").textContent||"V").trim()[0]||"V").toUpperCase();
  $("#profileAvatar").textContent=(($("#profileDisplayName").value||"V").trim()[0]||"V").toUpperCase();
 }
 
@@ -886,6 +887,22 @@ $("#pageBack").addEventListener("click",()=>{
  document.querySelectorAll("[data-tab]:not([data-tab=home])").forEach(b=>b.classList.remove("active"));
  window.scrollTo({top:0,behavior:"smooth"});
 });
+$("#accountHub").addEventListener("click",async event=>{
+ const action=event.target.closest("[data-account-action]")?.dataset.accountAction;
+ if(!action)return;
+ if(action==="profile"){$("#accountHub").hidden=true;$("#accountProfileEditor").hidden=false;if(session)await loadUserProfile();return;}
+ if(action==="notifications"){if(session)$("#notificationBtn").click();else openAuth();return;}
+ if(action==="settings"){toast("Pengaturan akun sedang disiapkan.");return;}
+ $("#userProfile").hidden=true;$("#creatorStudio").hidden=false;
+ document.body.classList.remove("standalone-mode");document.body.classList.add("creator-mode");
+ delete document.body.dataset.page;$("#pageTopline").hidden=true;renderDrafts();
+ if(session){await loadCreatorWorks();await loadCreatorProfile();$("#creatorStudio").refreshCreatorMetrics?.();}
+ else {const note=$("#creatorStatus");if(note)note.textContent="Mode tamu: masuk untuk menyimpan dan menerbitkan karya.";}
+ $("#creatorStudio").showCreatorView?.(action==="monetization"?"monetization":"dashboard");
+ window.scrollTo({top:0,behavior:"smooth"});
+});
+$("#accountProfileBack").addEventListener("click",()=>{$("#accountProfileEditor").hidden=true;$("#accountHub").hidden=false;});
+$("#accountHubSignOut").addEventListener("click",()=>$("#signOut").click());
 document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListener("click", async () => {
  const tab=button.dataset.tab;
  document.querySelectorAll("[data-tab]").forEach(item=>item.classList.toggle("active",item===button));
@@ -897,8 +914,9 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
  document.body.classList.remove("creator-mode");
  $("#userProfile").hidden=true;
  if(tab==="account"){
-  openStandalonePage("account","Profil Saya");
+  openStandalonePage("account","Akun Saya");
   $("#userProfile").hidden=false;
+  $("#accountHub").hidden=false;$("#accountProfileEditor").hidden=true;
   if(session){
    $("#userProfileStatus").textContent="Memuat profil...";
    await loadUserProfile();
