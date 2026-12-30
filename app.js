@@ -1082,15 +1082,18 @@ $("#pageBack").addEventListener("click",()=>{
  window.scrollTo({top:0,behavior:"smooth"});
 });
 $("#accountHub").addEventListener("click",async event=>{
- const action=event.target.closest("[data-account-action]")?.dataset.accountAction;
+ const actionButton=event.target.closest("[data-account-action]");
+ const action=actionButton?.dataset.accountAction;
  if(!action)return;
  if(action==="profile"){$("#accountHub").hidden=true;$("#accountProfileEditor").hidden=false;if(session)await loadUserProfile();return;}
  if(action==="help"){$("#accountHub").hidden=true;$("#accountProfileEditor").hidden=true;$("#accountHelpCenter").hidden=false;return;}
  if(action==="settings"){toast("Pengaturan akun sedang disiapkan.");return;}
+ if(action==="collection"){document.querySelector('[data-tab="library"]')?.click();return;}
+ if(action==="reading"){document.querySelector('[data-tab="home"]')?.click();setTimeout(()=>document.querySelector("#continueSection")?.scrollIntoView({behavior:"smooth",block:"start"}),80);return;}
  $("#userProfile").hidden=true;$("#creatorStudio").hidden=false;
  document.body.classList.remove("standalone-mode");document.body.classList.add("creator-mode");
  delete document.body.dataset.page;$("#pageTopline").hidden=true;renderDrafts();
- const destination=action==="monetization"?"monetization":"dashboard";
+ const destination=actionButton?.dataset.creatorDestination||(action==="monetization"?"monetization":"dashboard");
  $("#creatorStudio").showCreatorView?.(destination);
  window.scrollTo({top:0,behavior:"instant"});
  if(session){
