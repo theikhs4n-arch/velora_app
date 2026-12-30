@@ -390,8 +390,21 @@ async function showDetail(story) {
    toc.innerHTML=chapters.map((ch,i)=>'<li><button type="button" data-read-chapter="'+i+'">'+esc(ch.title||("Bab "+ch.chapter_number))+'</button></li>').join("");
    let currentChapterIndex=0,readerFontSize=18,readerDark=true;
    const paintReader=()=>{reader.style.setProperty("--reader-font-size",readerFontSize+"px");reader.classList.toggle("reader-night",readerDark);$("#readerTheme").textContent=readerDark?"☀":"☾";};
-   const readChapter=async(index)=>{
+   let progressSaveTimer=null;
+   let restoringReadPosition=false;
+   const saveReadPosition=()=>{
+    if(!session||!supabase||!chapters[currentChapterIndex])return;
+    clearTimeout(progressSaveTimer);
+    progressSaveTimer=setTimeout(async()=>{
+     const ch=chapters[currentChapterIndex];
+     const position=Math.max(0,Math.round(window.scrollY||document.documentElement.scrollTop||0));
+     const {error}=await supabase.from("reading_progress").upsert({user_id:session.user.id,work_id:story.id,chapter_id:ch.id,position,updated_at:new Date().toISOString()},{onConflict:"user_id,work_id"});
+     if(error)console.warn("Posisi baca belum tersimpan:",error.message);
+    },700);
+   };
+   const readChapter=async(index,restorePosition=null)=>{
     if(index<0||index>=chapters.length)return;
+    clearTimeout(progressSaveTimer);
     currentChapterIndex=index;const ch=chapters[index];
     const paragraphs=String(ch.body||"").replace(/\r\n?/g,"\n").trim().split(/\n\s*\n+/).map(part=>part.replace(/\n+/g," ").trim()).filter(Boolean);reader.innerHTML='<section class="reading-chapter"><div class="reading-chapter-heading"><span class="reading-kicker">BAB '+esc(ch.chapter_number)+'</span><h3>'+esc(ch.title||("Bab "+ch.chapter_number))+'</h3><div class="reading-ornament">✦</div></div><div class="reading-prose">'+paragraphs.map(part=>'<p>'+esc(part)+'</p>').join("")+'</div></section>';
     toc.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===index));
@@ -400,14 +413,24 @@ async function showDetail(story) {
     $("#readerProgressFill").style.width=((index+1)/chapters.length*100)+"%";
     $("#readerPrev").disabled=index===0;$("#readerNext").disabled=index===chapters.length-1;
     paintReader();
-    if(session){const {error}=await supabase.from("reading_progress").upsert({user_id:session.user.id,work_id:story.id,chapter_id:ch.id,position:0,updated_at:new Date().toISOString()},{onConflict:"user_id,work_id"});if(error)console.warn("Progress baca tidak tersimpan:",error.message);}
+    if(restorePosition!==null){
+     restoringReadPosition=true;
+     requestAnimationFrame(()=>{window.scrollTo({top:Math.max(0,Number(restorePosition)||0),behavior:"auto"});restoringReadPosition=false;});
+    }else{
+     window.scrollTo({top:Math.max(0,reader.getBoundingClientRect().top+window.scrollY-24),behavior:"auto"});
+    }
+    if(session){const position=restorePosition===null?0:Math.max(0,Math.round(Number(restorePosition)||0));const {error}=await supabase.from("reading_progress").upsert({user_id:session.user.id,work_id:story.id,chapter_id:ch.id,position,updated_at:new Date().toISOString()},{onConflict:"user_id,work_id"});if(error)console.warn("Progress baca tidak tersimpan:",error.message);}
    };
    $("#readerSmaller").onclick=()=>{readerFontSize=Math.max(15,readerFontSize-1);paintReader();};
    $("#readerLarger").onclick=()=>{readerFontSize=Math.min(25,readerFontSize+1);paintReader();};
    $("#readerTheme").onclick=()=>{readerDark=!readerDark;paintReader();};
    $("#readerPrev").onclick=()=>readChapter(currentChapterIndex-1);
    $("#readerNext").onclick=()=>readChapter(currentChapterIndex+1);
-   toc.addEventListener("click",e=>{const b=e.target.closest("[data-read-chapter]");if(b)readChapter(Number(b.dataset.readChapter));});let resumeIndex=0;if(session){const {data:progress}=await supabase.from("reading_progress").select("chapter_id").eq("user_id",session.user.id).eq("work_id",story.id).maybeSingle();if(progress?.chapter_id){const found=chapters.findIndex(ch=>ch.id===progress.chapter_id);if(found>=0)resumeIndex=found;}}readChapter(resumeIndex);
+   window.addEventListener("scroll",()=>{if(!restoringReadPosition)saveReadPosition();},{passive:true});
+   toc.addEventListener("click",e=>{const b=e.target.closest("[data-read-chapter]");if(b)readChapter(Number(b.dataset.readChapter));});
+   let resumeIndex=0,resumePosition=0;
+   if(session){const {data:progress}=await supabase.from("reading_progress").select("chapter_id,position").eq("user_id",session.user.id).eq("work_id",story.id).maybeSingle();if(progress?.chapter_id){const found=chapters.findIndex(ch=>ch.id===progress.chapter_id);if(found>=0){resumeIndex=found;resumePosition=Math.max(0,Number(progress.position)||0);}}}
+   await readChapter(resumeIndex,resumePosition);
   }
   const {data:work}=await supabase.from("works").select("creator_id").eq("id",story.id).maybeSingle();
   if(work?.creator_id){
