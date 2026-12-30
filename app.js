@@ -572,7 +572,7 @@ function applyVeloraTheme(theme,save=true){
 }
 function updateThemeStatus(){
  const status=$("#themePickerStatus");
- if(status)status.textContent="Pratinjau: "+VELORA_THEME_NAMES[veloraTheme]+". Tekan Simpan untuk menerapkan pilihan.";
+ if(status)status.textContent="Pratinjau tema: "+VELORA_THEME_NAMES[veloraTheme];
 }
 let themePickerScrollY=0;
 function closeThemePicker(keepPreview=false){
