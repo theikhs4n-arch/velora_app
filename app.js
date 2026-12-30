@@ -399,7 +399,7 @@ async function showDetail(story) {
     $("#readerChapterLabel").textContent="Bab "+(index+1)+" dari "+chapters.length;
     $("#readerProgressFill").style.width=((index+1)/chapters.length*100)+"%";
     $("#readerPrev").disabled=index===0;$("#readerNext").disabled=index===chapters.length-1;
-    paintReader();reader.scrollIntoView({behavior:"smooth",block:"start"});
+    paintReader();
     if(session){const {error}=await supabase.from("reading_progress").upsert({user_id:session.user.id,work_id:story.id,chapter_id:ch.id,position:0,updated_at:new Date().toISOString()},{onConflict:"user_id,work_id"});if(error)console.warn("Progress baca tidak tersimpan:",error.message);}
    };
    $("#readerSmaller").onclick=()=>{readerFontSize=Math.max(15,readerFontSize-1);paintReader();};
