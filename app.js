@@ -141,7 +141,30 @@ function buildFeaturedCarousel(){
  dots.onclick=e=>{const dot=e.target.closest("[data-slide-to]");if(dot)goTo(Number(dot.dataset.slideTo));};
  const stop=()=>{if(timer){clearInterval(timer);timer=null;}};
  const startAuto=()=>{stop();if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)timer=setInterval(()=>goTo(current+1),5600);};
- track.addEventListener("touchstart",stop,{passive:true});track.addEventListener("touchend",()=>{stop();startAuto();},{passive:true});
+ let pointerStartX=0,pointerStartScroll=0,pointerActive=false,pointerMoved=false;
+ track.style.touchAction="pan-y";
+ track.addEventListener("pointerdown",event=>{
+  if(event.pointerType==="mouse"&&event.button!==0)return;
+  stop();pointerActive=true;pointerMoved=false;pointerStartX=event.clientX;pointerStartScroll=track.scrollLeft;
+  if(event.pointerType==="mouse")track.classList.add("is-dragging");
+ },{passive:true});
+ track.addEventListener("pointermove",event=>{
+  if(!pointerActive)return;
+  const delta=event.clientX-pointerStartX;
+  if(Math.abs(delta)>5)pointerMoved=true;
+  if(pointerMoved){track.scrollLeft=pointerStartScroll-delta;if(event.pointerType==="mouse")event.preventDefault();}
+ },{passive:false});
+ const finishPointer=()=>{
+  if(!pointerActive)return;pointerActive=false;track.classList.remove("is-dragging");
+  if(pointerMoved){
+   const nearest=Math.round(track.scrollLeft/width());
+   if(nearest>=count)jumpFirst();else setActive(nearest);
+  }
+  startAuto();
+ };
+ track.addEventListener("pointerup",finishPointer,{passive:true});
+ track.addEventListener("pointercancel",finishPointer,{passive:true});
+ track.addEventListener("lostpointercapture",finishPointer,{passive:true});
  track.addEventListener("mouseenter",stop);track.addEventListener("mouseleave",startAuto);
  track.addEventListener("focusin",stop);track.addEventListener("focusout",startAuto);startAuto();
 }
