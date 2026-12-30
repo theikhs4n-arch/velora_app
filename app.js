@@ -282,8 +282,8 @@ async function loadUserProfile(){
 function applySession(currentSession) {
   const previousUserId = session?.user?.id || null;
   session = currentSession || null;
-  $("#accountBtn").setAttribute("aria-label",session ? "Profil akun" : "Masuk ke akun");
-  $("#accountBtn").title=session ? "Profil akun" : "Masuk ke akun";
+  $("#themeBtn").setAttribute("aria-label","Pilih tema");
+  $("#themeBtn").title="Tema tampilan";
   document.body.classList.remove("logged-out");
   $("#appShell").hidden = false;
   $("#auth").hidden = true;
@@ -530,11 +530,37 @@ $("#editSavedProfile")?.addEventListener("click",()=>{
 });
 $("#profileSignOut").addEventListener("click",()=>$("#signOut").click());
 
-$("#accountBtn").addEventListener("click", (event) => {
- event.preventDefault();
- if(!session){openAuth();return;}
- document.querySelector('[data-tab="account"]')?.click();
+const VELORA_THEMES=["gold","ruby","violet","amber","ocean"];
+function applyVeloraTheme(theme,save=true){
+ const selected=VELORA_THEMES.includes(theme)?theme:"violet";
+ document.documentElement.dataset.veloraTheme=selected;
+ document.body.dataset.veloraTheme=selected;
+ document.querySelectorAll("[data-theme-choice]").forEach(button=>{
+  const active=button.dataset.themeChoice===selected;
+  button.classList.toggle("selected",active);
+  button.setAttribute("aria-pressed",String(active));
+ });
+ if(save){try{localStorage.setItem("velora_theme",selected);}catch{}}
+ const status=$("#themePickerStatus");
+ if(status)status.textContent="Tema "+({gold:"Royal Gold",ruby:"Ruby Romance",violet:"Royal Violet",amber:"Sunset Amber",ocean:"Ocean Blue"}[selected])+" diterapkan.";
+}
+try{applyVeloraTheme(localStorage.getItem("velora_theme")||"violet",false);}catch{applyVeloraTheme("violet",false);}
+function closeThemePicker(){
+ $("#themePicker").hidden=true;$("#themePickerBackdrop").hidden=true;
+ $("#themeBtn").setAttribute("aria-expanded","false");
+}
+$("#themeBtn").addEventListener("click",()=>{
+ const panel=$("#themePicker"),open=panel.hidden;
+ panel.hidden=!open;$("#themePickerBackdrop").hidden=!open;
+ $("#themeBtn").setAttribute("aria-expanded",String(open));
 });
+$("#closeThemePicker").addEventListener("click",closeThemePicker);
+$("#themePickerBackdrop").addEventListener("click",closeThemePicker);
+$("#themePicker").addEventListener("click",event=>{
+ const option=event.target.closest("[data-theme-choice]");
+ if(option)applyVeloraTheme(option.dataset.themeChoice,true);
+});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("#themePicker").hidden)closeThemePicker();});
 $("#closeAuth").addEventListener("click", closeAuth);
 $("#googleLogin").addEventListener("click", async () => {
   if (!supabase) {
@@ -1129,8 +1155,8 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   } catch (error) {
     console.error("VELORA init:", error);
     $("#status").textContent = "Mode pratinjau: " + (error.message || "konfigurasi belum siap");
-    $("#accountBtn").setAttribute("aria-label","Masuk ke akun");
-    $("#accountBtn").title="Masuk ke akun";
+    $("#themeBtn").setAttribute("aria-label","Masuk ke akun");
+    $("#themeBtn").title="Masuk ke akun";
     document.body.classList.remove("logged-out");
     $("#appShell").hidden = false;
     $("#auth").hidden = true;
