@@ -1088,7 +1088,7 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
 /* Bottom navigation remains visible while the user scrolls. */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js?v=4", { scope: "./" })
+    navigator.serviceWorker.register("./sw.js?v=5", { scope: "./" })
       .catch(error => console.warn("VELORA offline shell unavailable:", error));
   }, { once: true });
 }
@@ -1096,8 +1096,20 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 (async function init() {
   try {
     if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) throw new Error("Konfigurasi Supabase belum lengkap.");
-    supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-    supabase.auth.onAuthStateChange((_event, currentSession) => applySession(currentSession));
+    supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+        flowType: "pkce",
+        storage: window.localStorage
+      }
+    });
+    supabase.auth.onAuthStateChange((event, currentSession) => {
+      if (["INITIAL_SESSION", "SIGNED_IN", "SIGNED_OUT", "TOKEN_REFRESHED", "USER_UPDATED"].includes(event)) {
+        applySession(currentSession);
+      }
+    });
     await refreshSession();
   } catch (error) {
     console.error("VELORA init:", error);
