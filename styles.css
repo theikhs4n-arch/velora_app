@@ -1822,3 +1822,28 @@ body.theme-dialog-open{position:fixed!important;inset-inline:0!important;width:1
 .theme-picker .theme-options{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;padding:12px 20px 8px!important}
 .theme-picker .theme-picker-status{flex:0 0 auto!important;margin:0 20px!important;padding:10px 0!important}
 .theme-picker .theme-picker-actions{position:sticky!important;bottom:0!important;flex:0 0 auto!important;margin:0!important;padding:12px 20px 18px!important}
+
+/* Refined theme dialog controls and preview label */
+.theme-picker-head .theme-picker-close{
+ display:grid!important;
+ place-items:center!important;
+ padding:0!important;
+ line-height:1!important;
+ text-align:center!important;
+ font-family:Arial,sans-serif!important;
+ font-size:25px!important;
+ font-weight:400!important;
+}
+.theme-picker .theme-picker-status{
+ display:block!important;
+ margin:2px 20px 0!important;
+ padding:4px 0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ color:var(--muted,#aaa)!important;
+ font-size:11px!important;
+ line-height:1.45!important;
+ letter-spacing:.1px!important;
+}
