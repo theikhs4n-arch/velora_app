@@ -586,15 +586,20 @@ $("#themeBtn").addEventListener("click",()=>{
  panel.hidden=!open;$("#themePickerBackdrop").hidden=!open;
  $("#themeBtn").setAttribute("aria-expanded",String(open));
 });
-$("#closeThemePicker").addEventListener("click",closeThemePicker);
-$("#themePickerBackdrop").addEventListener("click",closeThemePicker);
+$("#closeThemePicker").addEventListener("click",()=>closeThemePicker(false));
+ $("#saveThemeChoice").addEventListener("click",()=>{
+  applyVeloraTheme(veloraTheme,true);applyVeloraMode(veloraMode,true);
+  const status=$("#themePickerStatus");if(status)status.textContent="Tema "+VELORA_THEME_NAMES[veloraTheme]+" berhasil disimpan.";
+  closeThemePicker(true);
+ });
+$("#themePickerBackdrop").addEventListener("click",()=>closeThemePicker(false));
 $("#themePicker").addEventListener("click",event=>{
  const option=event.target.closest("[data-theme-choice]");
  const mode=event.target.closest("[data-theme-mode]");
- if(option)applyVeloraTheme(option.dataset.themeChoice,true);
- if(mode)applyVeloraMode(mode.dataset.themeMode,true);
+ if(option)applyVeloraTheme(option.dataset.themeChoice,false);
+ if(mode)applyVeloraMode(mode.dataset.themeMode,false);
 });
-document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("#themePicker").hidden)closeThemePicker();});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("#themePicker").hidden)closeThemePicker(false);});
 $("#closeAuth").addEventListener("click", closeAuth);
 $("#googleLogin").addEventListener("click", async () => {
   if (!supabase) {
