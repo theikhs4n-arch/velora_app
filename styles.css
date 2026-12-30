@@ -2179,3 +2179,24 @@ body.theme-dialog-open{position:fixed!important;inset-inline:0!important;width:1
 #accountHub .creator-menu-panel .account-menu-copy small{font-size:11px!important;line-height:1.4!important;color:#cbbbd7!important}
 #accountHub .creator-menu-panel .account-menu-arrow{position:static!important;margin-left:auto!important;color:#e2c9f0!important;font-size:23px!important}
 #accountHub .creator-menu-panel button:active{background:rgba(145,91,174,.13)!important}
+
+/* VELORA v105 final override — compact dropdown button on narrow screens */
+.reader-toolbar{min-width:0;flex-wrap:wrap;align-items:center}
+.reader-tools{display:flex;align-items:center;gap:7px;min-width:0;max-width:100%;flex-wrap:nowrap}
+.reader-tools select#readerSpacing{
+ width:40px;min-width:40px;max-width:40px;height:40px;min-height:40px;
+ padding:0;border-radius:11px;text-indent:-999px;overflow:hidden;
+ appearance:none;-webkit-appearance:none;background-color:#251a33;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23f2e9f7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:center;color:#f2e9f7;font-size:0;flex:0 0 40px;
+}
+.reader-tools select#readerSpacing option{font-size:13px;color:#f2e9f7;background:#251a33}
+.reader-tools select#readerSpacing:focus-visible{outline:2px solid #c5a9d8;outline-offset:3px}
+#storyReading,#comicReaderPanel{scroll-margin-top:18px}
+@media(max-width:420px){
+ .reader-toolbar{gap:8px}
+ .reader-toolbar-label{flex:1 1 auto}
+ .reader-tools{gap:5px}
+ .reader-tools button,.reader-tools select#readerSpacing{width:36px;height:36px;min-width:36px;min-height:36px;flex-basis:36px}
+ .reader-tools select#readerSpacing{max-width:36px}
+}
