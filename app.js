@@ -15,6 +15,8 @@ let supabase;
 let stories = [];
 let activeKind="all";
 let session = null;
+let currentProfileAvatarUrl = null;
+let pendingProfilePhoto = null;
 let recommendationRun=0;
 let activeReaderScrollHandler=null;
 const DRAFTS_KEY='velora_creator_drafts_v1';
@@ -292,6 +294,12 @@ async function loadUserProfile(){
  const {data,error}=await supabase.from("profiles").select("display_name,username,bio,avatar_url,created_at").eq("id",session.user.id).maybeSingle();
  if(error){$("#userProfileStatus").textContent="Profil belum dapat dimuat: "+error.message;return;}
  const displayName=data?.display_name||meta.full_name||meta.name||"";
+ currentProfileAvatarUrl=data?.avatar_url||meta.avatar_url||meta.picture||null;
+ const setAvatar=(el,url,initial)=>{if(!el)return;el.textContent="";if(url){const img=document.createElement("img");img.src=url;img.alt="Foto profil";img.loading="lazy";el.appendChild(img);}else el.textContent=initial;};
+ const initial=((displayName||"V").trim()[0]||"V").toUpperCase();
+ setAvatar($("#accountHubAvatar"),currentProfileAvatarUrl,initial);setAvatar($("#profileAvatar"),currentProfileAvatarUrl,initial);setAvatar($("#savedProfileAvatar"),currentProfileAvatarUrl,initial);setAvatar($("#profilePhotoPreview"),currentProfileAvatarUrl,initial);
+ pendingProfilePhoto=null;const photoInput=$("#profilePhotoFile");if(photoInput)photoInput.value="";
+
  $("#profileDisplayName").value=displayName;
  $("#profileUsername").value=data?.username||"";
  $("#profileBio").value=data?.bio||"";
@@ -536,7 +544,9 @@ $("#userProfileForm").addEventListener("submit",async(e)=>{
  if(!display_name){$("#userProfileStatus").textContent="Nama tampilan wajib diisi.";return;}
  const btn=$("#saveUserProfile");btn.disabled=true;$("#userProfileStatus").textContent="Menyimpan profil...";
  try{
-  const {data,error}=await supabase.from("profiles").upsert({id:session.user.id,display_name,username:username||null,bio,avatar_url:session.user.user_metadata?.avatar_url||session.user.user_metadata?.picture||null},{onConflict:"id"}).select("id,display_name,username,bio").single();
+  let avatar_url=currentProfileAvatarUrl;
+  if(pendingProfilePhoto){const ext=pendingProfilePhoto.name.split(".").pop().toLowerCase();const path=session.user.id+"/profile-"+Date.now()+"."+ext;const {error:uploadError}=await supabase.storage.from("velora-avatars").upload(path,pendingProfilePhoto,{upsert:true,contentType:pendingProfilePhoto.type,cacheControl:"3600"});if(uploadError)throw uploadError;avatar_url=supabase.storage.from("velora-avatars").getPublicUrl(path).data.publicUrl;}
+  const {data,error}=await supabase.from("profiles").upsert({id:session.user.id,display_name,username:username||null,bio,avatar_url},{onConflict:"id"}).select("id,display_name,username,bio").single();
   if(error)throw error;
   if(!data?.display_name)throw new Error("Profil belum terkonfirmasi tersimpan.");
   await loadUserProfile();
