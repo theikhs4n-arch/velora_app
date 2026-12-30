@@ -510,3 +510,40 @@ body[data-velora-theme] :is(.topbar,.bottom-nav,.category-nav){border-color:var(
 body[data-velora-theme] :is(.section-more,.text-cta,.bottom-nav button.active,.hero h1 em,.premium h2 em){color:var(--gold)!important}
 body[data-velora-theme] :is(.primary-cta,.creator-save,.category-nav button.selected){background:linear-gradient(120deg,var(--violet2),var(--violet))!important;border-color:var(--violet)!important;color:#fff!important}
 body[data-velora-theme] :is(.card,.discovery-card,.recommend-card,.premium,.detail,.auth-panel,.library-panel,.creator-studio){border-color:color-mix(in srgb,var(--violet) 35%,var(--line))!important}
+
+/* REAL THEME SURFACES: selected palette tints the entire app immediately */
+body[data-velora-mode="dark"][data-velora-theme]{
+ --bg:color-mix(in srgb,var(--violet) 17%,#050505)!important;
+ --surface:color-mix(in srgb,var(--violet) 13%,#101010)!important;
+ --surface2:color-mix(in srgb,var(--violet) 19%,#181818)!important;
+ background:radial-gradient(ellipse at 50% -12%,color-mix(in srgb,var(--violet) 30%,#090909) 0%,color-mix(in srgb,var(--violet) 12%,#080808) 44%,#050505 100%)!important;
+}
+body[data-velora-mode="dark"][data-velora-theme] :is(.topbar,.bottom-nav,.category-nav){
+ background:color-mix(in srgb,var(--violet) 14%,#080808)!important;
+ border-color:color-mix(in srgb,var(--violet) 48%,#292929)!important;
+}
+body[data-velora-mode="dark"][data-velora-theme] :is(.card,.discovery-card,.recommend-card,.premium,.detail,.auth-panel,.library-panel,.creator-studio,.search-box,.quick-menu button){
+ background:linear-gradient(145deg,color-mix(in srgb,var(--violet) 17%,#171717),color-mix(in srgb,var(--violet) 9%,#0b0b0b))!important;
+ border-color:color-mix(in srgb,var(--violet) 48%,#303030)!important;
+}
+body[data-velora-mode="dark"][data-velora-theme] :is(.account-btn,.icon-btn,.notification-btn,.category-nav button){
+ background:color-mix(in srgb,var(--violet) 16%,#151515)!important;
+ border-color:color-mix(in srgb,var(--violet) 52%,#393939)!important;
+}
+body[data-velora-mode="dark"][data-velora-theme] .hero{
+ background-color:color-mix(in srgb,var(--violet) 18%,#090909)!important;
+ border-color:color-mix(in srgb,var(--violet) 65%,#454545)!important;
+}
+body[data-velora-mode="dark"][data-velora-theme] .theme-picker{
+ background:color-mix(in srgb,var(--violet) 10%,#101010)!important;
+ border-color:var(--violet)!important;
+}
+body[data-velora-mode="dark"][data-velora-theme] .theme-option.selected{
+ background:color-mix(in srgb,var(--violet) 24%,#181818)!important;
+ border:2px solid var(--violet)!important;
+ box-shadow:inset 4px 0 var(--violet),0 0 18px color-mix(in srgb,var(--violet) 24%,transparent)!important;
+}
+body[data-velora-mode="dark"][data-velora-theme] .theme-mode-options button.selected{
+ background:color-mix(in srgb,var(--violet) 28%,#181818)!important;
+ border-color:var(--violet)!important;
+}
