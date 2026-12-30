@@ -15,6 +15,7 @@ let supabase;
 let stories = [];
 let activeKind="all";
 let session = null;
+let activeReaderScrollHandler=null;
 const DRAFTS_KEY='velora_creator_drafts_v1';
 let drafts=[];
 let editingDraftIndex=null;
@@ -313,6 +314,7 @@ function closeAuth() {
 }
 let detailReturnPage="home";
 function closeStoryDetail(){
+ if(activeReaderScrollHandler){window.removeEventListener("scroll",activeReaderScrollHandler);activeReaderScrollHandler=null;}
  $("#detail").hidden=true;
  const page=detailReturnPage||"home";
  if(page==="library"){openStandalonePage("library","Koleksi Saya");$("#library").hidden=false;}
@@ -426,7 +428,9 @@ async function showDetail(story) {
    $("#readerTheme").onclick=()=>{readerDark=!readerDark;paintReader();};
    $("#readerPrev").onclick=()=>readChapter(currentChapterIndex-1);
    $("#readerNext").onclick=()=>readChapter(currentChapterIndex+1);
-   window.addEventListener("scroll",()=>{if(!restoringReadPosition)saveReadPosition();},{passive:true});
+   if(activeReaderScrollHandler)window.removeEventListener("scroll",activeReaderScrollHandler);
+   activeReaderScrollHandler=()=>{if(!restoringReadPosition)saveReadPosition();};
+   window.addEventListener("scroll",activeReaderScrollHandler,{passive:true});
    toc.addEventListener("click",e=>{const b=e.target.closest("[data-read-chapter]");if(b)readChapter(Number(b.dataset.readChapter));});
    let resumeIndex=0,resumePosition=0;
    if(session){const {data:progress}=await supabase.from("reading_progress").select("chapter_id,position").eq("user_id",session.user.id).eq("work_id",story.id).maybeSingle();if(progress?.chapter_id){const found=chapters.findIndex(ch=>ch.id===progress.chapter_id);if(found>=0){resumeIndex=found;resumePosition=Math.max(0,Number(progress.position)||0);}}}
