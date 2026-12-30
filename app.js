@@ -15,6 +15,7 @@ let supabase;
 let stories = [];
 let activeKind="all";
 let session = null;
+let recommendationRun=0;
 let activeReaderScrollHandler=null;
 const DRAFTS_KEY='velora_creator_drafts_v1';
 let drafts=[];
@@ -188,40 +189,56 @@ async function loadStories() {
 async function loadRecommendations(){
  const section=$("#recommendSection"),host=$("#recommendGrid");
  if(!section||!host)return;
+ const run=++recommendationRun;
+ const userId=session?.user?.id||null;
  const genreWeights={},creatorWeights={};
  let signals=0;
- if(session&&supabase){
+ if(userId&&supabase){
   try{
    const [reading,saved,follows]=await Promise.all([
-    supabase.from("reading_progress").select("work_id,works(genre,creator_id)").eq("user_id",session.user.id).order("updated_at",{ascending:false}).limit(30),
-    supabase.from("user_library").select("work_id,works(genre,creator_id)").eq("user_id",session.user.id).limit(50),
-    supabase.from("creator_follows").select("creator_id").eq("follower_id",session.user.id).limit(50)
+    supabase.from("reading_progress").select("work_id,works(genre,creator_id)").eq("user_id",userId).order("updated_at",{ascending:false}).limit(30),
+    supabase.from("user_library").select("work_id,works(genre,creator_id)").eq("user_id",userId).limit(50),
+    supabase.from("creator_follows").select("creator_id").eq("follower_id",userId).limit(50)
    ]);
-   const addWorkSignal=(work,multiplier)=>{
+   if(run!==recommendationRun||(session?.user?.id||null)!==userId)return;
+   const addWorkSignal=(relation,multiplier)=>{
+    const work=Array.isArray(relation)?relation[0]:relation;
     if(!work)return;
-    (work.genre||[]).forEach(g=>{const key=String(g).trim().toLowerCase();if(key){genreWeights[key]=(genreWeights[key]||0)+multiplier;signals++;}});
+    (Array.isArray(work.genre)?work.genre:[]).forEach(g=>{
+     const key=String(g||"").trim().toLowerCase();
+     if(key){genreWeights[key]=(genreWeights[key]||0)+multiplier;signals++;}
+    });
     if(work.creator_id){creatorWeights[work.creator_id]=(creatorWeights[work.creator_id]||0)+multiplier*2;signals++;}
    };
-   if(!reading.error)(reading.data||[]).forEach(row=>addWorkSignal(row.works,3));
-   if(!saved.error)(saved.data||[]).forEach(row=>addWorkSignal(row.works,2));
-   if(!follows.error)(follows.data||[]).forEach(row=>{creatorWeights[row.creator_id]=(creatorWeights[row.creator_id]||0)+5;signals++;});
+   if(reading.error)console.warn("VELORA reading signals:",reading.error.message);
+   else (reading.data||[]).forEach(row=>addWorkSignal(row.works,3));
+   if(saved.error)console.warn("VELORA collection signals:",saved.error.message);
+   else (saved.data||[]).forEach(row=>addWorkSignal(row.works,2));
+   if(follows.error)console.warn("VELORA follow signals:",follows.error.message);
+   else (follows.data||[]).forEach(row=>{
+    if(row.creator_id){creatorWeights[row.creator_id]=(creatorWeights[row.creator_id]||0)+5;signals++;}
+   });
   }catch(error){console.warn("VELORA discovery signals:",error);}
  }
+ if(run!==recommendationRun||(session?.user?.id||null)!==userId)return;
+ const now=Date.now();
  const scored=stories.map((work,index)=>{
-  const genreScore=(work.genre||[]).reduce((sum,g)=>sum+(genreWeights[String(g).trim().toLowerCase()]||0),0);
+  const genreScore=(Array.isArray(work.genre)?work.genre:[]).reduce((sum,g)=>sum+(genreWeights[String(g||"").trim().toLowerCase()]||0),0);
   const creatorScore=creatorWeights[work.creator_id]||0;
-  const freshness=work.published_at?Math.max(0,7-Math.floor((Date.now()-new Date(work.published_at).getTime())/86400000)):0;
-  return {...work,_score:genreScore+creatorScore+Math.min(freshness,7)*0.15+(work.likeCount||0)*0.02,_index:index};
+  const published=work.published_at||work.created_at;
+  const ageDays=published?Math.max(0,(now-new Date(published).getTime())/86400000):30;
+  const freshness=Math.max(0,30-Math.min(ageDays,30))/30;
+  const popularity=Math.log1p(Math.max(0,Number(work.likeCount)||0));
+  return {...work,_score:genreScore*2+creatorScore+freshness*1.5+popularity*0.35,_index:index};
  }).sort((a,b)=>b._score-a._score||a._index-b._index);
  if(!scored.length){section.hidden=true;return;}
- const personalized=signals>0&&scored.some(w=>w._score>0);
+ const personalized=signals>0&&scored.some(work=>(work._score-(Math.max(0,30-Math.min(work.published_at?Math.max(0,(now-new Date(work.published_at).getTime())/86400000):30,30))/30*1.5)-Math.log1p(Math.max(0,Number(work.likeCount)||0))*0.35)>0);
  $("#recommendEyebrow").textContent=personalized?"SESUAI MINAT BACA":"PILIHAN VELORA";
  $("#recommendTitle").textContent=personalized?"Mungkin kamu suka":"Cerita untuk dijelajahi";
- $("#recommendDescription").textContent=personalized?"Disusun dari genre yang dibaca, koleksi, kreator yang diikuti, dan kebaruan karya.":"Mulai temukan kisah baru dari kreator VELORA.";
+ $("#recommendDescription").textContent=personalized?"Disusun dari riwayat baca, Koleksi, kreator yang diikuti, dan popularitas cerita.":"Pilihan cerita berdasarkan kebaruan dan respons pembaca VELORA.";
  host.innerHTML=scored.slice(0,12).map(work=>'<article class="recommend-card" data-id="'+esc(work.id)+'" tabindex="0" role="button" aria-label="Buka '+esc(work.title)+'"><img loading="lazy" src="'+esc(cover(work))+'" alt="Sampul '+esc(work.title)+'"><span><small>'+esc((work.genre||[]).slice(0,2).map(genreIndonesia).join(" · ")||"Karya VELORA")+'</small><b>'+esc(work.title)+'</b><em>'+esc(({novel:"Novel",comic:"Komik",video:"Video"}[work.kind]||"Cerita"))+' · Baca sekarang →</em></span></article>').join("");
  section.hidden=false;
 }
-
 async function loadContinueReading(){
  const section=$("#continueSection"),host=$("#continueCard");
  if(!section||!host)return;
