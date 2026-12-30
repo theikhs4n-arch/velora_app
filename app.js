@@ -432,6 +432,7 @@ async function showDetail(story) {
   if(error)host.innerHTML='<p>Halaman komik belum dapat dimuat.</p>';
   else if(!pages?.length)host.innerHTML='<p>Belum ada halaman komik yang diterbitkan.</p>';
   else{$("#comicReaderCount").textContent=pages.length+" halaman";host.innerHTML=pages.map(page=>'<img loading="lazy" src="'+esc(page.image_url)+'" alt="Halaman komik '+page.page_number+'">').join("");}
+  requestAnimationFrame(()=>panel.scrollIntoView({behavior:"smooth",block:"start"}));
  }
  if(story.id&&!String(story.id).startsWith("demo-")&&story.kind==="novel"){
   const {data:chapters,error}=await supabase.from("work_chapters").select("id,chapter_number,title,body").eq("work_id",story.id).eq("status","published").order("chapter_number",{ascending:true});
@@ -486,6 +487,7 @@ async function showDetail(story) {
    let resumeIndex=0,resumePosition=0;
    if(session){const {data:progress}=await supabase.from("reading_progress").select("chapter_id,position").eq("user_id",session.user.id).eq("work_id",story.id).maybeSingle();if(progress?.chapter_id){const found=chapters.findIndex(ch=>ch.id===progress.chapter_id);if(found>=0){resumeIndex=found;resumePosition=Math.max(0,Number(progress.position)||0);}}}
    await readChapter(resumeIndex,resumePosition);
+   requestAnimationFrame(()=>$("#storyReading")?.scrollIntoView({behavior:"smooth",block:"start"}));
   }
   const {data:work}=await supabase.from("works").select("creator_id").eq("id",story.id).maybeSingle();
   if(work?.creator_id){
