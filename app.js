@@ -583,6 +583,21 @@ $("#profileSignOut").addEventListener("click",()=>$("#signOut").click());
 
 const VELORA_THEMES=["gold","ruby","violet","amber","ocean","emerald","rose","platinum","galaxy","mint","mocha","cyber","lavender"];
 const VELORA_THEME_NAMES={gold:"Royal Gold",ruby:"Ruby Romance",violet:"Royal Violet",amber:"Sunset Amber",ocean:"Ocean Blue",emerald:"Emerald Luxury",rose:"Rose Gold",platinum:"Platinum Silver",galaxy:"Midnight Galaxy",mint:"Mint Fresh",mocha:"Mocha Cream",cyber:"Cyber Neon",lavender:"Lavender Dream"};
+const VELORA_THEME_DESCRIPTIONS={
+ gold:"Elegan dan hangat dengan aksen emas klasik.",
+ ruby:"Romantis dan dramatis dengan karakter merah ruby.",
+ violet:"Identitas ungu royal VELORA dengan cahaya lavender.",
+ amber:"Nuansa senja yang hangat dengan aksen tembaga.",
+ ocean:"Biru samudra yang tenang, bersih, dan modern.",
+ emerald:"Hijau zamrud yang mewah dengan sentuhan emas.",
+ rose:"Blush lembut dan rose gold yang anggun.",
+ platinum:"Perak dan grafit untuk tampilan minimal premium.",
+ galaxy:"Indigo kosmik dengan suasana malam misterius.",
+ mint:"Mint segar berpadu ivory yang ringan.",
+ mocha:"Espresso dan karamel untuk suasana hangat klasik.",
+ cyber:"Onyx gelap dengan aksen cyan futuristik.",
+ lavender:"Lavender lembut dan pearl yang romantis."
+};
 let veloraTheme="violet";
 function applyVeloraTheme(theme,save=true){
  veloraTheme=VELORA_THEMES.includes(theme)?theme:"violet";
@@ -597,7 +612,7 @@ function applyVeloraTheme(theme,save=true){
 }
 function updateThemeStatus(){
  const status=$("#themePickerStatus");
- if(status)status.textContent="Pratinjau tema: "+VELORA_THEME_NAMES[veloraTheme];
+ if(status)status.textContent="Pratinjau "+VELORA_THEME_NAMES[veloraTheme]+" — "+VELORA_THEME_DESCRIPTIONS[veloraTheme];
 }
 let themePickerScrollY=0;
 function closeThemePicker(keepPreview=false){
