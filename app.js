@@ -142,17 +142,17 @@ function buildFeaturedCarousel(){
  const stop=()=>{if(timer){clearInterval(timer);timer=null;}};
  const startAuto=()=>{stop();if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)timer=setInterval(()=>goTo(current+1),5600);};
  let pointerStartX=0,pointerStartScroll=0,pointerActive=false,pointerMoved=false;
- track.style.touchAction="pan-y";
+ track.style.touchAction="pan-x pan-y";
  track.addEventListener("pointerdown",event=>{
-  if(event.pointerType==="mouse"&&event.button!==0)return;
+  if(event.pointerType!=="mouse"||event.button!==0)return;
   stop();pointerActive=true;pointerMoved=false;pointerStartX=event.clientX;pointerStartScroll=track.scrollLeft;
-  if(event.pointerType==="mouse")track.classList.add("is-dragging");
+  track.classList.add("is-dragging");
  },{passive:true});
  track.addEventListener("pointermove",event=>{
-  if(!pointerActive)return;
+  if(!pointerActive||event.pointerType!=="mouse")return;
   const delta=event.clientX-pointerStartX;
   if(Math.abs(delta)>5)pointerMoved=true;
-  if(pointerMoved){track.scrollLeft=pointerStartScroll-delta;if(event.pointerType==="mouse")event.preventDefault();}
+  if(pointerMoved){track.scrollLeft=pointerStartScroll-delta;event.preventDefault();}
  },{passive:false});
  const finishPointer=()=>{
   if(!pointerActive)return;pointerActive=false;track.classList.remove("is-dragging");
@@ -165,6 +165,9 @@ function buildFeaturedCarousel(){
  track.addEventListener("pointerup",finishPointer,{passive:true});
  track.addEventListener("pointercancel",finishPointer,{passive:true});
  track.addEventListener("lostpointercapture",finishPointer,{passive:true});
+ track.addEventListener("touchstart",stop,{passive:true});
+ track.addEventListener("touchend",startAuto,{passive:true});
+ track.addEventListener("touchcancel",startAuto,{passive:true});
  track.addEventListener("mouseenter",stop);track.addEventListener("mouseleave",startAuto);
  track.addEventListener("focusin",stop);track.addEventListener("focusout",startAuto);startAuto();
 }
