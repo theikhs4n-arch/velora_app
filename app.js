@@ -366,7 +366,7 @@ async function showDetail(story) {
    <section id="comicReaderPanel" class="comic-reader-panel" hidden><div class="reader-section-heading"><div><span class="eyebrow muted">BACA KOMIK</span><h3>Halaman Komik</h3></div><span id="comicReaderCount"></span></div><div id="comicReaderPages" class="comic-reader-pages"></div></section>
    <section class="toc-panel"><div class="reader-section-heading"><div><span class="eyebrow muted">PERJALANAN CERITA</span><h3>Daftar Isi</h3></div><span class="reader-chapter-count" id="readerChapterCount"></span></div><p id="tocStatus">Memuat daftar bab...</p><ol id="chapterToc"></ol></section>
    <section class="reader-workspace">
-    <div class="reader-toolbar"><span class="reader-toolbar-label">TAMPILAN BACA</span><div class="reader-tools"><button type="button" id="readerSmaller" aria-label="Perkecil teks">A−</button><button type="button" id="readerLarger" aria-label="Perbesar teks">A+</button><button type="button" id="readerTheme" aria-label="Ubah tema baca">☾</button></div></div>
+    <div class="reader-toolbar"><span class="reader-toolbar-label">TAMPILAN BACA</span><div class="reader-tools"><button type="button" id="readerSmaller" aria-label="Perkecil teks">A−</button><button type="button" id="readerLarger" aria-label="Perbesar teks">A+</button><button type="button" id="readerTheme" aria-label="Ubah tema baca">☾</button><select id="readerSpacing" aria-label="Jarak paragraf" title="Jarak paragraf"><option value="1.0">Rapat</option><option value="1.35" selected>Normal</option><option value="1.7">Lapang</option></select></div></div>
     <div class="reader-progress-track"><span id="readerProgressFill"></span></div>
     <div id="storyReading" class="reader-paper"><p>Pilih bab untuk mulai membaca.</p></div>
     <div class="reader-chapter-nav"><button type="button" id="readerPrev" disabled>← Bab sebelumnya</button><span id="readerChapterLabel">Pilih bab</span><button type="button" id="readerNext" disabled>Bab berikutnya →</button></div>
@@ -390,8 +390,9 @@ async function showDetail(story) {
   else{
    status.textContent=chapters.length+" bab tersedia.";
    toc.innerHTML=chapters.map((ch,i)=>'<li><button type="button" data-read-chapter="'+i+'">'+esc(ch.title||("Bab "+ch.chapter_number))+'</button></li>').join("");
-   let currentChapterIndex=0,readerFontSize=18,readerDark=true;
-   const paintReader=()=>{reader.style.setProperty("--reader-font-size",readerFontSize+"px");reader.classList.toggle("reader-night",readerDark);$("#readerTheme").textContent=readerDark?"☀":"☾";};
+   let currentChapterIndex=0,readerFontSize=18,readerDark=true,readerSpacing=1.35;
+   try{const savedSpacing=Number(localStorage.getItem("velora_reader_spacing"));if([1,1.35,1.7].includes(savedSpacing))readerSpacing=savedSpacing;}catch{}
+   const paintReader=()=>{reader.style.setProperty("--reader-font-size",readerFontSize+"px");reader.style.setProperty("--reader-paragraph-gap",readerSpacing+"em");reader.classList.toggle("reader-night",readerDark);$("#readerTheme").textContent=readerDark?"☀":"☾";const spacingControl=$("#readerSpacing");if(spacingControl)spacingControl.value=String(readerSpacing);};
    let progressSaveTimer=null;
    let restoringReadPosition=false;
    const saveReadPosition=()=>{
@@ -426,6 +427,7 @@ async function showDetail(story) {
    $("#readerSmaller").onclick=()=>{readerFontSize=Math.max(15,readerFontSize-1);paintReader();};
    $("#readerLarger").onclick=()=>{readerFontSize=Math.min(25,readerFontSize+1);paintReader();};
    $("#readerTheme").onclick=()=>{readerDark=!readerDark;paintReader();};
+   $("#readerSpacing").onchange=e=>{const value=Number(e.target.value);if(![1,1.35,1.7].includes(value))return;readerSpacing=value;try{localStorage.setItem("velora_reader_spacing",String(value));}catch{}paintReader();};
    $("#readerPrev").onclick=()=>readChapter(currentChapterIndex-1);
    $("#readerNext").onclick=()=>readChapter(currentChapterIndex+1);
    if(activeReaderScrollHandler)window.removeEventListener("scroll",activeReaderScrollHandler);
