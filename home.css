@@ -498,3 +498,15 @@ body[data-velora-theme="mint"][data-velora-mode="dark"],body[data-velora-theme="
 body[data-velora-theme="mocha"][data-velora-mode="dark"],body[data-velora-theme="mocha"][data-velora-mode="light"]{--violet:#bd895e!important;--violet2:#875634!important;--gold:#e4c18d!important;--line:#76543b!important}
 body[data-velora-theme="cyber"][data-velora-mode="dark"],body[data-velora-theme="cyber"][data-velora-mode="light"]{--violet:#00d9e8!important;--violet2:#008ea8!important;--gold:#75f4f2!important;--line:#245064!important}
 body[data-velora-theme="lavender"][data-velora-mode="dark"],body[data-velora-theme="lavender"][data-velora-mode="light"]{--violet:#c3a9e8!important;--violet2:#9572bf!important;--gold:#f0e0c5!important;--line:#725d87!important}
+
+/* Theme picker follows the currently previewed palette while the app updates behind it */
+body[data-velora-theme] .theme-picker{border-color:var(--violet)!important;box-shadow:0 18px 55px color-mix(in srgb,var(--violet) 16%,transparent),0 0 0 1px color-mix(in srgb,var(--violet) 18%,transparent)!important}
+body[data-velora-theme] .theme-picker .eyebrow,body[data-velora-theme] .theme-picker h2{color:var(--gold)!important}
+body[data-velora-theme] .theme-picker .theme-option.selected{background:color-mix(in srgb,var(--violet) 15%,var(--surface,#181818))!important;border:1.5px solid var(--violet)!important;box-shadow:inset 4px 0 var(--violet),0 0 0 1px color-mix(in srgb,var(--violet) 20%,transparent)!important}
+body[data-velora-theme] .theme-picker .theme-mode-options button.selected{background:color-mix(in srgb,var(--violet) 20%,var(--surface,#181818))!important;border-color:var(--violet)!important;color:var(--text,#fff)!important}
+body[data-velora-theme] .theme-picker .theme-picker-status{color:var(--gold)!important}
+body[data-velora-theme] .theme-picker .theme-save-button{background:linear-gradient(120deg,var(--violet2),var(--violet))!important;border-color:var(--violet)!important;color:#fff!important;box-shadow:0 7px 20px color-mix(in srgb,var(--violet) 25%,transparent)!important}
+body[data-velora-theme] :is(.topbar,.bottom-nav,.category-nav){border-color:var(--line)!important}
+body[data-velora-theme] :is(.section-more,.text-cta,.bottom-nav button.active,.hero h1 em,.premium h2 em){color:var(--gold)!important}
+body[data-velora-theme] :is(.primary-cta,.creator-save,.category-nav button.selected){background:linear-gradient(120deg,var(--violet2),var(--violet))!important;border-color:var(--violet)!important;color:#fff!important}
+body[data-velora-theme] :is(.card,.discovery-card,.recommend-card,.premium,.detail,.auth-panel,.library-panel,.creator-studio){border-color:color-mix(in srgb,var(--violet) 35%,var(--line))!important}
