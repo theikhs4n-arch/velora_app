@@ -1672,6 +1672,30 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important}
 .hero-dots button.active{width:5px!important;height:5px!important;min-width:5px!important;min-height:5px!important;border-radius:50%!important;background:#e5c8ff!important;opacity:1!important;box-shadow:0 0 5px rgba(213,170,255,.45)!important;transform:scale(1)!important}
 @media(prefers-reduced-motion:reduce){.hero-track{scroll-behavior:auto!important}.hero-dots button{transition:none!important}}
 
+/* VELORA v105 — compact reader controls and direct reading entry */
+.reader-toolbar{min-width:0;flex-wrap:wrap;align-items:center}
+.reader-tools{display:flex;align-items:center;gap:7px;min-width:0;max-width:100%;flex-wrap:nowrap}
+.reader-tools select#readerSpacing{
+ width:40px;min-width:40px;max-width:40px;height:40px;min-height:40px;
+ padding:0;border-radius:11px;text-indent:-999px;overflow:hidden;
+ appearance:none;-webkit-appearance:none;
+ background-color:#251a33;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23f2e9f7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:center;
+ color:#f2e9f7;font-size:0;flex:0 0 40px;
+}
+.reader-tools select#readerSpacing option{font-size:13px;color:#f2e9f7;background:#251a33}
+.reader-tools select#readerSpacing:focus-visible{outline:2px solid #c5a9d8;outline-offset:3px}
+#storyReading{scroll-margin-top:18px}
+#comicReaderPanel{scroll-margin-top:18px}
+@media(max-width:420px){
+ .reader-toolbar{gap:8px}
+ .reader-toolbar-label{flex:1 1 auto}
+ .reader-tools{gap:5px}
+ .reader-tools button,.reader-tools select#readerSpacing{width:36px;height:36px;min-width:36px;min-height:36px;flex-basis:36px}
+ .reader-tools select#readerSpacing{max-width:36px}
+}
+
 /* Reader paragraph spacing control */
 .reader-tools select#readerSpacing{min-height:34px;max-width:104px;padding:5px 8px;border-radius:10px;border:1px solid rgba(205,183,222,.22);background:#251a33;color:#f2e9f7;font:600 11px inherit;}
 .reader-tools select#readerSpacing:focus-visible{outline:2px solid #c5a9d8;outline-offset:2px;}
