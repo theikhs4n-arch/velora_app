@@ -530,25 +530,57 @@ $("#editSavedProfile")?.addEventListener("click",()=>{
 });
 $("#profileSignOut").addEventListener("click",()=>$("#signOut").click());
 
-const VELORA_THEMES=["gold","ruby","violet","amber","ocean"];
-function applyVeloraTheme(theme,save=true){
- const selected=VELORA_THEMES.includes(theme)?theme:"violet";
- document.documentElement.dataset.veloraTheme=selected;
- document.body.dataset.veloraTheme=selected;
- document.querySelectorAll("[data-theme-choice]").forEach(button=>{
-  const active=button.dataset.themeChoice===selected;
-  button.classList.toggle("selected",active);
-  button.setAttribute("aria-pressed",String(active));
- });
- if(save){try{localStorage.setItem("velora_theme",selected);}catch{}}
- const status=$("#themePickerStatus");
- if(status)status.textContent="Tema "+({gold:"Royal Gold",ruby:"Ruby Romance",violet:"Royal Violet",amber:"Sunset Amber",ocean:"Ocean Blue"}[selected])+" diterapkan.";
+const VELORA_THEMES=["gold","ruby","violet","amber","ocean","emerald","rose","platinum","galaxy","mint","mocha","cyber","lavender"];
+const VELORA_THEME_NAMES={gold:"Royal Gold",ruby:"Ruby Romance",violet:"Royal Violet",amber:"Sunset Amber",ocean:"Ocean Blue",emerald:"Emerald Luxury",rose:"Rose Gold",platinum:"Platinum Silver",galaxy:"Midnight Galaxy",mint:"Mint Fresh",mocha:"Mocha Cream",cyber:"Cyber Neon",lavender:"Lavender Dream"};
+const VELORA_MODES=["system","light","dark","schedule"];
+let veloraTheme="violet",veloraMode="dark",themeMedia=null;
+function resolveThemeMode(mode){
+ if(mode==="light"||mode==="dark")return mode;
+ if(mode==="schedule"){const hour=new Date().getHours();return hour>=7&&hour<19?"light":"dark";}
+ return window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";
 }
-try{applyVeloraTheme(localStorage.getItem("velora_theme")||"violet",false);}catch{applyVeloraTheme("violet",false);}
+function applyVeloraTheme(theme,save=true){
+ veloraTheme=VELORA_THEMES.includes(theme)?theme:"violet";
+ document.documentElement.dataset.veloraTheme=veloraTheme;
+ document.body.dataset.veloraTheme=veloraTheme;
+ document.querySelectorAll("[data-theme-choice]").forEach(button=>{
+  const active=button.dataset.themeChoice===veloraTheme;
+  button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));
+ });
+ if(save){try{localStorage.setItem("velora_theme",veloraTheme);}catch{}}
+ updateThemeStatus();
+}
+function applyVeloraMode(mode,save=true){
+ veloraMode=VELORA_MODES.includes(mode)?mode:"dark";
+ const resolved=resolveThemeMode(veloraMode);
+ document.documentElement.dataset.veloraMode=resolved;
+ document.body.dataset.veloraMode=resolved;
+ document.querySelectorAll("[data-theme-mode]").forEach(button=>{
+  const active=button.dataset.themeMode===veloraMode;
+  button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));
+ });
+ if(save){try{localStorage.setItem("velora_theme_mode",veloraMode);}catch{}}
+ updateThemeStatus();
+}
+function updateThemeStatus(){
+ const status=$("#themePickerStatus");
+ if(status)status.textContent=VELORA_THEME_NAMES[veloraTheme]+" · "+({system:"Mengikuti tema HP",light:"Mode terang",dark:"Mode gelap",schedule:"Otomatis: terang 07.00–18.59, gelap 19.00–06.59"}[veloraMode])+". Preferensi tersimpan di perangkat.";
+}
 function closeThemePicker(){
  $("#themePicker").hidden=true;$("#themePickerBackdrop").hidden=true;
  $("#themeBtn").setAttribute("aria-expanded","false");
 }
+try{
+ applyVeloraTheme(localStorage.getItem("velora_theme")||"violet",false);
+ applyVeloraMode(localStorage.getItem("velora_theme_mode")||"dark",false);
+}catch{applyVeloraTheme("violet",false);applyVeloraMode("dark",false);}
+if(window.matchMedia){
+ themeMedia=window.matchMedia("(prefers-color-scheme: light)");
+ const syncSystemTheme=()=>{if(veloraMode==="system")applyVeloraMode("system",false);};
+ if(themeMedia.addEventListener)themeMedia.addEventListener("change",syncSystemTheme);
+ else if(themeMedia.addListener)themeMedia.addListener(syncSystemTheme);
+}
+window.setInterval(()=>{if(veloraMode==="schedule")applyVeloraMode("schedule",false);},60000);
 $("#themeBtn").addEventListener("click",()=>{
  const panel=$("#themePicker"),open=panel.hidden;
  panel.hidden=!open;$("#themePickerBackdrop").hidden=!open;
@@ -558,7 +590,9 @@ $("#closeThemePicker").addEventListener("click",closeThemePicker);
 $("#themePickerBackdrop").addEventListener("click",closeThemePicker);
 $("#themePicker").addEventListener("click",event=>{
  const option=event.target.closest("[data-theme-choice]");
+ const mode=event.target.closest("[data-theme-mode]");
  if(option)applyVeloraTheme(option.dataset.themeChoice,true);
+ if(mode)applyVeloraMode(mode.dataset.themeMode,true);
 });
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("#themePicker").hidden)closeThemePicker();});
 $("#closeAuth").addEventListener("click", closeAuth);
