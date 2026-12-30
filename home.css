@@ -483,3 +483,18 @@ body[data-velora-mode="light"] .theme-picker-actions{background:#fff!important}
 body[data-velora-mode="light"] .theme-save-button{background:#5b287c!important;border-color:#5b287c!important;color:#fff!important}
 body[data-velora-mode="dark"] .theme-picker-actions{background:#101010!important}
 body[data-velora-mode="dark"] .theme-save-button{background:linear-gradient(120deg,var(--violet2),var(--violet))!important;border-color:var(--violet)!important;color:#fff!important}
+
+/* Accent palette remains active in both neutral black and high-contrast light modes */
+body[data-velora-theme="gold"][data-velora-mode="dark"],body[data-velora-theme="gold"][data-velora-mode="light"]{--violet:#d8ad4f!important;--violet2:#a97824!important;--gold:#f0cf75!important;--line:#6a5128!important}
+body[data-velora-theme="ruby"][data-velora-mode="dark"],body[data-velora-theme="ruby"][data-velora-mode="light"]{--violet:#e34b67!important;--violet2:#a92346!important;--gold:#efbd83!important;--line:#713044!important}
+body[data-velora-theme="violet"][data-velora-mode="dark"],body[data-velora-theme="violet"][data-velora-mode="light"]{--violet:#b64cff!important;--violet2:#8125d2!important;--gold:#e9c1ff!important;--line:#58336f!important}
+body[data-velora-theme="amber"][data-velora-mode="dark"],body[data-velora-theme="amber"][data-velora-mode="light"]{--violet:#ff791b!important;--violet2:#db4d0b!important;--gold:#ffb15b!important;--line:#85401d!important}
+body[data-velora-theme="ocean"][data-velora-mode="dark"],body[data-velora-theme="ocean"][data-velora-mode="light"]{--violet:#238cff!important;--violet2:#1458d4!important;--gold:#72baff!important;--line:#24518b!important}
+body[data-velora-theme="emerald"][data-velora-mode="dark"],body[data-velora-theme="emerald"][data-velora-mode="light"]{--violet:#18a878!important;--violet2:#087a55!important;--gold:#d5b66b!important;--line:#315b46!important}
+body[data-velora-theme="rose"][data-velora-mode="dark"],body[data-velora-theme="rose"][data-velora-mode="light"]{--violet:#d78b9f!important;--violet2:#a95772!important;--gold:#edc4a1!important;--line:#704354!important}
+body[data-velora-theme="platinum"][data-velora-mode="dark"],body[data-velora-theme="platinum"][data-velora-mode="light"]{--violet:#9caabd!important;--violet2:#647487!important;--gold:#d5dce5!important;--line:#515d6b!important}
+body[data-velora-theme="galaxy"][data-velora-mode="dark"],body[data-velora-theme="galaxy"][data-velora-mode="light"]{--violet:#7767f2!important;--violet2:#4b43b9!important;--gold:#c9b7ff!important;--line:#414b88!important}
+body[data-velora-theme="mint"][data-velora-mode="dark"],body[data-velora-theme="mint"][data-velora-mode="light"]{--violet:#8acdb5!important;--violet2:#4a9e80!important;--gold:#e4ddc4!important;--line:#486e5e!important}
+body[data-velora-theme="mocha"][data-velora-mode="dark"],body[data-velora-theme="mocha"][data-velora-mode="light"]{--violet:#bd895e!important;--violet2:#875634!important;--gold:#e4c18d!important;--line:#76543b!important}
+body[data-velora-theme="cyber"][data-velora-mode="dark"],body[data-velora-theme="cyber"][data-velora-mode="light"]{--violet:#00d9e8!important;--violet2:#008ea8!important;--gold:#75f4f2!important;--line:#245064!important}
+body[data-velora-theme="lavender"][data-velora-mode="dark"],body[data-velora-theme="lavender"][data-velora-mode="light"]{--violet:#c3a9e8!important;--violet2:#9572bf!important;--gold:#f0e0c5!important;--line:#725d87!important}
