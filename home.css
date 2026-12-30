@@ -597,7 +597,7 @@ body[data-velora-mode="dark"][data-velora-theme] :is(.primary-cta,.creator-save,
 }
 
 /* Reliable manual banner dragging on touch screens and desktop */
-.hero-track{cursor:grab;touch-action:pan-y!important;user-select:none;-webkit-user-select:none;scroll-behavior:smooth}
+.hero-track{cursor:grab;touch-action:pan-x pan-y!important;user-select:none;-webkit-user-select:none;scroll-behavior:smooth}
 .hero-track.is-dragging{cursor:grabbing;scroll-behavior:auto;scroll-snap-type:none}
 .hero-track.is-dragging .hero-slide{pointer-events:none}
 .hero-track .hero-slide{-webkit-user-drag:none}
