@@ -303,7 +303,7 @@ async function loadUserProfile(){
  $("#profileDisplayName").value=displayName;
  $("#profileUsername").value=data?.username||"";
  $("#profileBio").value=data?.bio||"";
- $("#accountHubName").textContent=displayName||"Pengguna VELORA";$("#accountHubEmail").textContent=data?.username?"@"+data.username:(session.user.email||"Anggota VELORA");$("#accountHubAvatar").textContent=((displayName||"V").trim()[0]||"V").toUpperCase();
+ $("#accountHubName").textContent=displayName||"Pengguna VELORA";$("#accountHubEmail").textContent=data?.username?"@"+data.username:(session.user.email||"Anggota VELORA");
  $("#profileAvatar").textContent=((displayName||"V").trim()[0]||"V").toUpperCase();
  $("#savedProfileAvatar").textContent=((displayName||"V").trim()[0]||"V").toUpperCase();
  const saved=!!(data?.display_name);
