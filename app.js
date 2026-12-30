@@ -558,6 +558,19 @@ $("#userProfileForm").addEventListener("submit",async(e)=>{
   $("#userProfileStatus").textContent=error.code==="23505"?"Nama pengguna sudah dipakai. Pilih nama lain.":"Profil gagal disimpan: "+(error.message||"Coba lagi.");
  }finally{btn.disabled=false;}
 });
+$("#profilePhotoFile")?.addEventListener("change",e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){e.target.value="";$("#userProfileStatus").textContent="Gunakan foto JPG, PNG, atau WebP.";return;}
+ if(file.size>3*1024*1024){e.target.value="";$("#userProfileStatus").textContent="Ukuran foto maksimal 3 MB.";return;}
+ pendingProfilePhoto=file;const preview=$("#profilePhotoPreview");preview.textContent="";
+ const img=document.createElement("img");img.src=URL.createObjectURL(file);img.alt="Pratinjau foto profil";preview.appendChild(img);
+ $("#userProfileStatus").textContent="Foto siap diunggah. Tekan Simpan Profil untuk menerapkan.";
+});
+$("#removeProfilePhoto")?.addEventListener("click",()=>{
+ pendingProfilePhoto=null;currentProfileAvatarUrl=null;const input=$("#profilePhotoFile");if(input)input.value="";
+ const initial=(($("#profileDisplayName").value.trim()||"V")[0]||"V").toUpperCase();$("#profilePhotoPreview").textContent=initial;
+ $("#userProfileStatus").textContent="Foto akan dihapus saat profil disimpan.";
+});
 $("#editSavedProfile")?.addEventListener("click",()=>{
  $("#profileSavedSummary").hidden=true;
  $("#userProfileForm").hidden=false;
