@@ -229,10 +229,10 @@ async function loadRecommendations(){
   const ageDays=published?Math.max(0,(now-new Date(published).getTime())/86400000):30;
   const freshness=Math.max(0,30-Math.min(ageDays,30))/30;
   const popularity=Math.log1p(Math.max(0,Number(work.likeCount)||0));
-  return {...work,_score:genreScore*2+creatorScore+freshness*1.5+popularity*0.35,_index:index};
+  return {...work,_personalScore:genreScore*2+creatorScore,_score:genreScore*2+creatorScore+freshness*1.5+popularity*0.35,_index:index};
  }).sort((a,b)=>b._score-a._score||a._index-b._index);
  if(!scored.length){section.hidden=true;return;}
- const personalized=signals>0&&scored.some(work=>(work._score-(Math.max(0,30-Math.min(work.published_at?Math.max(0,(now-new Date(work.published_at).getTime())/86400000):30,30))/30*1.5)-Math.log1p(Math.max(0,Number(work.likeCount)||0))*0.35)>0);
+ const personalized=signals>0&&scored.some(work=>work._personalScore>0);
  $("#recommendEyebrow").textContent=personalized?"SESUAI MINAT BACA":"PILIHAN VELORA";
  $("#recommendTitle").textContent=personalized?"Mungkin kamu suka":"Cerita untuk dijelajahi";
  $("#recommendDescription").textContent=personalized?"Disusun dari riwayat baca, Koleksi, kreator yang diikuti, dan popularitas cerita.":"Pilihan cerita berdasarkan kebaruan dan respons pembaca VELORA.";
