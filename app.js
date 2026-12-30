@@ -407,8 +407,8 @@ async function showDetail(story) {
   else{
    status.textContent=chapters.length+" bab tersedia.";
    toc.innerHTML=chapters.map((ch,i)=>'<li><button type="button" data-read-chapter="'+i+'">'+esc(ch.title||("Bab "+ch.chapter_number))+'</button></li>').join("");
-   let currentChapterIndex=0,readerFontSize=18,readerDark=true,readerSpacing=1.35;
-   try{const savedSpacing=Number(localStorage.getItem("velora_reader_spacing"));if([1,1.35,1.7].includes(savedSpacing))readerSpacing=savedSpacing;}catch{}
+   let currentChapterIndex=0,readerFontSize=15,readerDark=true,readerSpacing=1.35;
+   try{const savedFontSize=Number(localStorage.getItem("velora_reader_font_size"));if(Number.isFinite(savedFontSize)&&savedFontSize>=15&&savedFontSize<=25)readerFontSize=savedFontSize;const savedSpacing=Number(localStorage.getItem("velora_reader_spacing"));if([1,1.35,1.7].includes(savedSpacing))readerSpacing=savedSpacing;}catch{}
    const paintReader=()=>{reader.style.setProperty("--reader-font-size",readerFontSize+"px");reader.style.setProperty("--reader-paragraph-gap",readerSpacing+"em");reader.classList.toggle("reader-night",readerDark);$("#readerTheme").textContent=readerDark?"☀":"☾";const spacingControl=$("#readerSpacing");if(spacingControl)spacingControl.value=String(readerSpacing);};
    let progressSaveTimer=null;
    let restoringReadPosition=false;
@@ -433,16 +433,14 @@ async function showDetail(story) {
     $("#readerProgressFill").style.width=((index+1)/chapters.length*100)+"%";
     $("#readerPrev").disabled=index===0;$("#readerNext").disabled=index===chapters.length-1;
     paintReader();
-    if(restorePosition!==null){
+    if(restorePosition!==null&&Number(restorePosition)>0){
      restoringReadPosition=true;
      requestAnimationFrame(()=>{window.scrollTo({top:Math.max(0,Number(restorePosition)||0),behavior:"auto"});restoringReadPosition=false;});
-    }else{
-     window.scrollTo({top:Math.max(0,reader.getBoundingClientRect().top+window.scrollY-24),behavior:"auto"});
     }
     if(session){const position=restorePosition===null?0:Math.max(0,Math.round(Number(restorePosition)||0));const {error}=await supabase.from("reading_progress").upsert({user_id:session.user.id,work_id:story.id,chapter_id:ch.id,position,updated_at:new Date().toISOString()},{onConflict:"user_id,work_id"});if(error)console.warn("Progress baca tidak tersimpan:",error.message);}
    };
-   $("#readerSmaller").onclick=()=>{readerFontSize=Math.max(15,readerFontSize-1);paintReader();};
-   $("#readerLarger").onclick=()=>{readerFontSize=Math.min(25,readerFontSize+1);paintReader();};
+   $("#readerSmaller").onclick=()=>{readerFontSize=Math.max(15,readerFontSize-1);try{localStorage.setItem("velora_reader_font_size",String(readerFontSize));}catch{}paintReader();};
+   $("#readerLarger").onclick=()=>{readerFontSize=Math.min(25,readerFontSize+1);try{localStorage.setItem("velora_reader_font_size",String(readerFontSize));}catch{}paintReader();};
    $("#readerTheme").onclick=()=>{readerDark=!readerDark;paintReader();};
    $("#readerSpacing").onchange=e=>{const value=Number(e.target.value);if(![1,1.35,1.7].includes(value))return;readerSpacing=value;try{localStorage.setItem("velora_reader_spacing",String(value));}catch{}paintReader();};
    $("#readerPrev").onclick=()=>readChapter(currentChapterIndex-1);
