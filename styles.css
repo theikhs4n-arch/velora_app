@@ -2200,3 +2200,67 @@ body.theme-dialog-open{position:fixed!important;inset-inline:0!important;width:1
  .reader-tools button,.reader-tools select#readerSpacing{width:36px;height:36px;min-width:36px;min-height:36px;flex-basis:36px}
  .reader-tools select#readerSpacing{max-width:36px}
 }
+
+
+/* VELORA Theme Center — visual mini-app previews and semantic navigation accent */
+body[data-velora-theme] .bottom-nav button.active{
+ color:var(--violet)!important;
+}
+body[data-velora-theme] .bottom-nav button.active:after{
+ background:var(--violet)!important;
+ box-shadow:0 0 10px color-mix(in srgb,var(--violet) 58%,transparent)!important;
+}
+body[data-velora-mode="light"] .bottom-nav button.active{
+ color:var(--violet2)!important;
+}
+body[data-velora-mode="light"] .bottom-nav button.active:after{
+ background:var(--violet2)!important;
+ box-shadow:0 0 9px color-mix(in srgb,var(--violet2) 42%,transparent)!important;
+}
+.theme-picker-head p{max-width:340px!important;line-height:1.55!important}
+.theme-picker .theme-options{gap:10px!important;padding-top:14px!important;padding-bottom:12px!important}
+.theme-picker .theme-option{
+ position:relative!important;
+ grid-template-columns:70px minmax(0,1fr) 18px!important;
+ grid-template-rows:auto auto!important;
+ column-gap:12px!important;
+ min-height:78px!important;
+ padding:11px 13px!important;
+ border-radius:15px!important;
+}
+.theme-picker .theme-option.selected{border-color:var(--violet)!important;box-shadow:inset 3px 0 0 var(--violet),0 5px 18px color-mix(in srgb,var(--violet) 13%,transparent)!important}
+.theme-picker .theme-option.selected:after{content:"✓";grid-column:3;grid-row:1/3;align-self:center;justify-self:center;color:var(--violet);font-size:15px;font-weight:800}
+.theme-picker .theme-option b{grid-column:2;grid-row:1;font-size:13px!important;font-weight:750!important}
+.theme-picker .theme-option small{grid-column:2;grid-row:2;font-size:10px!important;line-height:1.4!important;margin-top:3px!important}
+.theme-picker .theme-preview{
+ grid-column:1!important;grid-row:1/3!important;
+ position:relative!important;display:block!important;overflow:hidden!important;
+ width:66px!important;height:52px!important;border:1px solid color-mix(in srgb,var(--preview-accent) 55%,white)!important;
+ border-radius:10px!important;background:linear-gradient(145deg,var(--preview-bg),var(--preview-surface))!important;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 4px 10px rgba(0,0,0,.18)!important;
+}
+.theme-preview .preview-cover{position:absolute;left:7px;top:7px;width:17px;height:25px;border-radius:3px;background:linear-gradient(155deg,var(--preview-accent),var(--preview-accent-2));box-shadow:0 2px 5px #0004}
+.theme-preview .preview-lines{position:absolute;left:29px;right:6px;top:10px;display:grid;gap:4px}
+.theme-preview .preview-lines b{display:block;height:3px;border-radius:4px;background:color-mix(in srgb,var(--preview-text) 78%,transparent)}
+.theme-preview .preview-lines b:nth-child(2){width:75%;opacity:.65}
+.theme-preview .preview-lines b:nth-child(3){width:52%;opacity:.45}
+.theme-preview .preview-nav{position:absolute;left:6px;right:6px;bottom:5px;height:5px;border-radius:5px;background:linear-gradient(90deg,var(--preview-accent) 0 28%,color-mix(in srgb,var(--preview-text) 18%,transparent) 28% 100%)}
+.theme-swatch-gold{--preview-bg:#090705;--preview-surface:#2b2113;--preview-accent:#d8ad4f;--preview-accent-2:#f0cf75;--preview-text:#fff8e8}
+.theme-swatch-ruby{--preview-bg:#16050b;--preview-surface:#38101e;--preview-accent:#e34b67;--preview-accent-2:#a92346;--preview-text:#fff1f3}
+.theme-swatch-violet{--preview-bg:#10051f;--preview-surface:#29143f;--preview-accent:#b64cff;--preview-accent-2:#8125d2;--preview-text:#fffaff}
+.theme-swatch-amber{--preview-bg:#1b0803;--preview-surface:#421809;--preview-accent:#ff791b;--preview-accent-2:#db4d0b;--preview-text:#fff4e9}
+.theme-swatch-ocean{--preview-bg:#03102b;--preview-surface:#0c2854;--preview-accent:#238cff;--preview-accent-2:#1458d4;--preview-text:#f2f7ff}
+.theme-swatch-emerald{--preview-bg:#06130e;--preview-surface:#153326;--preview-accent:#18a878;--preview-accent-2:#087a55;--preview-text:#f1fff6}
+.theme-swatch-rose{--preview-bg:#170910;--preview-surface:#351a25;--preview-accent:#d78b9f;--preview-accent-2:#a95772;--preview-text:#fff3f6}
+.theme-swatch-platinum{--preview-bg:#101318;--preview-surface:#272e38;--preview-accent:#9caabd;--preview-accent-2:#647487;--preview-text:#f7f9fc}
+.theme-swatch-galaxy{--preview-bg:#08091b;--preview-surface:#1b2044;--preview-accent:#7767f2;--preview-accent-2:#4b43b9;--preview-text:#f4f2ff}
+.theme-swatch-mint{--preview-bg:#0b1915;--preview-surface:#203b31;--preview-accent:#8acdb5;--preview-accent-2:#4a9e80;--preview-text:#f0fff8}
+.theme-swatch-mocha{--preview-bg:#170f0b;--preview-surface:#39271c;--preview-accent:#bd895e;--preview-accent-2:#875634;--preview-text:#fff5e9}
+.theme-swatch-cyber{--preview-bg:#050b12;--preview-surface:#122632;--preview-accent:#00d9e8;--preview-accent-2:#008ea8;--preview-text:#edfcff}
+.theme-swatch-lavender{--preview-bg:#17111f;--preview-surface:#33243f;--preview-accent:#c3a9e8;--preview-accent-2:#9572bf;--preview-text:#fff8ff}
+@media(max-width:380px){
+ .theme-picker .theme-option{grid-template-columns:62px minmax(0,1fr) 16px!important;min-height:72px!important;padding:9px 10px!important;column-gap:9px!important}
+ .theme-picker .theme-preview{width:58px!important;height:48px!important}
+ .theme-picker .theme-option b{font-size:12px!important}
+ .theme-picker .theme-option small{font-size:9px!important}
+}
