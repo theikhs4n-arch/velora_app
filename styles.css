@@ -1809,3 +1809,16 @@ body[data-velora-mode="light"] .bottom-nav button{color:#655b6d!important}
 body[data-velora-mode="light"] .bottom-nav button.active{color:#7c3aed!important}
 body[data-velora-mode="light"] .category-nav button{color:#30263a!important}
 body[data-velora-mode="light"] input,body[data-velora-mode="light"] textarea,body[data-velora-mode="light"] select{color:#211a29!important}
+
+/* Theme dialog owns its scroll; the page behind it stays locked */
+html.theme-dialog-open,body.theme-dialog-open{overflow:hidden!important;overscroll-behavior:none!important}
+body.theme-dialog-open{position:fixed!important;inset-inline:0!important;width:100%!important}
+.theme-picker{display:flex!important;flex-direction:column!important;overflow:hidden!important;overscroll-behavior:contain!important;touch-action:pan-y!important;max-height:min(84dvh,760px)!important;padding:0!important}
+.theme-picker-head{position:sticky!important;top:0!important;z-index:5!important;flex:0 0 auto!important;padding:24px 20px 14px!important;background:inherit!important;border-bottom:1px solid color-mix(in srgb,var(--violet) 18%,transparent)!important}
+.theme-picker-head .theme-picker-close{position:absolute!important;top:20px!important;right:18px!important}
+.theme-picker-head .eyebrow{display:block!important;padding-right:48px!important}
+.theme-picker-head h2{margin:10px 0 6px!important}
+.theme-picker-head p{margin:0!important}
+.theme-picker .theme-options{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;padding:12px 20px 8px!important}
+.theme-picker .theme-picker-status{flex:0 0 auto!important;margin:0 20px!important;padding:10px 0!important}
+.theme-picker .theme-picker-actions{position:sticky!important;bottom:0!important;flex:0 0 auto!important;margin:0!important;padding:12px 20px 18px!important}
