@@ -1059,7 +1059,7 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
 /* Bottom navigation remains visible while the user scrolls. */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js?v=3", { scope: "./" })
+    navigator.serviceWorker.register("./sw.js?v=4", { scope: "./" })
       .catch(error => console.warn("VELORA offline shell unavailable:", error));
   }, { once: true });
 }
