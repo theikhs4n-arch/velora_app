@@ -4,7 +4,7 @@ const APP_SHELL = [
   "./index.html",
   "./styles.css?v=8",
   "./home.css?v=18",
-  "./app.js?v=153",
+  "./app.js?v=154",
   "./manifest.webmanifest",
   "./assets/velora-mark.svg?v=14",
   "./assets/hero-velora-moonlit.svg",
