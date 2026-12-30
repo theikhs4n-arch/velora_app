@@ -1,10 +1,10 @@
-const CACHE_NAME = "velora-shell-v4";
+const CACHE_NAME = "velora-shell-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=128",
+  "./styles.css?v=133",
   "./home.css?v=10",
-  "./app.js?v=130",
+  "./app.js?v=133",
   "./manifest.webmanifest",
   "./assets/velora-mark.svg?v=14",
   "./assets/hero-velora-moonlit.svg",
