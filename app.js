@@ -574,15 +574,17 @@ function updateThemeStatus(){
  const status=$("#themePickerStatus");
  if(status)status.textContent="Pratinjau: "+VELORA_THEME_NAMES[veloraTheme]+". Tekan Simpan untuk menerapkan pilihan.";
 }
+let themePickerScrollY=0;
 function closeThemePicker(keepPreview=false){
  if(!keepPreview){try{applyVeloraTheme(localStorage.getItem("velora_theme")||"violet",false);}catch{}}
  $("#themePicker").hidden=true;$("#themePickerBackdrop").hidden=true;
- $("#themeBtn").setAttribute("aria-expanded","false");
+ document.documentElement.classList.remove("theme-dialog-open");document.body.classList.remove("theme-dialog-open");
+ $("#themeBtn").setAttribute("aria-expanded","false");window.scrollTo(0,themePickerScrollY);
 }
 try{applyVeloraTheme(localStorage.getItem("velora_theme")||"violet",false);}catch{applyVeloraTheme("violet",false);}
 $("#themeBtn").addEventListener("click",()=>{
  const panel=$("#themePicker"),open=panel.hidden;
- if(open){try{applyVeloraTheme(localStorage.getItem("velora_theme")||"violet",false);}catch{}}
+ if(open){themePickerScrollY=window.scrollY;document.documentElement.classList.add("theme-dialog-open");document.body.classList.add("theme-dialog-open");try{applyVeloraTheme(localStorage.getItem("velora_theme")||"violet",false);}catch{}}
  panel.hidden=!open;$("#themePickerBackdrop").hidden=!open;
  $("#themeBtn").setAttribute("aria-expanded",String(open));
 });
