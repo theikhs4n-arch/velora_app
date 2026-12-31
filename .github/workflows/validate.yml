@@ -16,8 +16,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Check JavaScript syntax
+        shell: bash
         run: |
-          node --input-type=module --check < app.js
+          cp app.js /tmp/velora-app-check.mjs
+          node --check /tmp/velora-app-check.mjs
           node --check sw.js
       - name: Check app-shell asset versions
         run: |
