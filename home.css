@@ -632,3 +632,22 @@ body[data-velora-mode="dark"][data-velora-theme] :is(.primary-cta,.creator-save,
 .continue-reading-copy small{color:var(--v-muted);font-size:11px}
 .continue-reading-card>strong{font-size:24px;color:var(--v-gold)}
 @media(max-width:600px){.continue-reading-heading{align-items:start;flex-direction:column;gap:4px}.continue-reading-list{grid-template-columns:1fr}.continue-reading-card img{width:50px;height:68px}}
+
+
+/* Creator milestone achievements */
+.creator-achievements{margin:20px 0;padding:16px;border:1px solid var(--v-border);border-radius:18px;background:linear-gradient(145deg,rgba(74,43,94,.18),rgba(19,15,25,.78))}
+.creator-achievements-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:13px}
+.creator-achievements-head h2{margin:4px 0 0;font-size:18px}
+.creator-achievements-head>span{font-size:11px;color:var(--v-muted)}
+.creator-achievement-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.creator-achievement{display:flex;align-items:center;gap:10px;min-width:0;padding:11px;border:1px solid var(--v-border);border-radius:13px;background:rgba(255,255,255,.025)}
+.creator-achievement-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:rgba(185,128,224,.12);color:var(--v-gold);font-size:17px}
+.creator-achievement-copy{display:grid;gap:4px;flex:1;min-width:0}
+.creator-achievement-copy b{font-size:12px;color:var(--v-text)}
+.creator-achievement-copy small{font-size:10px;color:var(--v-muted)}
+.creator-achievement-track{height:4px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.09)}
+.creator-achievement-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--violet2),var(--v-gold))}
+.creator-achievement-state{color:var(--v-gold);font-weight:800}
+.creator-achievement.is-unlocked{border-color:rgba(213,174,112,.38);background:rgba(180,132,74,.07)}
+.creator-achievement-note{display:block;margin-top:12px;color:var(--v-muted);font-size:10px}
+@media(max-width:600px){.creator-achievements{padding:13px}.creator-achievement-list{grid-template-columns:1fr}.creator-achievements-head{align-items:start}}
