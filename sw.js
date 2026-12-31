@@ -1,16 +1,15 @@
-const CACHE_NAME = "velora-shell-v38";
+const CACHE_NAME = "velora-shell-v39";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css?v=12",
-  "./home.css?v=21",
-  "./app.js?v=161",
+  "./home.css?v=22",
+  "./app.js?v=163",
   "./manifest.webmanifest",
   "./assets/velora-mark.svg?v=14",
   "./assets/hero-velora-moonlit.svg",
   "./assets/hero-velora-rose.svg",
-  "./assets/hero-velora-starlight.svg",
-  "./assets/velora-new-year-ayu-2027.webp"
+  "./assets/hero-velora-starlight.svg"
 ];
 
 self.addEventListener("install", event => {
@@ -52,7 +51,7 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  const isAppAsset = /\.(?:css|js|svg|webmanifest|webp|jpg|jpeg|png)$/.test(url.pathname) || url.pathname.endsWith("/index.html");
+  const isAppAsset = /\.(?:css|js|svg|webmanifest)$/.test(url.pathname) || url.pathname.endsWith("/index.html");
   if (!isAppAsset) return;
   event.respondWith((async () => {
     const cached = await caches.match(request);

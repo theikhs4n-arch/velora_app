@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#160b22"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="VELORA — Baca, tulis, dan tonton cerita. Rumah bagi pembaca dan kreator."><link rel="icon" type="image/svg+xml" href="assets/velora-mark.svg?v=14">
 <link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=107"><link rel="stylesheet" href="home.css?v=21"><title>VELORA — Enter a World of Stories</title>
+<link rel="stylesheet" href="styles.css?v=106"><link rel="stylesheet" href="home.css?v=22"><title>VELORA — Enter a World of Stories</title>
 </head>
 <body>
 <div id="appShell">
@@ -38,8 +38,8 @@
 
  <section class="catalog-section" id="explore">
   <div id="searchBox" class="search-box" hidden><span>⌕</span><input id="searchInput" placeholder="Cari judul, genre, atau sinopsis..." aria-label="Cari cerita"><select id="genreFilter" aria-label="Saring genre"><option value="">Semua Genre</option></select><button id="clearSearch" type="button" aria-label="Hapus pencarian">×</button></div>
-  <div class="section-heading"><div><span class="eyebrow muted">PILIHAN PEMBACA</span><h2>Yang Sedang Dibicarakan</h2></div><a class="section-more" href="#catalog">Lihat Semua <span>›</span></a></div><span id="count" class="story-count" hidden></span>
-  <div class="discovery-note"><span>✦</span><div><b>Temukan kisah yang membekas.</b><small>Kurasi novel dan komik pilihan dari para kreator VELORA.</small></div></div>
+  <div class="section-heading"><div><span class="eyebrow muted">TRENDING HARI INI</span><h2>Trending Hari Ini</h2></div><a class="section-more" href="#catalog">Lihat Semua <span>›</span></a></div><span id="count" class="story-count" hidden></span>
+  <div class="discovery-note"><span>✦</span><div><b>Selalu ada cerita berikutnya.</b><small>Jelajahi novel dan komik dari kreator VELORA.</small></div></div>
   <p id="status" class="status" aria-live="polite">Menyiapkan koleksi cerita...</p>
   <div id="catalog" class="story-grid" aria-live="polite"></div>
  </section>
@@ -49,7 +49,7 @@
  </section>
  <section id="continueSection" class="continue-section" hidden><div class="section-heading"><div><span class="eyebrow muted">LANJUTKAN PERJALANAN</span><h2>Lanjutkan Membaca</h2></div></div><div id="continueCard"></div></section>
  <section class="premium">
-  <div class="premium-art"><span>V.</span><i>✦</i></div><div class="premium-copy"><span class="eyebrow">SEGERA HADIR</span><h2>Melampaui halaman.<br>Masuki semesta cerita.</h2><p>Temukan pengalaman membaca yang dikurasi untuk menemani imajinasimu.</p><button id="premiumBtn" class="text-cta">Kenali VELORA <span>→</span></button></div>
+  <div class="premium-art"><span>V.</span><i>✦</i></div><div class="premium-copy"><span class="eyebrow">SEGERA HADIR</span><h2>Lebih banyak dunia.<br>Lebih banyak cerita.</h2><p>Ruang istimewa untuk pengalaman membaca yang lebih kaya.</p><button id="premiumBtn" class="text-cta">Kenali VELORA <span>→</span></button></div>
  </section>
  <section id="detail" hidden></section>
  <section id="publicCreator" class="public-creator-page" hidden><div class="public-creator-hero"><div class="public-creator-avatar" id="publicCreatorAvatar">V</div><div><span class="eyebrow">KREATOR VELORA</span><h2 id="publicCreatorName">Penulis</h2><p id="publicCreatorBio">Profil kreator</p></div></div><div class="public-creator-stats"><div><b id="publicCreatorFollowers">0</b><span>Pengikut</span></div><div><b id="publicCreatorWorksCount">0</b><span>Karya terbit</span></div></div><div class="public-creator-actions"><button id="publicCreatorFollow" type="button">＋ Ikuti Kreator</button></div><p id="publicCreatorStatus" aria-live="polite"></p><h3>Karya Kreator</h3><div id="publicCreatorWorks" class="story-grid"></div></section><section id="notifications" class="notifications-page" hidden><div class="notifications-heading"><div><span class="eyebrow muted">PUSAT NOTIFIKASI</span><h2>Aktivitas akunmu</h2><p>Kabar terbaru tentang karya dan komunitasmu.</p></div><button type="button" id="markAllNotifications">Tandai semua dibaca</button></div><p id="notificationStatus" aria-live="polite">Memuat notifikasi...</p><div id="notificationList"></div></section>
@@ -95,6 +95,6 @@
  </section>
 
 
-<script type="module" src="app.js?v=162"></script>
+<script type="module" src="app.js?v=163"></script>
 
 </body></html>
