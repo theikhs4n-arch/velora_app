@@ -32,7 +32,7 @@ create policy work_comment_likes_insert_self
     user_id = auth.uid()
     and exists (
       select 1 from public.work_comments c
-      where c.id = comment_id and c.work_id = work_id and c.status = 'visible'
+      where c.id = comment_id and c.work_id = work_comment_likes.work_id and c.status = 'visible'
     )
   );
 
@@ -52,7 +52,7 @@ create policy comments_insert_visible
       or exists (
         select 1 from public.work_comments parent
         where parent.id = parent_comment_id
-          and parent.work_id = work_id
+          and parent.work_id = work_comments.work_id
           and parent.status = 'visible'
       )
     )
