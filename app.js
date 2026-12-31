@@ -113,12 +113,12 @@ async function loadPopularity(){
 function buildFeaturedCarousel(){
  const track=$("#heroTrack"),dots=$("#heroDots");if(!track||!dots)return;
  const slides=[
-  {art:"assets/hero-velora-moonlit.svg",eyebrow:"SELAMAT DATANG DI VELORA",title:"Temukan kisah yang akan kamu cintai.",description:"Novel, komik, dan serial video dalam satu tempat.",action:"catalog",cta:"Jelajahi Cerita"},
+  {art:"assets/hero-new-year-2027.svg",eyebrow:"✨ SAMBUT TAHUN BARU · 2027",title:"Selamat Tahun Baru 2027!",description:"Semoga tahun ini membawa harapan baru, kebahagiaan, dan cerita indah yang tak terlupakan. Mari mulai petualangan baru bersama VELORA.",action:"catalog",cta:"Jelajahi Cerita",special:"newyear"},
   {art:"assets/hero-velora-rose.svg",eyebrow:"PILIH CERITAMU",title:"Romansa, fantasi, dan petualangan.",description:"Buka halaman baru dan temukan dunia yang terasa dekat.",action:"catalog",cta:"Temukan Bacaan"},
   {art:"assets/hero-velora-starlight.svg",eyebrow:"RUANG NYAMAN UNTUK PEMBACA",title:"Simpan cerita. Lanjutkan kapan saja.",description:"Koleksi bacaan favoritmu dan nikmati pengalaman membaca yang lebih nyaman.",action:"catalog",cta:"Lihat Koleksi"},
   {art:"assets/hero-velora-moonlit.svg",eyebrow:"UNTUK PARA KREATOR",title:"Mulai kisahmu bersama VELORA.",description:"Terbitkan novel atau komik dan bagikan ceritamu kepada pembaca.",action:"creator",cta:"Mulai Berkarya"}
  ];
- const markup=(item,index)=>'<article class="hero-slide hero-slide-art" data-slide="'+index+'" style="--slide-art:url(&quot;'+item.art+'&quot;)"><div class="hero-shade"></div><div class="hero-copy"><span class="eyebrow"><i></i> '+esc(item.eyebrow)+'</span><h1>'+esc(item.title)+'</h1><p>'+esc(item.description)+'</p><button type="button" class="primary-cta hero-read" data-action="'+item.action+'">'+esc(item.cta)+' <b>›</b></button></div></article>';
+ const markup=(item,index)=>'<article class="hero-slide hero-slide-art '+(item.special?'hero-slide-'+item.special:'')+'" data-slide="'+index+'" style="--slide-art:url(&quot;'+item.art+'&quot;)"><div class="hero-shade"></div><div class="hero-copy"><span class="eyebrow"><i></i> '+esc(item.eyebrow)+'</span><h1>'+esc(item.title)+'</h1><p>'+esc(item.description)+'</p><button type="button" class="primary-cta hero-read" data-action="'+item.action+'">'+esc(item.cta)+' <b>›</b></button></div></article>';
  track.innerHTML=slides.map((item,index)=>markup(item,index)).join("")+markup(slides[0],slides.length);
  dots.innerHTML=slides.map((item,index)=>'<button type="button" class="'+(index===0?"active":"")+'" data-slide-to="'+index+'" aria-label="Banner '+(index+1)+'"></button>').join("");
  const count=slides.length;let timer=null,raf=0,settleTimer=null,current=0;
