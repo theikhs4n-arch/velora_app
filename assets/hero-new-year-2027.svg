@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 700">
+<defs>
+ <linearGradient id="sky" x2="1" y2="1"><stop stop-color="#090511"/><stop offset=".48" stop-color="#211039"/><stop offset="1" stop-color="#5b287b"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#fff0c6" stop-opacity=".95"/><stop offset=".32" stop-color="#e9b5ff" stop-opacity=".42"/><stop offset="1" stop-color="#c07aff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff4cf"/><stop offset="1" stop-color="#d79b47"/></linearGradient>
+ <linearGradient id="year" x2="0" y2="1"><stop stop-color="#fff3d2"/><stop offset=".42" stop-color="#f0c3ff"/><stop offset="1" stop-color="#a66bd4"/></linearGradient>
+ <filter id="shine"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<rect width="1600" height="700" fill="url(#sky)"/>
+<circle cx="1210" cy="290" r="300" fill="url(#glow)"/>
+<circle cx="1210" cy="290" r="175" fill="none" stroke="#e8c5ff" stroke-opacity=".12" stroke-width="2"/>
+<circle cx="1210" cy="290" r="215" fill="none" stroke="#f5dba8" stroke-opacity=".12" stroke-width="2" stroke-dasharray="3 15"/>
+<g fill="none" stroke-linecap="round">
+ <g stroke="#f4d6a0" stroke-width="4" opacity=".85" transform="translate(1110 135)"><path d="M0-78V-112M0 78v34M-78 0h-34M78 0h34M-55-55l-25-25M55 55l25 25M55-55l25-25M-55 55l-25 25"/><circle r="5" fill="#fff1cf" stroke="none"/></g>
+ <g stroke="#d9a7ff" stroke-width="3" opacity=".8" transform="translate(1430 250)"><path d="M0-54V-80M0 54v26M-54 0h-26M54 0h26M-38-38l-19-19M38 38l19 19M38-38l19-19M-38 38l-19 19"/></g>
+ <g stroke="#f0c5ff" stroke-width="3" opacity=".72" transform="translate(970 400)"><path d="M0-48V-70M0 48v22M-48 0h-22M48 0h22M-34-34l-16-16M34 34l16 16M34-34l16-16M-34 34l-16 16"/></g>
+</g>
+<g fill="#fff0cf"><circle cx="1050" cy="85" r="3"/><circle cx="1370" cy="80" r="2"/><circle cx="1510" cy="380" r="3"/><circle cx="930" cy="255" r="2"/><circle cx="1270" cy="490" r="2"/><circle cx="1450" cy="530" r="2"/><circle cx="850" cy="150" r="2"/></g>
+<g opacity=".22" fill="#e6c0ff" filter="url(#shine)"><text x="1210" y="410" text-anchor="middle" font-family="Georgia,serif" font-size="230" font-weight="bold">2027</text></g>
+<text x="1210" y="410" text-anchor="middle" font-family="Georgia,serif" font-size="230" font-weight="bold" letter-spacing="-12" fill="url(#year)" stroke="#fff0d2" stroke-opacity=".45" stroke-width="2">2027</text>
+<path d="M850 500q170-80 360 0t390 0v200H850Z" fill="#10091d" opacity=".52"/>
+<path d="M850 560q180-55 360 0t390 0" fill="none" stroke="#e2b6f8" stroke-opacity=".35" stroke-width="3"/>
+<g fill="url(#gold)" opacity=".9"><path d="M1040 510l8 18 18 8-18 8-8 18-8-18-18-8 18-8z"/><path d="M1470 120l6 14 14 6-14 6-6 14-6-14-14-6 14-6z"/><path d="M1380 480l5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/></g>
+</svg>
