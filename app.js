@@ -560,14 +560,42 @@ async function showDetail(story) {
   if(reply){const form=Array.from($("#commentList").querySelectorAll("[data-reply-form]")).find(x=>x.dataset.replyForm===reply.dataset.commentReply);if(form){form.hidden=!form.hidden;if(!form.hidden)form.querySelector("textarea").focus();}return;}
   if(cancel){const form=Array.from($("#commentList").querySelectorAll("[data-reply-form]")).find(x=>x.dataset.replyForm===cancel.dataset.replyCancel);if(form)form.hidden=true;return;}
   if(report){if(!session){openAuth();return;}const reason=window.prompt("Alasan melaporkan komentar ini:");if(!reason||!reason.trim())return;report.disabled=true;try{const {error}=await supabase.from("work_comment_reports").insert({comment_id:report.dataset.commentReport,work_id:story.id,reporter_id:session.user.id,reason:reason.trim().slice(0,500)});$("#commentStatus").textContent=error?(error.code==="23505"?"Komentar ini sudah pernah Anda laporkan.":"Laporan gagal dikirim: "+error.message):"Laporan komentar berhasil dikirim untuk ditinjau.";}catch(err){$("#commentStatus").textContent="Laporan gagal dikirim: "+(err?.message||"kesalahan jaringan");}finally{report.disabled=false;}return;}
-  if(like){if(!session){openAuth();return;}const id=like.dataset.commentLike;like.disabled=true;try{const {data:existing,error:lookupError}=await supabase.from("work_comment_likes").select("comment_id").eq("comment_id",id).eq("user_id",session.user.id).maybeSingle();if(lookupError)throw lookupError;const result=existing?await supabase.from("work_comment_likes").delete().eq("comment_id",id).eq("user_id",session.user.id):await supabase.from("work_comment_likes").insert({comment_id:id,work_id:story.id,user_id:session.user.id});if(result.error)throw result.error;$("#commentStatus").textContent=existing?"Suka dibatalkan.":"Komentar disukai.";await refreshComments();}catch(err){$("#commentStatus").textContent="Suka komentar gagal: "+(err?.message||"kesalahan jaringan");}finally{like.disabled=false;}}
+  if(like){
+   if(!session){openAuth();return;}
+   const id=like.dataset.commentLike,wasActive=like.classList.contains("active");
+   like.disabled=true;
+   try{
+    if(wasActive){
+     const {error}=await supabase.from("work_comment_likes").delete().eq("comment_id",id).eq("user_id",session.user.id);
+     if(error)throw error;
+    }else{
+     const {error}=await supabase.from("work_comment_likes").insert({comment_id:id,work_id:story.id,user_id:session.user.id});
+     if(error)throw error;
+    }
+    const nextActive=!wasActive;
+    like.classList.toggle("active",nextActive);like.setAttribute("aria-pressed",String(nextActive));
+    const countNode=like.querySelector("span");
+    if(countNode)countNode.textContent=String(Math.max(0,(Number(countNode.textContent)||0)+(nextActive?1:-1)));
+    const row=comments.find(x=>x.id===id);
+    if(nextActive)commentLikes.push({comment_id:id,user_id:session.user.id});
+    else commentLikes=commentLikes.filter(x=>!(x.comment_id===id&&x.user_id===session.user.id));
+    $("#commentStatus").textContent=nextActive?"Komentar disukai.":"Suka dibatalkan.";
+   }catch(err){$("#commentStatus").textContent="Suka komentar gagal: "+(err?.message||"kesalahan jaringan");}
+   finally{like.disabled=false;}
+  }
  });
  $("#commentList").addEventListener("submit",async e=>{
   const form=e.target.closest("[data-reply-form]");if(!form)return;e.preventDefault();if(!session){openAuth();return;}
   const body=form.querySelector("textarea").value.trim();if(!body){$("#commentStatus").textContent="Tulis balasan terlebih dahulu.";return;}
-  const btn=form.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Mengirim...";
-  try{const {error}=await supabase.from("work_comments").insert({work_id:story.id,user_id:session.user.id,parent_comment_id:form.dataset.replyForm,body,status:"visible"});if(error)throw error;form.querySelector("textarea").value="";$("#commentStatus").textContent="Balasan berhasil dikirim.";const refreshed=await refreshComments();if(!refreshed)$("#commentStatus").textContent="Balasan tersimpan, tetapi daftar belum dapat diperbarui.";}
-  catch(err){$("#commentStatus").textContent="Balasan gagal dikirim: "+(err?.message||"kesalahan jaringan");}
+  const parentId=form.dataset.replyForm,btn=form.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Mengirim...";
+  try{
+   const payload={work_id:story.id,user_id:session.user.id,parent_comment_id:parentId,body,status:"visible"};
+   const {error}=await supabase.from("work_comments").insert(payload);if(error)throw error;
+   const optimistic={id:"local-reply-"+Date.now(),...payload,created_at:new Date().toISOString()};
+   comments.push(optimistic);form.querySelector("textarea").value="";renderDiscussion();
+   $("#commentStatus").textContent="Balasan berhasil dikirim.";
+   refreshComments().catch(()=>{});
+  }catch(err){$("#commentStatus").textContent="Balasan gagal dikirim: "+(err?.message||"kesalahan jaringan");}
   finally{btn.disabled=false;btn.textContent="Kirim balasan";}
  });
  $("#commentForm").onsubmit=async(e)=>{e.preventDefault();if(!session){openAuth();return;}if(!isRealWork)return;const body=$("#commentBody").value.trim();if(!body){$("#commentStatus").textContent="Tulis komentar terlebih dahulu.";return;}const btn=$("#commentForm button");btn.disabled=true;btn.textContent="Mengirim...";try{const {error}=await supabase.from("work_comments").insert({work_id:story.id,user_id:session.user.id,body,status:"visible"});if(error)$("#commentStatus").textContent="Komentar gagal dikirim: "+error.message;else{$("#commentBody").value="";$("#commentStatus").textContent="Komentar tersimpan. Memuat daftar komentar...";await refreshComments();}}catch(err){$("#commentStatus").textContent="Komentar gagal dikirim: "+(err?.message||"kesalahan jaringan");}finally{btn.disabled=false;btn.textContent="Kirim";}};
