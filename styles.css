@@ -2812,3 +2812,8 @@ body.standalone-mode[data-page="detail"] #detail #saveStory.active:after{content
 .comment-reply-form>div{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 .comment-reply-form button{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--surface2);color:var(--text);font-size:11px;font-weight:700}
 .comment-reply-form button[type=submit]{background:#74449a;border-color:#74449a;color:#fff}
+
+
+/* VELORA v117 — compact, restrained report controls */
+#closeReport{padding:5px 9px!important;border-radius:7px!important;font-size:11px!important;font-weight:600!important;min-height:0!important;line-height:1.2!important;}
+#reportForm button[type=submit],.report-row button{padding:6px 10px!important;border-radius:7px!important;font-size:11px!important;font-weight:600!important;}
