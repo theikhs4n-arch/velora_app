@@ -425,8 +425,9 @@ async function showDetail(story) {
  openStandalonePage("detail","Detail Cerita");
  $("#detail").hidden=false;
  $("#detail").innerHTML=`
-  <article class="detail"><button id="closeDetail">‹ Kembali</button><img src="${esc(cover(story))}" alt=""><small>${esc((story.kind||"CERITA").toUpperCase())}</small><h2>${esc(story.title)}</h2><p>${esc(story.synopsis||"Sinopsis belum tersedia.")}</p>
-   <section class="author-panel" id="authorPanel" hidden><span class="eyebrow">TENTANG PENULIS</span><h3 id="authorName"></h3><p id="authorBio"></p><div class="author-follow-row"><span id="followCount">0 pengikut</span><button id="followCreator" type="button">＋ Ikuti Penulis</button></div><button type="button" id="viewCreatorProfile" class="creator-profile-link">Lihat profil kreator →</button><p id="followStatus" aria-live="polite"></p></section>
+  <article class="detail"><button id="closeDetail">‹ Kembali</button>
+   <section class="author-panel" id="authorPanel" hidden><span class="eyebrow">TENTANG PENULIS</span><h3 id="authorName"></h3><p id="authorBio"></p><div class="author-follow-row"><span id="followCount">0 pengikut</span><button id="followCreator" type="button">＋ Ikuti Penulis</button></div><button type="button" id="viewCreatorProfile" class="creator-profile-link">Lihat profil kreator →</button><p id="followStatus" aria-live="polite"></p></section><img src="${esc(cover(story))}" alt=""><small>${esc((story.kind||"CERITA").toUpperCase())}</small><h2>${esc(story.title)}</h2><p>${esc(story.synopsis||"Sinopsis belum tersedia.")}</p>
+   
    <section id="comicReaderPanel" class="comic-reader-panel" hidden><div class="reader-section-heading"><div><span class="eyebrow muted">BACA KOMIK</span><h3>Halaman Komik</h3></div><span id="comicReaderCount"></span></div><div id="comicReaderPages" class="comic-reader-pages"></div></section>
    <section class="toc-panel"><div class="reader-section-heading"><div><span class="eyebrow muted">PERJALANAN CERITA</span><h3>Daftar Isi</h3></div><span class="reader-chapter-count" id="readerChapterCount"></span></div><p id="tocStatus">Memuat daftar bab...</p><ol id="chapterToc"></ol></section>
    <section class="reader-workspace">
@@ -541,7 +542,7 @@ async function showDetail(story) {
    supabase.from("work_likes").select("*",{count:"exact",head:true}).eq("work_id",story.id),
    session?supabase.from("work_likes").select("work_id").eq("work_id",story.id).eq("user_id",session.user.id).maybeSingle():Promise.resolve({data:null}),
    session?supabase.from("user_library").select("work_id").eq("work_id",story.id).eq("user_id",session.user.id).maybeSingle():Promise.resolve({data:null}),
-   supabase.from("work_comments").select("id,parent_comment_id,body,created_at,user_id,profiles(display_name,username,avatar_url)").eq("work_id",story.id).eq("status","visible").order("created_at",{ascending:true}).limit(100),
+   supabase.from("work_comments").select("id,parent_comment_id,body,created_at,user_id").eq("work_id",story.id).eq("status","visible").order("created_at",{ascending:true}).limit(100),
    supabase.from("work_comment_likes").select("comment_id,user_id").eq("work_id",story.id)
   ]);
   $("#likeCount").textContent=String(likes||0);$("#commentCount").textContent=String(comments?.length||0);$("#discussionSummary").textContent=(comments?.length||0)+" komentar";$("#likeStory").classList.toggle("active",!!myLike);$("#saveStory").classList.toggle("active",!!mySave);$("#saveStory").setAttribute("aria-pressed",String(!!mySave));$("#saveStory").setAttribute("aria-label",mySave?"Hapus dari Koleksi":"Simpan ke Koleksi");
