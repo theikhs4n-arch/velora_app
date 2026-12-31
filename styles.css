@@ -2700,3 +2700,21 @@ body.standalone-mode[data-page="detail"] #detail #commentStatus{
  body.standalone-mode[data-page="detail"] #detail .author-panel{margin-left:14px!important;margin-right:14px!important}
  body.standalone-mode[data-page="detail"] #detail .engagement-panel{margin-left:14px!important;margin-right:14px!important}
 }
+
+/* VELORA v111 — social action row and comments on demand */
+body.standalone-mode[data-page="detail"] #detail .engagement-panel{margin:22px 18px 42px!important;padding:14px 0 22px!important;border-top:1px solid rgba(190,158,214,.16)!important}
+body.standalone-mode[data-page="detail"] #detail .engagement-actions{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:clamp(22px,7vw,38px)!important;flex-wrap:nowrap!important;width:100%!important;margin:0!important;padding:2px 0!important}
+body.standalone-mode[data-page="detail"] #detail .engagement-actions button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-width:0!important;min-height:42px!important;padding:4px 0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#f4edf8!important;font-size:13px!important;font-weight:600!important;box-shadow:none!important}
+body.standalone-mode[data-page="detail"] #detail .engagement-actions .engagement-icon{display:inline-block!important;font-family:Arial,sans-serif!important;font-size:29px!important;line-height:1!important;font-weight:400!important}
+body.standalone-mode[data-page="detail"] #detail #likeStory.active .engagement-icon{color:#ff668e!important}
+body.standalone-mode[data-page="detail"] #detail .reader-discussion{margin:18px 0 8px!important;padding:16px!important;border:1px solid rgba(190,158,214,.2)!important;border-radius:16px!important;background:rgba(35,20,49,.72)!important}
+body.standalone-mode[data-page="detail"] #detail .reader-discussion[hidden]{display:none!important}
+body.standalone-mode[data-page="detail"] #detail .reader-discussion-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin:0 0 12px!important}
+body.standalone-mode[data-page="detail"] #detail .reader-discussion-heading h3{margin:0!important;font:700 19px 'Playfair Display',Georgia,serif!important;color:#fff!important}
+body.standalone-mode[data-page="detail"] #detail .reader-discussion-heading span{color:#bca9ca!important;font-size:11px!important}
+body.standalone-mode[data-page="detail"] #detail #readerDiscussion #commentForm{display:flex!important;align-items:center!important;gap:8px!important;margin:14px 0 0!important;width:100%!important}
+body.standalone-mode[data-page="detail"] #detail #readerDiscussion #commentForm textarea{height:42px!important;min-height:42px!important;max-height:100px!important}
+body.standalone-mode[data-page="detail"] #detail #readerDiscussion #commentForm button{height:42px!important;min-height:42px!important}
+body.standalone-mode[data-page="detail"] #detail .report-row{margin-top:18px!important}
+body.standalone-mode[data-page="detail"] #detail .report-row button{padding:0!important;border:0!important;background:transparent!important;color:#9f8eaa!important;font-size:11px!important}
+@media(max-width:390px){body.standalone-mode[data-page="detail"] #detail .engagement-actions{gap:clamp(18px,6vw,26px)!important}body.standalone-mode[data-page="detail"] #detail .engagement-actions .engagement-icon{font-size:26px!important}}
