@@ -714,3 +714,20 @@ body[data-velora-mode="dark"][data-velora-theme] :is(.primary-cta,.creator-save,
  .hero-slide-newyear .hero-copy{max-width:84%!important}
  .hero-slide-newyear h1{font-size:28px!important}
 }
+
+/* Personal New Year 2027 banner — Ayu Agustin */
+.hero-slide-personal{
+ min-height:0!important;aspect-ratio:16/9!important;
+ background-image:var(--slide-art)!important;background-size:100% 100%!important;
+ background-position:center!important;background-color:#170724!important;
+ border-color:rgba(226,174,255,.7)!important;overflow:hidden!important;
+}
+.hero-slide-personal .hero-shade,.hero-slide-personal .hero-copy{display:none!important}
+.hero-slide-personal .hero-art-hitarea{
+ position:absolute!important;inset:0!important;z-index:3!important;
+ width:100%!important;height:100%!important;min-height:0!important;
+ padding:0!important;margin:0!important;border:0!important;
+ background:transparent!important;box-shadow:none!important;opacity:0!important;cursor:pointer!important;
+}
+@media(max-width:760px){.hero-slide-personal{aspect-ratio:1.18/1!important;min-height:0!important;background-size:100% 100%!important}}
+@media(max-width:380px){.hero-slide-personal{aspect-ratio:1.08/1!important}}
