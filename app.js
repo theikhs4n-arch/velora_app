@@ -1,5 +1,5 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
+let SUPABASE_URL = "";
+let SUPABASE_PUBLISHABLE_KEY = "";
 
 const $ = (s) => document.querySelector(s);
 const VELORA_REDIRECT_URL = "https://theikhs4n-arch.github.io/velora_app/";
@@ -1268,7 +1268,12 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 
 (async function init() {
   try {
+    // Load network dependencies inside init so a blocked CDN never prevents local UI handlers.
+    const config = await import("./supabase-config.js");
+    SUPABASE_URL = config.SUPABASE_URL || "";
+    SUPABASE_PUBLISHABLE_KEY = config.SUPABASE_PUBLISHABLE_KEY || "";
     if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) throw new Error("Konfigurasi Supabase belum lengkap.");
+    const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
     supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
       auth: {
         persistSession: true,
