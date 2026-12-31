@@ -2730,3 +2730,47 @@ body.standalone-mode[data-page="detail"] #detail .reader-tools button{display:gr
 body.standalone-mode[data-page="detail"] #detail .reader-tools button#readerTheme{border-left:1px solid rgba(177,137,204,.25)!important;border-radius:0 9px 9px 0!important;margin-left:3px!important;padding-left:8px!important}
 body.standalone-mode[data-page="detail"] #detail .reader-tools button:active{background:rgba(185,135,220,.2)!important;transform:scale(.96)}
 @media(max-width:390px){body.standalone-mode[data-page="detail"] #detail .reader-toolbar{gap:8px!important;padding-left:14px!important;padding-right:14px!important}body.standalone-mode[data-page="detail"] #detail .reader-toolbar-label{font-size:9px!important;letter-spacing:1px!important}body.standalone-mode[data-page="detail"] #detail .reader-tools{gap:3px!important}body.standalone-mode[data-page="detail"] #detail .reader-tools button{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important}}
+
+/* VELORA v113 — clear day/night reading contrast and familiar social icons */
+#storyReading.reader-day,
+#storyReading.reader-day .reading-chapter,
+#storyReading.reader-day .reading-chapter-heading,
+#storyReading.reader-day .reading-prose,
+#storyReading.reader-day .reading-prose p{
+ background:#fbf7ef!important;color:#29232d!important;
+}
+#storyReading.reader-day .reading-chapter h3{color:#241a2b!important}
+#storyReading.reader-day .reading-kicker{color:#76548c!important}
+#storyReading.reader-day .reading-ornament{color:#9b7540!important}
+#storyReading.reader-night,
+#storyReading.reader-night .reading-chapter,
+#storyReading.reader-night .reading-chapter-heading,
+#storyReading.reader-night .reading-prose,
+#storyReading.reader-night .reading-prose p{
+ background:#17111f!important;color:#eee7f4!important;
+}
+#storyReading.reader-night .reading-chapter h3{color:#fff8ff!important}
+#storyReading.reader-night .reading-kicker{color:#c6a7dc!important}
+#storyReading.reader-night .reading-ornament{color:#d7ad73!important}
+#storyReading.reader-day .reading-chapter-heading,
+#storyReading.reader-night .reading-chapter-heading{border-color:rgba(135,105,150,.24)!important}
+body.standalone-mode[data-page="detail"] #detail .reader-tools button#readerTheme{
+ border-left:0!important;border-radius:10px!important;margin-left:0!important;padding-left:0!important;
+}
+body.standalone-mode[data-page="detail"] #detail .reader-tools{gap:4px!important}
+body.standalone-mode[data-page="detail"] #detail .engagement-actions .engagement-icon svg{
+ display:block;width:29px;height:29px;fill:none;stroke:currentColor;
+ stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
+}
+body.standalone-mode[data-page="detail"] #detail #likeStory .engagement-icon svg{
+ fill:none;stroke-width:1.9;
+}
+body.standalone-mode[data-page="detail"] #detail #likeStory.active .engagement-icon svg{
+ fill:#ff668e;stroke:#ff668e;
+}
+body.standalone-mode[data-page="detail"] #detail #toggleComments .engagement-icon svg{
+ stroke-width:1.85;
+}
+body.standalone-mode[data-page="detail"] #detail #toggleComments[aria-expanded="true"] .engagement-icon svg{
+ fill:rgba(191,143,220,.2);stroke:#d9b3f1;
+}
