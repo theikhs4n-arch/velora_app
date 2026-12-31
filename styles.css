@@ -2462,3 +2462,104 @@ body[data-page="detail"] #detail .comic-reader-pages img{
     width:calc(100% + 40px);margin-left:-20px;margin-right:-20px;
   }
 }
+
+
+/* VELORA v109 — correct standalone reader viewport and remove stray control */
+html:has(body[data-page="detail"]),body[data-page="detail"]{
+  width:100%!important;max-width:none!important;min-height:100%!important;
+  margin:0!important;padding:0!important;overflow-x:hidden!important;
+}
+body.standalone-mode[data-page="detail"]{
+  display:block!important;width:100vw!important;max-width:none!important;
+  padding:0!important;margin:0!important;background:#10091a!important;
+}
+body.standalone-mode[data-page="detail"] #appShell{
+  display:block!important;width:100%!important;max-width:none!important;
+  min-height:100dvh!important;margin:0!important;padding:0!important;
+}
+body.standalone-mode[data-page="detail"] main{
+  display:block!important;width:100%!important;max-width:none!important;
+  min-height:100dvh!important;margin:0!important;padding:0!important;
+}
+body.standalone-mode[data-page="detail"] main>#pageTopline{display:none!important}
+body.standalone-mode[data-page="detail"] .bottom-nav{display:none!important}
+body.standalone-mode[data-page="detail"] #detail{
+  display:block!important;width:100%!important;max-width:none!important;
+  min-height:100dvh!important;margin:0!important;padding:0!important;
+}
+body.standalone-mode[data-page="detail"] #detail>.detail{
+  width:100%!important;max-width:none!important;min-height:100dvh!important;
+  margin:0!important;padding:calc(14px + env(safe-area-inset-top)) 0 calc(34px + env(safe-area-inset-bottom))!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+body.standalone-mode[data-page="detail"] #detail>.detail>#closeDetail,
+body.standalone-mode[data-page="detail"] #detail>.detail>img,
+body.standalone-mode[data-page="detail"] #detail>.detail>small,
+body.standalone-mode[data-page="detail"] #detail>.detail>h2,
+body.standalone-mode[data-page="detail"] #detail>.detail>p,
+body.standalone-mode[data-page="detail"] #detail .toc-panel,
+body.standalone-mode[data-page="detail"] #detail .author-panel,
+body.standalone-mode[data-page="detail"] #detail .engagement-panel{
+  margin-left:clamp(18px,5vw,42px)!important;
+  margin-right:clamp(18px,5vw,42px)!important;
+}
+body.standalone-mode[data-page="detail"] #detail .reader-workspace{
+  width:100%!important;max-width:none!important;
+  margin:22px 0 30px!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+}
+body.standalone-mode[data-page="detail"] #detail .reader-toolbar{
+  position:sticky!important;top:0!important;z-index:30!important;
+  display:flex!important;width:100%!important;min-height:58px!important;
+  margin:0!important;padding:9px clamp(18px,5vw,42px)!important;
+  border:0!important;border-bottom:1px solid rgba(201,169,234,.22)!important;
+  background:rgba(28,12,44,.98)!important;backdrop-filter:blur(18px);
+}
+body.standalone-mode[data-page="detail"] #detail .reader-tools select,
+body.standalone-mode[data-page="detail"] #detail #readerSpacing{
+  display:none!important;visibility:hidden!important;width:0!important;
+  min-width:0!important;max-width:0!important;flex:0 0 0!important;
+  padding:0!important;margin:0!important;border:0!important;
+}
+body.standalone-mode[data-page="detail"] #detail .reader-tools{
+  display:flex!important;align-items:center!important;gap:10px!important;
+}
+body.standalone-mode[data-page="detail"] #detail .reader-tools button{
+  display:grid!important;place-items:center!important;
+  width:42px!important;height:40px!important;min-width:42px!important;
+  min-height:40px!important;padding:0!important;border:1px solid #64447e!important;
+  border-radius:11px!important;background:#2b1744!important;
+  color:#fff!important;font-size:17px!important;box-shadow:none!important;
+}
+body.standalone-mode[data-page="detail"] #detail .reader-progress-track{
+  width:100%!important;margin:0 0 18px!important;border-radius:0!important;
+}
+body.standalone-mode[data-page="detail"] #detail .reader-paper{
+  width:100%!important;max-width:820px!important;margin:0 auto!important;
+  padding:clamp(22px,5vw,54px) clamp(22px,6vw,68px)!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+body.standalone-mode[data-page="detail"] #detail .reading-chapter{
+  width:100%!important;max-width:680px!important;margin:0 auto!important;
+}
+body.standalone-mode[data-page="detail"] #detail .comic-reader-panel{
+  width:100vw!important;max-width:none!important;margin:24px 0 32px!important;
+}
+body.standalone-mode[data-page="detail"] #detail .comic-reader-pages{
+  width:100%!important;max-width:none!important;margin:0!important;
+}
+body.standalone-mode[data-page="detail"] #detail .comic-reader-pages img{
+  display:block!important;width:100%!important;max-width:none!important;
+  height:auto!important;margin:0!important;border:0!important;border-radius:0!important;
+}
+@media(max-width:600px){
+  body.standalone-mode[data-page="detail"] #detail .reader-paper{
+    padding:24px 22px!important;
+  }
+  body.standalone-mode[data-page="detail"] #detail .reader-toolbar{
+    padding-left:20px!important;padding-right:20px!important;
+  }
+  body.standalone-mode[data-page="detail"] #detail .reading-prose{
+    font-size:var(--reader-font-size,19px)!important;line-height:1.88!important;
+  }
+}
