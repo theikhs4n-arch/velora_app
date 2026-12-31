@@ -27,11 +27,13 @@ jobs:
           const fs = require('fs');
           const html = fs.readFileSync('index.html', 'utf8');
           const sw = fs.readFileSync('sw.js', 'utf8');
-          const assets = ['styles.css', 'home.css', 'app.js'];
-          for (const asset of assets) {
-            const match = html.match(new RegExp(asset.replace('.', '\\\\.') + '\\\\?v=([^"\\\\s]+)'));
-            if (!match) throw new Error('Missing versioned asset in index.html: ' + asset);
-            const expected = './' + asset + '?v=' + match[1];
+          for (const asset of ['styles.css', 'home.css', 'app.js']) {
+            const marker = asset + '?v=';
+            const index = html.indexOf(marker);
+            if (index < 0) throw new Error('Missing versioned asset in index.html: ' + asset);
+            const version = html.slice(index + marker.length).match(/^[^"\\s]+/);
+            if (!version) throw new Error('Missing asset version: ' + asset);
+            const expected = './' + asset + '?v=' + version[0];
             if (!sw.includes(expected)) throw new Error('Service Worker APP_SHELL mismatch: ' + expected);
           }
           console.log('JavaScript syntax and app-shell asset versions are valid.');
