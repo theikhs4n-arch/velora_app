@@ -178,7 +178,7 @@ document.querySelectorAll(".quick-menu [data-quick], .category-nav [data-quick]"
  if(action==="popular"){activeKind="ranking";applyStoryFilters();$("#explore").scrollIntoView({behavior:"smooth"});return;}
  if(action==="latest"){activeKind="all";applyStoryFilters();$("#explore").scrollIntoView({behavior:"smooth"});return;}
  if(action==="premium"){$("#premiumBtn").click();return;}
- toast(({reward:"Program reward VELORA sedang disiapkan.",event:"Event VELORA akan segera hadir.",editor:"Pilihan Editor akan segera hadir."}[action]||"Segera hadir."));
+ if(action==="community"){openStandalonePage("community","Komunitas");$("#communityPage").hidden=false;loadCommunityFeed();return;}if(action==="reward"){openStandalonePage("reward","Reward VELORA");$("#rewardPage").hidden=false;return;}toast(({event:"Event VELORA akan segera hadir.",editor:"Pilihan Editor akan segera hadir."}[action]||"Segera hadir."));
 }));
 document.addEventListener("click",event=>{
  const featured=event.target.closest(".hero-read");
@@ -1122,13 +1122,32 @@ $("#notificationList").addEventListener("click",event=>activateNotification(even
 $("#notificationList").addEventListener("keydown",event=>{
  if((event.key==="Enter"||event.key===" ")&&event.target.matches("[data-notification-id]")){event.preventDefault();activateNotification(event.target);}
 });
+async function loadCommunityFeed(){
+ const host=$("#communityFeed"),status=$("#communityStatus");
+ if(!supabase){status.textContent="Layanan komunitas belum terhubung.";host.innerHTML="";return;}
+ status.textContent="Memuat diskusi terbaru...";
+ const {data,error}=await supabase.from("work_comments").select("id,body,created_at,work_id,works(title,kind,status)").eq("status","visible").order("created_at",{ascending:false}).limit(30);
+ if(error){status.textContent="Diskusi belum dapat dimuat: "+error.message;host.innerHTML="";return;}
+ const rows=(data||[]).filter(row=>row.works?.status==="published");
+ status.textContent=rows.length?rows.length+" percakapan terbaru":"Belum ada diskusi terbaru.";
+ host.innerHTML=rows.length?rows.map(row=>'<article class="community-comment-card"><div class="community-comment-top"><span class="community-avatar">V</span><div><b>Pembaca VELORA</b><small>'+new Date(row.created_at).toLocaleString("id-ID")+'</small></div><span class="community-kind">'+(row.works.kind==="comic"?"Komik":"Novel")+'</span></div><p>'+esc(row.body)+'</p><button type="button" class="community-work-link" data-community-work="'+esc(row.work_id)+'">Diskusi pada: '+esc(row.works.title)+' <span>›</span></button></article>').join(""):'<div class="community-empty">Belum ada percakapan. Baca karya dan mulai diskusi bersama komunitas VELORA.</div>';
+}
+$("#communityFeed").addEventListener("click",async event=>{
+ const button=event.target.closest("[data-community-work]");if(!button)return;
+ let story=stories.find(item=>String(item.id)===String(button.dataset.communityWork));
+ if(!story){await loadStories();story=stories.find(item=>String(item.id)===String(button.dataset.communityWork));}
+ if(story)showDetail(story);
+});
+$("#openCreatorMilestones").addEventListener("click",()=>{
+ document.querySelector('[data-tab="creator"]')?.click();
+});
 function openStandalonePage(page,title){
  document.body.classList.remove("creator-mode");
  document.body.classList.add("standalone-mode");
  document.body.dataset.page=page;
  $("#pageTopline").hidden=false;
  $("#pageTitle").textContent=title;
- $("#creatorStudio").hidden=true;$("#userProfile").hidden=true;$("#library").hidden=true;$("#detail").hidden=true;$("#notifications").hidden=true;$("#publicCreator").hidden=true;
+ $("#creatorStudio").hidden=true;$("#userProfile").hidden=true;$("#library").hidden=true;$("#detail").hidden=true;$("#notifications").hidden=true;$("#publicCreator").hidden=true;$("#communityPage").hidden=true;$("#rewardPage").hidden=true;
  if(page==="home"){$("#pageTopline").hidden=true;document.body.classList.remove("standalone-mode");delete document.body.dataset.page;}
 }
 $("#pageBack").addEventListener("click",()=>{
