@@ -601,3 +601,20 @@ body[data-velora-mode="dark"][data-velora-theme] :is(.primary-cta,.creator-save,
 .hero-track.is-dragging{cursor:grabbing;scroll-behavior:auto;scroll-snap-type:none}
 .hero-track.is-dragging .hero-slide{pointer-events:none}
 .hero-track .hero-slide{-webkit-user-drag:none}
+
+
+/* VELORA Android usability refinement */
+@media(max-width:760px){
+  .bottom-nav button{min-height:44px;align-content:center;gap:4px}
+  .bottom-nav button small{line-height:1.2}
+  .category-nav button,.quick-menu button,.section-more,
+  .bottom-nav button,.top-actions button{ -webkit-tap-highlight-color:transparent; }
+  .story-grid .discovery-card,.recommend-card{scroll-margin-inline:12px}
+}
+:where(button,a,[role="button"],input,select,textarea):focus-visible{
+  outline:2px solid #d8a7f4!important;
+  outline-offset:3px!important;
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
