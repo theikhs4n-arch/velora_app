@@ -601,3 +601,48 @@ body[data-velora-mode="dark"][data-velora-theme] :is(.primary-cta,.creator-save,
 .hero-track.is-dragging{cursor:grabbing;scroll-behavior:auto;scroll-snap-type:none}
 .hero-track.is-dragging .hero-slide{pointer-events:none}
 .hero-track .hero-slide{-webkit-user-drag:none}
+
+
+/* VELORA New Year 2027 — first featured banner */
+.hero-slide-newyear{
+ background-image:
+  linear-gradient(90deg,rgba(8,4,18,.97) 0%,rgba(13,5,26,.91) 38%,rgba(17,7,31,.48) 67%,rgba(18,7,31,.08) 100%),
+  var(--slide-art)!important;
+ background-size:cover!important;
+ background-position:center!important;
+ border-color:rgba(231,194,255,.55)!important;
+}
+.hero-slide-newyear:before,.hero-slide-newyear:after{display:none!important}
+.hero-slide-newyear .hero-copy{max-width:59%!important}
+.hero-slide-newyear .eyebrow{color:#f5d99d!important;font-weight:800!important;letter-spacing:1.35px!important}
+.hero-slide-newyear .eyebrow i{background:#f3d39a!important;box-shadow:0 0 12px #f3d39a!important}
+.hero-slide-newyear h1{
+ max-width:620px!important;
+ color:#fff8ed!important;
+ font-size:clamp(32px,4.8vw,58px)!important;
+ line-height:1.06!important;
+ text-shadow:0 3px 24px rgba(0,0,0,.35)!important;
+}
+.hero-slide-newyear p{color:#eee1f8!important;max-width:420px!important}
+.hero-slide-newyear .primary-cta{
+ border-color:#f0d49b!important;
+ background:linear-gradient(135deg,#e8c783,#a875c9 100%)!important;
+ color:#21102d!important;
+ box-shadow:0 8px 24px rgba(210,158,231,.24)!important;
+}
+@media(max-width:760px){
+ .hero-slide-newyear{
+  min-height:280px!important;
+  background-image:linear-gradient(90deg,rgba(8,4,18,.96) 0%,rgba(13,5,26,.86) 52%,rgba(17,7,31,.4) 100%),var(--slide-art)!important;
+  background-position:64% center!important;
+ }
+ .hero-slide-newyear .hero-copy{max-width:83%!important}
+ .hero-slide-newyear h1{font-size:clamp(27px,7.2vw,36px)!important;line-height:1.08!important}
+ .hero-slide-newyear p{max-width:270px!important;font-size:11px!important}
+ .hero-slide-newyear .eyebrow{font-size:9px!important;letter-spacing:1px!important}
+}
+@media(max-width:380px){
+ .hero-slide-newyear{min-height:270px!important;background-position:66% center!important}
+ .hero-slide-newyear .hero-copy{max-width:88%!important}
+ .hero-slide-newyear h1{font-size:27px!important}
+}
