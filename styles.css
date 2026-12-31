@@ -2790,3 +2790,25 @@ body.standalone-mode[data-page="detail"] #detail #saveStory{position:relative!im
 @media(prefers-reduced-motion:reduce){.bottom-nav button{transition:none!important}}
 
 body.standalone-mode[data-page="detail"] #detail #saveStory.active:after{content:none!important}
+
+/* VELORA v116 — report back action and threaded discussion */
+.report-form-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 14px}
+.report-form-heading h3{margin:0;font-size:18px;color:var(--text)}
+#closeReport{border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--text);padding:8px 12px;font-size:12px;font-weight:700}
+.reader-comment{padding:13px 0;border-bottom:1px solid rgba(190,158,214,.12)}
+.reader-comment-author{display:flex;align-items:center;gap:9px}
+.reader-comment-avatar{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#74449a,#38214e);color:#fff;font-size:12px;font-weight:800}
+.reader-comment-author>div{display:grid;gap:2px}.reader-comment-author b{font-size:12px;color:var(--text)}.reader-comment-author small{font-size:10px;color:var(--muted)}
+.reader-comment>p{margin:8px 0 7px!important;font-size:13px!important;line-height:1.55!important;color:var(--text)!important;overflow-wrap:anywhere}
+.reader-comment-actions{display:flex;align-items:center;gap:18px}
+.reader-comment-actions button{padding:3px 0!important;border:0!important;background:transparent!important;color:var(--muted)!important;font-size:11px!important;font-weight:650!important}
+.reader-comment-actions button.active{color:#ed8caf!important}
+.reader-comment-replies{margin:12px 0 0 17px;padding-left:12px;border-left:2px solid rgba(186,133,220,.28)}
+.reader-comment-reply{padding:9px 0;border-bottom:0}
+.reader-comment-reply .reader-comment-avatar{width:27px;height:27px;flex-basis:27px;font-size:10px}
+.comment-reply-form{margin:10px 0 4px 40px;padding:10px;border:1px solid rgba(190,158,214,.18);border-radius:12px;background:rgba(12,6,20,.28)}
+.comment-reply-form[hidden]{display:none!important}
+.comment-reply-form textarea{box-sizing:border-box;width:100%;min-height:58px;resize:vertical;border:1px solid var(--line);border-radius:9px;padding:9px;background:var(--surface);color:var(--text);font:inherit;font-size:12px}
+.comment-reply-form>div{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.comment-reply-form button{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--surface2);color:var(--text);font-size:11px;font-weight:700}
+.comment-reply-form button[type=submit]{background:#74449a;border-color:#74449a;color:#fff}
