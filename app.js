@@ -456,7 +456,7 @@ async function showDetail(story) {
    toc.innerHTML=chapters.map((ch,i)=>'<li><button type="button" data-read-chapter="'+i+'">'+esc(ch.title||("Bab "+ch.chapter_number))+'</button></li>').join("");
    let currentChapterIndex=0,readerFontSize=15,readerDark=true,readerSpacing=1.35;
    try{const savedFontSize=Number(localStorage.getItem("velora_reader_font_size"));if(Number.isFinite(savedFontSize)&&savedFontSize>=15&&savedFontSize<=25)readerFontSize=savedFontSize;const savedSpacing=Number(localStorage.getItem("velora_reader_spacing"));if([1,1.35,1.7].includes(savedSpacing))readerSpacing=savedSpacing;}catch{}
-   const paintReader=()=>{reader.style.setProperty("--reader-font-size",readerFontSize+"px");reader.style.setProperty("--reader-paragraph-gap",readerSpacing+"em");reader.classList.toggle("reader-night",readerDark);$("#readerTheme").textContent=readerDark?"☀":"☾";const spacingControl=$("#readerSpacing");if(spacingControl)spacingControl.value=String(readerSpacing);};
+   const paintReader=()=>{reader.style.setProperty("--reader-font-size",readerFontSize+"px");reader.style.setProperty("--reader-paragraph-gap",readerSpacing+"em");reader.classList.toggle("reader-night",readerDark);reader.classList.toggle("reader-day",!readerDark);reader.dataset.readerTheme=readerDark?"dark":"light";$("#readerTheme").textContent=readerDark?"☀":"☾";$("#readerTheme").setAttribute("aria-label",readerDark?"Aktifkan mode terang":"Aktifkan mode gelap");$("#readerTheme").title=readerDark?"Mode terang":"Mode gelap";const spacingControl=$("#readerSpacing");if(spacingControl)spacingControl.value=String(readerSpacing);};
    let progressSaveTimer=null;
    let restoringReadPosition=false;
    const saveReadPosition=()=>{
