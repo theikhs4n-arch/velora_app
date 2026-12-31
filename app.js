@@ -290,17 +290,6 @@ async function loadRecommendations(){
  host.innerHTML=scored.slice(0,12).map(work=>'<article class="recommend-card" data-id="'+esc(work.id)+'" tabindex="0" role="button" aria-label="Buka '+esc(work.title)+'"><img loading="lazy" src="'+esc(cover(work))+'" alt="Sampul '+esc(work.title)+'"><span><small>'+esc((work.genre||[]).slice(0,2).map(genreIndonesia).join(" · ")||"Karya VELORA")+'</small><b>'+esc(work.title)+'</b><em>'+esc(({novel:"Novel",comic:"Komik",video:"Video"}[work.kind]||"Cerita"))+' · Baca sekarang →</em></span></article>').join("");
  section.hidden=false;
 }
-async function loadContinueReading(){
- const section=$("#continueSection"),host=$("#continueCard");
- if(!section||!host)return;
- if(!session){section.hidden=true;return;}
- const {data,error}=await supabase.from("reading_progress").select("work_id,chapter_id,updated_at,works(id,title,kind,cover_url),work_chapters(title,chapter_number)").eq("user_id",session.user.id).order("updated_at",{ascending:false}).limit(1).maybeSingle();
- if(error||!data?.works){section.hidden=true;return;}
- const work=data.works,chapter=data.work_chapters;
- host.innerHTML='<button type="button" class="continue-card" data-continue-work="'+esc(work.id)+'"><img src="'+esc(work.cover_url||"")+'" alt=""><span><b>'+esc(work.title)+'</b><small>'+esc(chapter?.title||("Bab "+(chapter?.chapter_number||1)))+'</small><em>Lanjutkan membaca →</em></span></button>';
- section.hidden=false;
-}
-
 async function loadUserProfile(){
  if(!session)return;
  $("#profileEmail").textContent=session.user.email||"Akun Google";
