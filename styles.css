@@ -2788,3 +2788,5 @@ body.standalone-mode[data-page="detail"] #detail #saveStory{position:relative!im
 .bottom-nav button:active{transform:scale(.96)!important}
 .bottom-nav button{transition:color .16s ease,transform .16s ease!important}
 @media(prefers-reduced-motion:reduce){.bottom-nav button{transition:none!important}}
+
+body.standalone-mode[data-page="detail"] #detail #saveStory.active:after{content:none!important}
