@@ -205,7 +205,7 @@ async function loadStories() {
     }
     stories = (data || []).map(work => ({...work, creatorName:creatorNames[work.creator_id]||"Penulis VELORA", cover_path:work.cover_url, rating:"Baru"}));
     $("#status").textContent = stories.length ? "" : "Belum ada cerita terbit. Jadilah kreator pertama yang menerbitkan karya di VELORA.";
-    await loadPopularity();populateGenreFilter();applyStoryFilters();loadRecommendations();buildFeaturedCarousel();
+    await loadPopularity();populateGenreFilter();applyStoryFilters();loadRecommendations();loadContinueReading();buildFeaturedCarousel();
   } catch (error) {
     console.error("VELORA stories:", error);
     stories = demo;
@@ -213,6 +213,29 @@ async function loadStories() {
     await loadPopularity();populateGenreFilter();applyStoryFilters();loadRecommendations();buildFeaturedCarousel();
   }
 }
+
+async function loadContinueReading(){
+ const section=$("#continueReadingSection"),host=$("#continueReadingList");
+ if(!section||!host)return;
+ if(!session||!supabase){section.hidden=true;host.innerHTML="";return;}
+ const {data,error}=await supabase.from("reading_progress")
+  .select("work_id,chapter_id,position,updated_at,works(id,title,kind,cover_url,status)")
+  .eq("user_id",session.user.id).order("updated_at",{ascending:false}).limit(12);
+ if(error){console.warn("VELORA continue reading:",error.message);section.hidden=true;return;}
+ const rows=(data||[]).filter(row=>row.works&&row.works.status==="published");
+ if(!rows.length){section.hidden=true;host.innerHTML="";return;}
+ host.innerHTML=rows.map(row=>{
+  const work=row.works,kind=work.kind==="comic"?"Komik":"Novel";
+  return '<button type="button" class="continue-reading-card" data-continue-work="'+esc(work.id)+'"><img loading="lazy" src="'+esc(work.cover_url||"assets/velora-mark.svg")+'" alt=""><span class="continue-reading-copy"><b>'+esc(work.title)+'</b><small>'+kind+' · '+(row.chapter_id?"Lanjutkan bacaan terakhir":"Mulai membaca")+'</small></span><strong aria-hidden="true">›</strong></button>';
+ }).join("");
+ section.hidden=false;
+}
+$("#continueReadingList")?.addEventListener("click",async event=>{
+ const card=event.target.closest("[data-continue-work]");if(!card)return;
+ let story=stories.find(item=>String(item.id)===String(card.dataset.continueWork));
+ if(!story){await loadStories();story=stories.find(item=>String(item.id)===String(card.dataset.continueWork));}
+ if(story)showDetail(story);
+});
 
 async function loadRecommendations(){
  const section=$("#recommendSection"),host=$("#recommendGrid");
