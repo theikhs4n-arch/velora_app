@@ -113,10 +113,10 @@ async function loadPopularity(){
 function buildFeaturedCarousel(){
  const track=$("#heroTrack"),dots=$("#heroDots");if(!track||!dots)return;
  const slides=[
-  {art:"assets/hero-new-year-2027.svg",eyebrow:"✨ SAMBUT TAHUN BARU · 2027",title:"Selamat Tahun Baru 2027!",description:"Semoga tahun ini membawa harapan baru, kebahagiaan, dan cerita indah yang tak terlupakan. Mari mulai petualangan baru bersama VELORA.",action:"catalog",cta:"Jelajahi Cerita",special:"newyear"},
-  {art:"assets/hero-velora-rose.svg",eyebrow:"PILIH CERITAMU",title:"Romansa, fantasi, dan petualangan.",description:"Buka halaman baru dan temukan dunia yang terasa dekat.",action:"catalog",cta:"Temukan Bacaan"},
-  {art:"assets/hero-velora-starlight.svg",eyebrow:"RUANG NYAMAN UNTUK PEMBACA",title:"Simpan cerita. Lanjutkan kapan saja.",description:"Koleksi bacaan favoritmu dan nikmati pengalaman membaca yang lebih nyaman.",action:"catalog",cta:"Lihat Koleksi"},
-  {art:"assets/hero-velora-moonlit.svg",eyebrow:"UNTUK PARA KREATOR",title:"Mulai kisahmu bersama VELORA.",description:"Terbitkan novel atau komik dan bagikan ceritamu kepada pembaca.",action:"creator",cta:"Mulai Berkarya"}
+  {art:"assets/hero-new-year-2027.svg",eyebrow:"MALAM INI · BABAK BARU DIMULAI",title:"Sambut 2027. Tulis kisah terbaikmu.",description:"Awali tahun dengan kisah yang layak dikenang. Temukan dunia baru dan biarkan imajinasimu melangkah lebih jauh.",action:"catalog",cta:"Jelajahi Koleksi",special:"newyear"},
+  {art:"assets/hero-velora-rose.svg",eyebrow:"KURASI PILIHAN VELORA",title:"Kisah yang tinggal lebih lama.",description:"Dari romansa yang menggetarkan hingga fantasi yang memikat—temukan bacaan yang selaras dengan duniamu.",action:"catalog",cta:"Temukan Kisah"},
+  {art:"assets/hero-velora-starlight.svg",eyebrow:"PENGALAMAN MEMBACA PERSONAL",title:"Setiap cerita, punya tempatnya.",description:"Bangun koleksi pilihanmu dan kembali ke halaman terakhir, kapan pun kamu ingin.",action:"catalog",cta:"Buka Koleksi"},
+  {art:"assets/hero-velora-moonlit.svg",eyebrow:"UNTUK PENULIS & ILUSTRATOR",title:"Karyamu layak menemukan pembacanya.",description:"Terbitkan novel atau komik, hadirkan semesta ciptaanmu, dan tumbuh bersama komunitas VELORA.",action:"creator",cta:"Masuk Ruang Kreator"}
  ];
  const markup=(item,index)=>'<article class="hero-slide hero-slide-art '+(item.special?'hero-slide-'+item.special:'')+'" data-slide="'+index+'" style="--slide-art:url(&quot;'+item.art+'&quot;)"><div class="hero-shade"></div><div class="hero-copy"><span class="eyebrow"><i></i> '+esc(item.eyebrow)+'</span><h1>'+esc(item.title)+'</h1><p>'+esc(item.description)+'</p><button type="button" class="primary-cta hero-read" data-action="'+item.action+'">'+esc(item.cta)+' <b>›</b></button></div></article>';
  track.innerHTML=slides.map((item,index)=>markup(item,index)).join("")+markup(slides[0],slides.length);
