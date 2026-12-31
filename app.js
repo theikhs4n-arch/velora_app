@@ -766,6 +766,8 @@ $("#comicPageList").addEventListener("click",e=>{
  renderComicPages();
 });
 async function persistComicPages(workId){
+ const {data:previousPages,error:readError}=await supabase.from("comic_pages").select("id").eq("work_id",workId);
+ if(readError)throw readError;
  const uploaded=[];
  for(let i=0;i<comicPages.length;i++){
   const page=comicPages[i];let imageUrl=page.image_url||null;
@@ -779,9 +781,14 @@ async function persistComicPages(workId){
   if(!imageUrl)continue;
   uploaded.push({work_id:workId,page_number:i+1,image_url:imageUrl});
  }
- const {error:deleteError}=await supabase.from("comic_pages").delete().eq("work_id",workId);
- if(deleteError)throw deleteError;
- if(uploaded.length){const {error}=await supabase.from("comic_pages").insert(uploaded);if(error)throw error;}
+ if(!uploaded.length)throw new Error("Tidak ada halaman komik valid untuk disimpan.");
+ const {error:insertError}=await supabase.from("comic_pages").insert(uploaded);
+ if(insertError)throw insertError;
+ const previousIds=(previousPages||[]).map(page=>page.id).filter(Boolean);
+ if(previousIds.length){
+  const {error:deleteError}=await supabase.from("comic_pages").delete().in("id",previousIds);
+  if(deleteError)throw deleteError;
+ }
 }
 workType.addEventListener("change",updateCreatorType);
 function slugify(value){return value.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70)||"karya";}
