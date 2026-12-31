@@ -2774,3 +2774,17 @@ body.standalone-mode[data-page="detail"] #detail #toggleComments .engagement-ico
 body.standalone-mode[data-page="detail"] #detail #toggleComments[aria-expanded="true"] .engagement-icon svg{
  fill:rgba(191,143,220,.2);stroke:#d9b3f1;
 }
+
+/* VELORA v114 — visible saved state and consistent selected navigation */
+body.standalone-mode[data-page="detail"] #detail #saveStory.active{color:#e3b8ff!important}
+body.standalone-mode[data-page="detail"] #detail #saveStory.active .engagement-icon svg{fill:rgba(202,145,241,.3)!important;stroke:#e3b8ff!important;stroke-width:2.2!important}
+body.standalone-mode[data-page="detail"] #detail #saveStory.active:after{content:"Tersimpan";font-size:10px;font-weight:700;color:#d9b2f0;position:absolute;transform:translateY(25px)}
+body.standalone-mode[data-page="detail"] #detail #saveStory{position:relative!important}
+.bottom-nav button{ -webkit-tap-highlight-color:transparent!important}
+.bottom-nav button.active{color:#f0d5ff!important}
+.bottom-nav button.active .nav-icon{border-radius:10px;background:rgba(171,101,211,.15);box-shadow:0 0 13px rgba(171,101,211,.12)}
+.bottom-nav button.active .nav-icon svg{stroke:#f0d5ff!important;stroke-width:2.1!important}
+.bottom-nav button.active small{color:#f0d5ff!important;font-weight:750!important}
+.bottom-nav button:active{transform:scale(.96)!important}
+.bottom-nav button{transition:color .16s ease,transform .16s ease!important}
+@media(prefers-reduced-motion:reduce){.bottom-nav button{transition:none!important}}
