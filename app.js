@@ -536,7 +536,7 @@ async function showDetail(story) {
  }else{$("#tocStatus").textContent="Daftar isi belum tersedia untuk contoh ini.";}
  const isRealWork=story.id&&!String(story.id).startsWith("demo-");
  if(isRealWork){
-  const [{count:likes},{data:myLike},{data:mySave},{data:comments,error:commentError},{data:commentLikes,error:commentLikeError}]=await Promise.all([
+  let [{count:likes},{data:myLike},{data:mySave},{data:comments,error:commentError},{data:commentLikes,error:commentLikeError}]=await Promise.all([
    supabase.from("work_likes").select("*",{count:"exact",head:true}).eq("work_id",story.id),
    session?supabase.from("work_likes").select("work_id").eq("work_id",story.id).eq("user_id",session.user.id).maybeSingle():Promise.resolve({data:null}),
    session?supabase.from("user_library").select("work_id").eq("work_id",story.id).eq("user_id",session.user.id).maybeSingle():Promise.resolve({data:null}),
