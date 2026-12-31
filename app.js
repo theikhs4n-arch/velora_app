@@ -1190,7 +1190,7 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
  $("#auth").hidden=true;
  $("#detail").hidden=true;
  $("#library").hidden=true;
- $("#notifications").hidden=true;
+ $("#notifications").hidden=true;$("#communityPage").hidden=true;$("#rewardPage").hidden=true;
  $("#creatorStudio").hidden=true;
  document.body.classList.remove("creator-mode");
  $("#userProfile").hidden=true;
