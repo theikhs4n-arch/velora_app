@@ -1,14 +1,14 @@
 -- VELORA: grant the first event administrator to one exact Google-login email.
--- Replace the placeholder before running. Execute only from the Supabase SQL Editor as project owner.
+-- Execute only from the Supabase SQL Editor as project owner.
 -- Never put this privilege change in client-side JavaScript or user_metadata.
 
 do $$
 declare
- target_email text := lower(trim('GANTI_DENGAN_EMAIL_LOGIN_GOOGLE'));
+ target_email text := lower(trim('theikhs4n@gmail.com'));
  affected integer;
 begin
- if target_email = '' or target_email = 'ganti_dengan_email_login_google' then
-  raise exception 'Replace GANTI_DENGAN_EMAIL_LOGIN_GOOGLE with the exact account email first.';
+ if target_email = '' then
+  raise exception 'The admin email cannot be empty.';
  end if;
 
  update auth.users
