@@ -1241,7 +1241,7 @@ async function loadVeloraEvents(){
  const rows=data||[];let registered=new Set(),participantCounts={};
  const publicRows=rows.filter(row=>row.status==="published");
  if(session&&publicRows.length){const result=await supabase.from("velora_event_registrations").select("event_id").eq("user_id",session.user.id).in("event_id",publicRows.map(row=>row.id));if(!result.error)registered=new Set((result.data||[]).map(row=>row.event_id));}
- if(admin&&rows.length){const counts=await Promise.all(rows.map(async row=>{const result=await supabase.from("velora_event_registrations").select("id",{count:"exact",head:true}).eq("event_id",row.id);return [row.id,result.count||0,result.error];}));for(const [id,count,error] of counts){participantCounts[id]=count;if(error)console.warn("VELORA participant count:",error.message);}}
+ if(admin&&rows.length){const counts=await Promise.all(rows.map(async row=>{const result=await supabase.from("velora_event_registrations").select("event_id",{count:"exact",head:true}).eq("event_id",row.id);return [row.id,result.count||0,result.error];}));for(const [id,count,error] of counts){participantCounts[id]=count;if(error)console.warn("VELORA participant count:",error.message);}}
  status.textContent=rows.length?rows.length+" event":"Belum ada event aktif.";
  host.innerHTML=rows.length?rows.map(item=>{
   const ended=new Date(item.ends_at)<new Date(),started=new Date(item.starts_at)<=new Date(),joined=registered.has(item.id);
