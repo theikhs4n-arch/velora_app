@@ -68,3 +68,10 @@ drop policy if exists "Admins read VELORA member profiles" on public.profiles;
 create policy "Admins read VELORA member profiles"
 on public.profiles for select to authenticated
 using (public.velora_is_admin());
+
+ 
+-- Admins may remove a registration for moderation or event administration.
+drop policy if exists "Admins remove VELORA event registrations" on public.velora_event_registrations;
+create policy "Admins remove VELORA event registrations"
+on public.velora_event_registrations for delete to authenticated
+using (public.velora_is_admin());
