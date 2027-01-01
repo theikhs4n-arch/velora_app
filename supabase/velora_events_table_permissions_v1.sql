@@ -54,3 +54,10 @@ drop policy if exists "Users cancel own VELORA event registration" on public.vel
 create policy "Users cancel own VELORA event registration"
 on public.velora_event_registrations for delete to authenticated
 using (auth.uid() = user_id);
+
+ 
+-- Admins can inspect every registration for event participant management.
+drop policy if exists "Admins read all VELORA event registrations" on public.velora_event_registrations;
+create policy "Admins read all VELORA event registrations"
+on public.velora_event_registrations for select to authenticated
+using (public.velora_is_admin());
