@@ -81,13 +81,19 @@ function render(items) {
 function applyStoryFilters(){
  const query=$("#searchInput").value.trim().toLowerCase();
  const genre=$("#genreFilter")?.value||"";
+ const sort=$("#sortStories")?.value||"popular";
  const filtered=stories.filter(story=>{
   const kindOk=activeKind==="all"||activeKind==="ranking"||story.kind===activeKind;
   const genreOk=!genre||(story.genre||[]).some(g=>String(g).toLowerCase()===genre);
-  const queryOk=!query||(story.title+" "+(story.synopsis||"")+" "+(story.genre||[]).join(" ")+" "+(story.kind||"")).toLowerCase().includes(query);
+  const searchable=[story.title,story.synopsis,story.creatorName,(story.genre||[]).join(" "),story.kind].filter(Boolean).join(" ").toLowerCase();
+  const queryOk=!query||searchable.includes(query);
   return kindOk&&genreOk&&queryOk;
  });
- render(activeKind==="ranking"?[...filtered].sort((a,b)=>(b.likeCount||0)-(a.likeCount||0)):filtered);
+ const sorted=[...filtered];
+ if(activeKind==="ranking"||sort==="popular")sorted.sort((a,b)=>(b.likeCount||0)-(a.likeCount||0));
+ else if(sort==="newest")sorted.sort((a,b)=>new Date(b.published_at||b.created_at||0)-new Date(a.published_at||a.created_at||0));
+ else if(sort==="az")sorted.sort((a,b)=>(a.title||"").localeCompare(b.title||"","id"));
+ render(sorted);
 }
 function populateGenreFilter(){
  const select=$("#genreFilter");if(!select)return;
@@ -757,6 +763,7 @@ $("#searchBtn").addEventListener("click", () => {
 });
 $("#clearSearch").addEventListener("click", () => { $("#searchInput").value = ""; $("#genreFilter").value=""; activeKind="all"; applyStoryFilters(); $("#searchInput").focus(); });
 $("#genreFilter").addEventListener("change",applyStoryFilters);
+$("#sortStories")?.addEventListener("change",applyStoryFilters);
 $("#searchInput").addEventListener("input", (event) => {
   const query = event.target.value.toLowerCase();
   applyStoryFilters();
