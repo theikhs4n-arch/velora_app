@@ -3141,3 +3141,7 @@ body.logged-out #auth .signed-in-panel{display:none!important}
 @supports(height:100dvh){
   body.logged-out,body.logged-out #auth{min-height:100dvh!important}
 }
+
+
+/* Security: the hidden event-admin panel must stay hidden on non-admin accounts. */
+#eventAdminPanel[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
