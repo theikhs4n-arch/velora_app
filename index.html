@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#160b22"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="VELORA — Baca, tulis, dan tonton cerita. Rumah bagi pembaca dan kreator."><link rel="icon" type="image/svg+xml" href="assets/velora-mark.svg?v=14">
 <link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=129"><link rel="stylesheet" href="home.css?v=29"><title>VELORA — Enter a World of Stories</title>
+<link rel="stylesheet" href="styles.css?v=130"><link rel="stylesheet" href="home.css?v=29"><title>VELORA — Enter a World of Stories</title>
 </head>
 <body>
 <div id="appShell">
@@ -68,7 +68,7 @@
  <div class="account-profile-card">
   <div class="profile-identity"><div class="profile-avatar" id="accountHubAvatar">V</div><div class="account-profile-copy"><b id="accountHubName">Pengguna VELORA</b><small id="accountHubEmail">Anggota VELORA</small><span class="account-creator-badge">✦ Kreator</span></div><button type="button" class="account-edit-profile" data-account-action="profile">✎ <span>Edit Profil</span> ›</button></div>
  </div>
- <button type="button" id="accountHubLogin" class="auth-google" hidden><span class="google-g" aria-hidden="true">G</span> Masuk dengan Google</button>
+ <button type="button" id="accountHubLogin" class="auth-google" hidden><svg class="google-brand-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12Z"/></svg><span>Masuk dengan Google</span></button>
  <section class="account-section"><h3 class="account-section-title"><span class="account-section-symbol">♙</span> Akun &amp; Preferensi</h3><div class="account-menu-panel">
   <button type="button" data-account-action="profile"><span class="account-menu-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.2 3.1-5 7-5s6.3 1.8 7 5"/></svg></span><span class="account-menu-copy"><b>Profil Saya</b><small>Identitas, bio, dan informasi akun</small></span><span class="account-menu-arrow">›</span></button>
   <button type="button" data-account-action="reading"><span class="account-menu-icon"><svg viewBox="0 0 24 24"><path d="M2.5 5.5c4-1.5 7-1 9.5 1v14c-2.5-2-5.5-2.5-9.5-1zM21.5 5.5c-4-1.5-7-1-9.5 1v14c2.5-2 5.5-2.5 9.5-1z"/></svg></span><span class="account-menu-copy"><b>Aktivitas Membaca</b><small>Riwayat dan progres membaca</small></span><span class="account-menu-arrow">›</span></button>
@@ -99,7 +99,7 @@
  <section id="auth" hidden class="auth-panel">
   <button id="closeAuth" class="close-auth">Tutup</button>
   <div id="authMethods"><div class="auth-heading"><img class="auth-mark" src="assets/velora-mark.svg?v=14" alt="VELORA"><div><span class="eyebrow">AKUN VELORA</span><h2>Selamat datang.</h2><p>Masuk untuk menyimpan cerita favoritmu.</p></div></div>
-   <button id="googleLogin" class="auth-google" type="button" style="display:flex;align-items:center;justify-content:center;gap:10px"><span class="google-g" aria-hidden="true">G</span>Lanjutkan dengan Google</button>
+   <button id="googleLogin" class="auth-google" type="button"><svg class="google-brand-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12Z"/></svg><span>Lanjutkan dengan Google</span></button>
   </div>
   <div id="signedInPanel" hidden class="signed-in-panel"><span class="auth-mark">V</span><span class="eyebrow">AKUN VELORA</span><h2>Kamu sudah masuk.</h2><p id="signedInIdentity" class="identity"></p><p class="auth-note">Koleksi ceritamu menunggumu.</p><button id="signOut" class="auth-secondary">Keluar dari akun</button></div>
   <p id="authStatus" class="status" aria-live="polite"></p>
