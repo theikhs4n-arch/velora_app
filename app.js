@@ -362,6 +362,8 @@ function applySession(currentSession) {
   document.body.classList.remove("logged-out");
   $("#appShell").hidden = false;
   $("#auth").hidden = true;
+  $("#accountHubLogin").hidden = !!session;
+  $("#accountHubSignOut").hidden = !session;
   $("#authMethods").hidden = !!session;
   $("#signedInPanel").hidden = !session;
   $("#signOut").hidden = !session;
