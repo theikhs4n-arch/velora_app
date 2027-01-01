@@ -3012,3 +3012,23 @@ body.standalone-mode[data-page="events"] #eventsPage{
 #eventsList .event-participant-item{display:grid;gap:4px;padding:10px 11px;border:1px solid rgba(190,158,214,.16);border-radius:10px;background:rgba(135,69,185,.08)}
 #eventsList .event-participant-item>b{color:#e9c78a;font-size:11px}
 #eventsList .event-participant-item>code{color:#e9d8f2;font-size:10px;overflow-wrap:anywhere}
+
+ 
+/* VELORA event participant manager — searchable, paginated, exportable. */
+#eventsList .event-participant-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,auto);gap:8px;margin:8px 0 12px}
+#eventsList .event-participant-tools input,#eventsList .event-participant-tools select{width:100%;min-width:0;min-height:42px;padding:9px 11px;border:1px solid rgba(190,158,214,.26);border-radius:10px;background:rgba(45,27,61,.65);color:#fff;font-size:12px}
+#eventsList .event-participant-tools button{grid-column:1/-1;min-height:40px;border:1px solid rgba(190,158,214,.3);border-radius:10px;background:rgba(135,69,185,.16);color:#eadcf4;font-weight:700}
+#eventsList .event-participant-results{display:grid;gap:8px}
+#eventsList .event-participant-results>p{margin:8px 0;color:var(--muted);font-size:12px}
+#eventsList .event-participant-item{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px;border:1px solid rgba(190,158,214,.16);border-radius:11px;background:rgba(135,69,185,.08)}
+#eventsList .event-participant-avatar{width:38px;height:38px;overflow:hidden;border-radius:50%;background:#70419a;display:grid;place-items:center;color:white;font-weight:800}
+#eventsList .event-participant-avatar img{width:100%;height:100%;object-fit:cover}
+#eventsList .event-participant-info{display:grid;gap:3px;min-width:0}
+#eventsList .event-participant-info>b{color:#f5eafa;font-size:13px;overflow-wrap:anywhere}
+#eventsList .event-participant-info>small{color:#bcaacb;font-size:10px;overflow-wrap:anywhere}
+#eventsList .event-participant-item>button{padding:7px 9px;border:1px solid rgba(220,120,140,.35);border-radius:8px;background:transparent;color:#efb2c0;font-size:10px}
+#eventsList .event-participant-pagination{display:grid;gap:8px;margin-top:12px;color:#bcaacb;font-size:11px}
+#eventsList .event-participant-pagination>div{display:flex;gap:8px}
+#eventsList .event-participant-pagination button{min-height:36px;padding:7px 12px;border:1px solid rgba(190,158,214,.26);border-radius:8px;background:rgba(135,69,185,.12);color:#eadcf4}
+#eventsList .event-participant-pagination button:disabled{opacity:.35}
+@media(max-width:380px){#eventsList .event-participant-tools{grid-template-columns:1fr}#eventsList .event-participant-tools button{grid-column:auto}}
