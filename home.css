@@ -695,3 +695,24 @@ body[data-velora-mode="dark"][data-velora-theme] :is(.primary-cta,.creator-save,
 .editor-pick-copy em{margin-top:3px;color:var(--v-lilac);font-size:10px;font-style:normal;font-weight:700}
 @media(max-width:680px){.editor-picks-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.editor-pick-copy{padding:9px}.editor-pick-cover>span{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.editor-pick-card{transition:none}}
+
+/* Release calendar and community events */
+.release-calendar-page,.events-page{max-width:900px;margin:0 auto;padding:clamp(14px,3vw,24px)}
+.release-calendar-list,.velora-events-list{display:grid;gap:11px}
+.release-calendar-card,.velora-event-card{display:flex;align-items:center;gap:13px;padding:13px;border:1px solid var(--v-border);border-radius:15px;background:linear-gradient(145deg,rgba(74,43,94,.16),rgba(19,15,25,.86))}
+.release-date,.velora-event-date{display:grid;place-content:center;flex:0 0 62px;min-height:64px;text-align:center;border:1px solid var(--v-border);border-radius:12px;background:rgba(185,128,224,.1);color:var(--v-gold)}
+.release-date b{font:700 24px 'Playfair Display',serif}
+.release-date span,.velora-event-date span{font-size:10px;font-weight:700}
+.release-calendar-copy,.velora-event-copy{display:grid;gap:4px;flex:1;min-width:0}
+.release-calendar-copy>b,.velora-event-copy>b{font-size:13px}
+.release-calendar-copy>span,.release-calendar-copy>small,.velora-event-copy>small{font-size:10px;color:var(--v-muted)}
+.release-scheduled-tag{font-size:9px;padding:5px 8px;border:1px solid var(--v-border);border-radius:20px;color:var(--v-gold);white-space:nowrap}
+.velora-event-date{flex-basis:72px}
+.velora-event-date small{font-size:9px;color:var(--v-muted)}
+.velora-event-type{font-size:9px;color:var(--v-gold);letter-spacing:1px;font-weight:800}
+.velora-event-copy p{font-size:11px;line-height:1.5;color:var(--v-muted);margin:2px 0}
+.velora-event-action button{padding:8px 10px;border:1px solid var(--v-border);border-radius:9px;background:rgba(185,128,224,.15);color:var(--v-text);font-size:10px}
+.velora-event-action button:disabled{opacity:.7}
+.chapter-schedule-hint{display:block;color:var(--v-muted);font-size:10px;margin:-5px 0 8px}
+.chapter-editor-item [data-chapter-schedule]{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--v-border);border-radius:9px;background:rgba(10,6,16,.7);color:var(--v-text);margin:6px 0 9px}
+@media(max-width:600px){.release-calendar-card,.velora-event-card{align-items:flex-start;gap:9px;padding:10px}.release-date,.velora-event-date{flex-basis:54px;min-height:58px}.release-calendar-copy>b,.velora-event-copy>b{font-size:12px}.velora-event-action button{font-size:9px;padding:7px}.release-scheduled-tag{font-size:8px}}
