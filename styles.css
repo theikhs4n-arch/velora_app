@@ -2821,3 +2821,6 @@ body.standalone-mode[data-page="detail"] #detail #saveStory.active:after{content
 
 /* VELORA v118 — understated compact report navigation */
 #reportForm .report-form-heading #closeReport{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:0!important;min-height:0!important;height:auto!important;padding:3px 7px!important;margin:0!important;border-radius:6px!important;font-size:10px!important;line-height:1.15!important;font-weight:500!important;letter-spacing:0!important;box-shadow:none!important;}
+
+/* Discovery controls: compact Android-first filter row */
+.search-box{flex-wrap:wrap}.search-box input{flex:1 1 150px}.search-box select{max-width:100%;min-width:0;padding:8px 26px 8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);color:var(--text);font:inherit;font-size:11px}.search-box select:focus{outline:1px solid var(--violet)}@media(max-width:420px){.search-box{gap:7px}.search-box select{flex:1 1 calc(50% - 8px);font-size:10px}.search-box input{flex:1 1 calc(100% - 48px)}}
