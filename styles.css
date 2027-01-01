@@ -3032,3 +3032,12 @@ body.standalone-mode[data-page="events"] #eventsPage{
 #eventsList .event-participant-pagination button{min-height:36px;padding:7px 12px;border:1px solid rgba(190,158,214,.26);border-radius:8px;background:rgba(135,69,185,.12);color:#eadcf4}
 #eventsList .event-participant-pagination button:disabled{opacity:.35}
 @media(max-width:380px){#eventsList .event-participant-tools{grid-template-columns:1fr}#eventsList .event-participant-tools button{grid-column:auto}}
+
+
+/* Official multicolor Google mark and consistent sign-in button */
+.auth-google{display:flex;align-items:center;justify-content:center;gap:14px;text-align:center}
+.google-brand-icon{display:block;width:25px;height:25px;flex:0 0 25px}
+.auth-google>span{display:inline-block}
+body.logged-out #auth .auth-google{min-height:58px;padding:0 22px;border-radius:15px;font-size:15px;font-weight:700;letter-spacing:0;box-shadow:0 8px 22px #0003}
+body.logged-out #auth .google-brand-icon{width:27px;height:27px;flex-basis:27px}
+#accountHubLogin.auth-google{gap:12px}
