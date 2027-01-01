@@ -1402,6 +1402,7 @@ document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListe
    $("#profileEmail").textContent="Mode Tamu";
    $("#profileSince").textContent="Jelajahi VELORA tanpa login";
    $("#userProfileStatus").textContent="Profil dan sinkronisasi akun tersedia setelah masuk. Kamu tetap bisa menjelajahi VELORA sebagai tamu.";
+   openAuth();
   }
   return;
  }
