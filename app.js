@@ -1321,7 +1321,6 @@ $("#eventsList").addEventListener("click",async event=>{
  if(error){$("#eventsStatus").textContent=error.code==="23505"?"Kamu sudah terdaftar pada event ini.":"Pendaftaran gagal: "+error.message;button.disabled=false;return;}
  await loadVeloraEvents();
 });
-
 let veloraUniverseWorks=[];
 async function loadUniversePage(){
  const status=$("#universeStatus"),host=$("#universeList");if(!status||!host)return;
