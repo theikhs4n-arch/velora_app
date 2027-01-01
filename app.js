@@ -81,9 +81,10 @@ function render(items) {
 function applyStoryFilters(){
  const query=$("#searchInput").value.trim().toLowerCase();
  const genre=$("#genreFilter")?.value||"";
+ const kindFilter=$("#kindStories")?.value||"";
  const sort=$("#sortStories")?.value||"popular";
  const filtered=stories.filter(story=>{
-  const kindOk=activeKind==="all"||activeKind==="ranking"||story.kind===activeKind;
+  const kindOk=(!kindFilter||story.kind===kindFilter)&&(activeKind==="all"||activeKind==="ranking"||story.kind===activeKind);
   const genreOk=!genre||(story.genre||[]).some(g=>String(g).toLowerCase()===genre);
   const searchable=[story.title,story.synopsis,story.creatorName,(story.genre||[]).join(" "),story.kind].filter(Boolean).join(" ").toLowerCase();
   const queryOk=!query||searchable.includes(query);
@@ -463,7 +464,7 @@ async function showDetail(story) {
    status.textContent=chapters.length+" bab tersedia.";
    toc.innerHTML=chapters.map((ch,i)=>'<li><button type="button" data-read-chapter="'+i+'">'+esc(ch.title||("Bab "+ch.chapter_number))+'</button></li>').join("");
    let currentChapterIndex=0,readerFontSize=15,readerDark=true,readerSpacing=1.35;
-   try{const savedFontSize=Number(localStorage.getItem("velora_reader_font_size"));if(Number.isFinite(savedFontSize)&&savedFontSize>=15&&savedFontSize<=25)readerFontSize=savedFontSize;const savedSpacing=Number(localStorage.getItem("velora_reader_spacing"));if([1,1.35,1.7].includes(savedSpacing))readerSpacing=savedSpacing;}catch{}
+   try{const savedFontSize=Number(localStorage.getItem("velora_reader_font_size"));if(Number.isFinite(savedFontSize)&&savedFontSize>=15&&savedFontSize<=25)readerFontSize=savedFontSize;const savedSpacing=Number(localStorage.getItem("velora_reader_spacing"));if([1,1.35,1.7].includes(savedSpacing))readerSpacing=savedSpacing;readerDark=localStorage.getItem("velora_reader_theme")!=="light";}catch{}
    const paintReader=()=>{reader.style.setProperty("--reader-font-size",readerFontSize+"px");reader.style.setProperty("--reader-paragraph-gap",readerSpacing+"em");reader.classList.toggle("reader-night",readerDark);reader.classList.toggle("reader-day",!readerDark);reader.dataset.readerTheme=readerDark?"dark":"light";$("#readerTheme").textContent=readerDark?"☀":"☾";$("#readerTheme").setAttribute("aria-label",readerDark?"Aktifkan mode terang":"Aktifkan mode gelap");$("#readerTheme").title=readerDark?"Mode terang":"Mode gelap";const spacingControl=$("#readerSpacing");if(spacingControl)spacingControl.value=String(readerSpacing);};
    let progressSaveTimer=null;
    let restoringReadPosition=false;
@@ -496,7 +497,7 @@ async function showDetail(story) {
    };
    $("#readerSmaller").onclick=()=>{readerFontSize=Math.max(15,readerFontSize-1);try{localStorage.setItem("velora_reader_font_size",String(readerFontSize));}catch{}paintReader();};
    $("#readerLarger").onclick=()=>{readerFontSize=Math.min(25,readerFontSize+1);try{localStorage.setItem("velora_reader_font_size",String(readerFontSize));}catch{}paintReader();};
-   $("#readerTheme").onclick=()=>{readerDark=!readerDark;paintReader();};
+   $("#readerTheme").onclick=()=>{readerDark=!readerDark;try{localStorage.setItem("velora_reader_theme",readerDark?"dark":"light");}catch{}paintReader();};
    $("#readerSpacing").onchange=e=>{const value=Number(e.target.value);if(![1,1.35,1.7].includes(value))return;readerSpacing=value;try{localStorage.setItem("velora_reader_spacing",String(value));}catch{}paintReader();};
    $("#readerPrev").onclick=()=>readChapter(currentChapterIndex-1);
    $("#readerNext").onclick=()=>readChapter(currentChapterIndex+1);
@@ -761,8 +762,9 @@ $("#searchBtn").addEventListener("click", () => {
   $("#searchBox").hidden = !$("#searchBox").hidden;
   if (!$("#searchBox").hidden) $("#searchInput").focus();
 });
-$("#clearSearch").addEventListener("click", () => { $("#searchInput").value = ""; $("#genreFilter").value=""; activeKind="all"; applyStoryFilters(); $("#searchInput").focus(); });
+$("#clearSearch").addEventListener("click", () => { $("#searchInput").value = ""; $("#genreFilter").value=""; $("#kindStories").value=""; $("#sortStories").value="popular"; activeKind="all"; applyStoryFilters(); $("#searchInput").focus(); });
 $("#genreFilter").addEventListener("change",applyStoryFilters);
+$("#kindStories")?.addEventListener("change",applyStoryFilters);
 $("#sortStories")?.addEventListener("change",applyStoryFilters);
 $("#searchInput").addEventListener("input", (event) => {
   const query = event.target.value.toLowerCase();
