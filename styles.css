@@ -3145,3 +3145,7 @@ body.logged-out #auth .signed-in-panel{display:none!important}
 
 /* Security: the hidden event-admin panel must stay hidden on non-admin accounts. */
 #eventAdminPanel[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+
+
+/* VELORA event journey: personal registrations and participant progress. */
+.my-events-panel{margin:0 0 22px;padding:15px;border:1px solid rgba(190,158,214,.2);border-radius:16px;background:linear-gradient(145deg,rgba(93,49,122,.16),rgba(31,19,43,.45))}.my-events-heading{display:grid;gap:4px;margin-bottom:12px}.my-events-heading h3{margin:0;color:var(--text);font-size:17px}.my-events-heading span,.my-events-empty{margin:0;color:var(--muted);font-size:12px;line-height:1.5}.my-event-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;padding:12px 0;border-top:1px solid rgba(190,158,214,.14)}.my-event-item>div{display:grid;gap:4px;min-width:0}.my-event-item b{font-size:13px;color:#f5eafa}.my-event-item small,.my-event-item span{font-size:11px;color:#c7b4d4}.my-event-item strong{align-self:start;color:#e9c78a;font-size:11px}.my-event-item>a{grid-column:1/-1;color:#d9b8ed;font-size:12px}.event-participant-number{grid-column:1/-1;color:#e9c78a;font-size:10px}.event-participant-item select{grid-column:1/-1;width:100%;min-height:36px;padding:7px 9px;border:1px solid rgba(190,158,214,.24);border-radius:8px;background:#2d1b3d;color:#f5eafa;font-size:11px}
