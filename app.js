@@ -322,7 +322,7 @@ async function loadRecommendations(){
 async function loadUserProfile(){
  if(!session)return;
  $("#profileEmail").textContent=session.user.email||"Akun Google";
- $("#profileSince").textContent="Bergabung "+new Date(session.user.created_at||Date.now()).toLocaleDateString("id-ID");
+ $("#profileSince").textContent="Bergabung "+new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(session.user.created_at||Date.now()));
  const meta=session.user.user_metadata||{};
  // Only create the profile row when it does not exist. Never overwrite a user's
  // saved display_name with the Google account name during profile reload.
