@@ -2836,3 +2836,28 @@ body.standalone-mode[data-page="detail"] #detail #saveStory.active:after{content
 /* VELORA event management — responsive, brand-consistent */
 .event-admin-panel{margin:18px 0 24px;padding:18px;border:1px solid #70488B;border-radius:18px;background:linear-gradient(145deg,#382052,#2B1744)}.event-admin-heading h3{font:700 24px 'Playfair Display',serif;margin:6px 0}.event-admin-heading p{margin:0 0 14px;color:var(--muted);font-size:12px}.event-admin-panel form{display:grid;gap:9px}.event-admin-panel label{font-size:12px;font-weight:700;color:#eadcf3}.event-admin-panel input:not([type=checkbox]),.event-admin-panel select,.event-admin-panel textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid #684783;border-radius:10px;background:#24113B;color:#fff;font:inherit;font-size:13px}.event-admin-check{display:flex;align-items:center;gap:9px}.event-admin-actions{display:flex;flex-wrap:wrap;gap:8px}.event-admin-actions button,.event-admin-row button{border:1px solid #9867b8;border-radius:10px;padding:9px 12px;background:#832DDC;color:#fff;font-size:12px;font-weight:700}.event-admin-actions button:last-child,.event-admin-row button:last-child{background:transparent}.event-admin-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid #583A70}.event-admin-status{font-size:10px;color:#EBB068;margin-right:auto}.event-admin-draft{display:block;width:100%;text-align:left;margin-top:7px;padding:10px;border:1px solid #583A70;border-radius:9px;background:#2B1744;color:#fff;font-size:12px}.event-admin-panel #eventAdminStatus{font-size:11px;color:#D9A5FF}.velora-event-card{overflow:hidden}
 @media(max-width:480px){.event-admin-panel{padding:14px}.event-admin-actions button{flex:1 1 auto}.event-admin-row{padding:9px 12px}}
+
+
+/* VELORA event cards: prevent narrow text columns and overlapping admin controls. */
+.velora-events-list{display:grid;gap:16px;min-width:0}
+.velora-event-card{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:start;padding:16px;border:1px solid rgba(177,130,207,.28);border-radius:20px;background:linear-gradient(145deg,rgba(43,25,61,.92),rgba(24,13,37,.96));min-width:0;overflow:hidden}
+.velora-event-date{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:88px;padding:10px 6px;border:1px solid rgba(177,130,207,.28);border-radius:16px;background:rgba(112,62,145,.18);text-align:center}
+.velora-event-date span{font-weight:800;color:#e9c78a;font-size:16px}
+.velora-event-date small{font-size:12px;color:#bcaacb}
+.velora-event-copy{grid-column:2;grid-row:1;min-width:0;overflow-wrap:anywhere}
+.velora-event-copy .velora-event-type{display:block;margin:2px 0 7px;color:#e9c78a;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.velora-event-copy>b{display:block;color:#fff;font-size:19px;line-height:1.35}
+.velora-event-copy p{margin:9px 0;color:#c9b9d5;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.velora-event-copy>small{display:block;color:#a995b8;font-size:11px;line-height:1.5}
+.velora-event-action{grid-column:2;grid-row:2;display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.velora-event-action button{min-height:40px;padding:9px 16px;border:1px solid #9867b8;border-radius:11px;background:#832ddc;color:#fff;font-weight:700}
+.velora-event-card>.event-admin-row{grid-column:1/-1;grid-row:3;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0 0;border-top:1px solid rgba(177,130,207,.2)}
+.velora-event-card .event-admin-row button{min-width:78px;min-height:40px}
+@media(max-width:520px){
+ .velora-event-card{grid-template-columns:minmax(0,1fr);gap:11px;padding:14px}
+ .velora-event-date,.velora-event-copy,.velora-event-action,.velora-event-card>.event-admin-row{grid-column:1;grid-row:auto}
+ .velora-event-date{flex-direction:row;justify-content:flex-start;min-height:0;width:max-content;gap:10px;padding:8px 12px}
+ .velora-event-copy>b{font-size:18px}
+ .velora-event-copy p{font-size:13px;line-height:1.6}
+ .velora-event-card>.event-admin-row{padding-top:10px}
+}
