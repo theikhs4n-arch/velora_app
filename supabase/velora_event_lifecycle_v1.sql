@@ -60,4 +60,9 @@ with check (public.velora_is_admin());
 
 grant update on public.velora_event_registrations to authenticated;
 
+drop policy if exists "VELORA members read registered event history" on public.velora_events;
+create policy "VELORA members read registered event history"
+on public.velora_events for select to authenticated
+using (exists (select 1 from public.velora_event_registrations r where r.event_id = velora_events.id and r.user_id = auth.uid()));
+
 commit;
