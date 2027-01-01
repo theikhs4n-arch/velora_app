@@ -2981,3 +2981,22 @@ body.standalone-mode[data-page="events"] #eventsPage{
 #eventsList .velora-event-schedule-item>strong{color:#fff!important;font-size:22px!important;line-height:1.1!important;font-weight:800!important;}
 #eventsList .velora-event-schedule-item>small{justify-self:end!important;color:#bcaacb!important;font-size:10px!important;}
 @media(max-width:360px){#eventsList .velora-event-schedule{gap:7px!important}#eventsList .velora-event-schedule-item{padding:9px 8px!important}#eventsList .velora-event-schedule-item>b{font-size:11px!important}#eventsList .velora-event-schedule-item>strong{font-size:19px!important}}
+
+
+/* VELORA admin event composer — full-width, unboxed page treatment. */
+#eventAdminPanel.event-admin-panel{display:block!important;width:100%!important;max-width:none!important;margin:22px 0 30px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;box-sizing:border-box!important;}
+#eventAdminPanel .event-admin-heading{margin:0 0 20px!important;padding:0 0 16px!important;border-bottom:1px solid rgba(190,158,214,.2)!important;}
+#eventAdminPanel .event-admin-heading h3{margin:7px 0 5px!important;font-size:clamp(25px,6vw,30px)!important;line-height:1.2!important;color:var(--text)!important;}
+#eventAdminPanel .event-admin-heading p{max-width:560px!important;margin:0!important;color:var(--muted)!important;font-size:13px!important;line-height:1.6!important;}
+#eventAdminPanel #eventAdminForm{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;}
+#eventAdminPanel #eventAdminForm>label:not(.event-admin-check){margin:7px 0 -4px!important;color:#e8d8f2!important;font-size:12px!important;font-weight:700!important;}
+#eventAdminPanel #eventAdminForm input:not([type=checkbox]),#eventAdminPanel #eventAdminForm select,#eventAdminPanel #eventAdminForm textarea{width:100%!important;min-width:0!important;min-height:46px!important;padding:12px 13px!important;border:1px solid rgba(177,130,207,.32)!important;border-radius:11px!important;background:rgba(45,27,61,.52)!important;color:#fff!important;box-sizing:border-box!important;font-size:14px!important;}
+#eventAdminPanel #eventAdminForm textarea{min-height:104px!important;resize:vertical!important;}
+#eventAdminPanel #eventAdminForm .event-admin-check{display:flex!important;align-items:center!important;gap:10px!important;margin:9px 0!important;color:#e8d8f2!important;font-size:13px!important;}
+#eventAdminPanel .event-admin-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px!important;margin-top:8px!important;}
+#eventAdminPanel .event-admin-actions button{min-height:46px!important;margin:0!important;border-radius:11px!important;font-size:12px!important;}
+#eventAdminPanel .event-admin-actions #eventAdminReset{grid-column:1/-1!important;background:transparent!important;border:1px solid rgba(177,130,207,.32)!important;}
+#eventAdminPanel #eventAdminStatus{margin:4px 0 0!important;line-height:1.5!important;}
+#eventAdminPanel #eventAdminDrafts{width:100%!important;margin-top:22px!important;padding-top:16px!important;border-top:1px solid rgba(190,158,214,.2)!important;}
+#eventAdminPanel #eventAdminDrafts h4{margin:0 0 10px!important;color:var(--text)!important;font-size:15px!important;}
+@media(max-width:360px){#eventAdminPanel .event-admin-actions{grid-template-columns:1fr!important}#eventAdminPanel .event-admin-actions #eventAdminReset{grid-column:auto!important}}
