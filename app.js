@@ -47,7 +47,7 @@ function updateChapterStats(){
 }
 function renderChapters(){
  const host=$("#chapterEditorList");if(!host)return;
- host.innerHTML=chapterDrafts.map((ch,i)=>'<section class="chapter-editor-item"><div class="chapter-editor-head"><b>Bab '+(i+1)+'</b>'+(i?'<button type="button" class="chapter-remove" data-remove-chapter="'+i+'">Hapus bab</button>':'')+'</div><label>Judul bab</label><input data-chapter-title maxlength="120" value="'+esc(ch.title)+'" placeholder="Judul bab '+(i+1)+'"><label>Isi bab</label><textarea data-chapter-body rows="10" maxlength="100000" placeholder="Mulai menulis bab '+(i+1)+'...">'+esc(ch.body)+'</textarea><label>Jadwalkan terbit (opsional)</label><input data-chapter-schedule type="datetime-local" value="'+esc(ch.scheduledAt||"") +'"><small class="chapter-schedule-hint">Kosongkan untuk terbit langsung saat memilih Terbitkan karya.</small><small class="chapter-writing-stats" data-chapter-stats></small></section>').join("");
+ host.innerHTML=chapterDrafts.map((ch,i)=>'<section class="chapter-editor-item"><div class="chapter-editor-head"><b>Bab '+(i+1)+'</b>'+(i?'<button type="button" class="chapter-remove" data-remove-chapter="'+i+'">Hapus bab</button>':'')+'</div><label>Judul bab</label><input data-chapter-title maxlength="120" value="'+esc(ch.title)+'" placeholder="Judul bab '+(i+1)+'"><label>Isi bab</label><textarea data-chapter-body rows="10" maxlength="100000" placeholder="Mulai menulis bab '+(i+1)+'...">'+esc(ch.body)+'</textarea><label>Jadwalkan terbit (opsional)</label><input data-chapter-schedule type="datetime-local" value="'+esc(ch.scheduledAt||"") +'"><small class="chapter-schedule-hint">Waktu mengikuti perangkatmu. Minimal 5 menit ke depan; kosongkan untuk terbit langsung.</small><small class="chapter-writing-stats" data-chapter-stats></small></section>').join("");
  updateChapterStats();
 }
 const demo = [
@@ -906,6 +906,11 @@ async function persistCreatorWork(nextStatus){
   return;
  }
  if(type==="comic"&&!comicPages.length){$("#creatorStatus").textContent="Tambahkan minimal satu halaman komik sebelum menyimpan.";$("#comicEditor").scrollIntoView({behavior:"smooth",block:"center"});return;}
+ if(nextStatus==="published"&&type==="novel"){
+  const now=Date.now(),minimum=now+5*60*1000;
+  const invalid=collectChapters().find(ch=>ch.body&&ch.scheduledAt&&new Date(ch.scheduledAt).getTime()>now&&new Date(ch.scheduledAt).getTime()<minimum);
+  if(invalid){$("#creatorStatus").textContent="Jadwal terbit minimal 5 menit dari sekarang. Periksa tanggal dan jam bab tersebut.";return;}
+ }
  if(nextStatus==="published"&&type==="novel"&&!collectChapters().some(ch=>ch.body)){
   $("#creatorStatus").textContent="Isi minimal satu bab sebelum menerbitkan karya.";
   $("#chapterEditorList").scrollIntoView({behavior:"smooth",block:"center"});
@@ -1201,16 +1206,70 @@ async function loadReleaseCalendar(){
  status.textContent=rows.length?rows.length+" bab terjadwal":"Belum ada jadwal terbit mendatang.";
  host.innerHTML=rows.length?rows.map(row=>'<article class="release-calendar-card"><div class="release-date"><b>'+new Date(row.scheduled_at).toLocaleDateString("id-ID",{day:"2-digit"})+'</b><span>'+new Date(row.scheduled_at).toLocaleDateString("id-ID",{month:"short",year:"numeric"})+'</span></div><div class="release-calendar-copy"><b>'+esc(row.work_title)+'</b><span>'+esc(row.chapter_title||("Bab "+row.chapter_number))+' · '+(row.work_kind==="comic"?"Komik":"Novel")+'</span><small>'+new Date(row.scheduled_at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+' WIB</small></div><span class="release-scheduled-tag">Terjadwal</span></article>').join(""):'<div class="community-empty">Belum ada jadwal terbit. Kreator dapat mengatur jadwal melalui Creator Studio.</div>';
 }
+function isVeloraAdmin(){return session?.user?.app_metadata?.role==="admin";}
+function resetEventAdminForm(){
+ const form=$("#eventAdminForm");if(!form)return;
+ form.reset();$("#eventAdminId").value="";$("#eventAdminSave").textContent="Simpan sebagai draf";$("#eventAdminPublish").textContent="Terbitkan event";
+}
+function fillEventAdminForm(item){
+ $("#eventAdminId").value=item.id;$("#eventAdminTitle").value=item.title||"";$("#eventAdminType").value=item.event_type||"Komunitas";$("#eventAdminDescription").value=item.description||"";
+ $("#eventAdminStarts").value=item.starts_at?new Date(item.starts_at).toISOString().slice(0,16):"";
+ $("#eventAdminEnds").value=item.ends_at?new Date(item.ends_at).toISOString().slice(0,16):"";
+ $("#eventAdminRegistration").checked=!!item.registration_enabled;
+ $("#eventAdminSave").textContent="Perbarui draf";$("#eventAdminPublish").textContent="Simpan & terbitkan";
+ $("#eventAdminStatus").textContent="Mengedit: "+item.title;
+ $("#eventAdminForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
 async function loadVeloraEvents(){
  const status=$("#eventsStatus"),host=$("#eventsList");if(!status||!host)return;
+ const admin=isVeloraAdmin(),panel=$("#eventAdminPanel");
+ if(panel)panel.hidden=!admin;
  status.textContent="Memuat event VELORA...";
- const {data,error}=await supabase.from("velora_events").select("id,title,description,event_type,starts_at,ends_at,registration_enabled").eq("status","published").order("starts_at",{ascending:true}).limit(50);
- if(error){status.textContent="Daftar event belum tersedia. Jalankan pembaruan database VELORA terlebih dahulu.";host.innerHTML='<div class="community-empty">'+esc(error.message)+'</div>';return;}
+ let query=supabase.from("velora_events").select("id,title,description,event_type,starts_at,ends_at,registration_enabled,status").order("starts_at",{ascending:true}).limit(100);
+ if(!admin)query=query.eq("status","published");
+ const {data,error}=await query;
+ if(error){status.textContent="Daftar event belum tersedia: "+error.message;host.innerHTML='<div class="community-empty">'+esc(error.message)+'</div>';return;}
  const rows=data||[];let registered=new Set();
- if(session&&rows.length){const result=await supabase.from("velora_event_registrations").select("event_id").eq("user_id",session.user.id).in("event_id",rows.map(row=>row.id));if(!result.error)registered=new Set((result.data||[]).map(row=>row.event_id));}
+ const publicRows=rows.filter(row=>row.status==="published");
+ if(session&&publicRows.length){const result=await supabase.from("velora_event_registrations").select("event_id").eq("user_id",session.user.id).in("event_id",publicRows.map(row=>row.id));if(!result.error)registered=new Set((result.data||[]).map(row=>row.event_id));}
  status.textContent=rows.length?rows.length+" event":"Belum ada event aktif.";
- host.innerHTML=rows.length?rows.map(event=>{const ended=new Date(event.ends_at)<new Date(),started=new Date(event.starts_at)<=new Date(),joined=registered.has(event.id);return '<article class="velora-event-card"><div class="velora-event-date"><span>'+new Date(event.starts_at).toLocaleDateString("id-ID",{day:"2-digit",month:"short"})+'</span><small>'+new Date(event.starts_at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+' WIB</small></div><div class="velora-event-copy"><span class="velora-event-type">'+esc(event.event_type||"EVENT VELORA")+'</span><b>'+esc(event.title)+'</b><p>'+esc(event.description||"Informasi acara VELORA.")+'</p><small>'+new Date(event.starts_at).toLocaleString("id-ID")+' – '+new Date(event.ends_at).toLocaleString("id-ID")+'</small></div><div class="velora-event-action">'+(ended?'<span class="release-scheduled-tag">Berakhir</span>':event.registration_enabled?'<button type="button" data-event-register="'+esc(event.id)+'" data-joined="'+joined+'" '+(!session||joined?"disabled":"")+'>'+(joined?"Terdaftar":session?"Daftar":"Masuk untuk daftar")+'</button>':'<span class="release-scheduled-tag">'+(started?"Sedang berlangsung":"Akan datang")+'</span>')+'</div></article>';}).join(""):'<div class="community-empty">Belum ada event yang diumumkan. Ikuti halaman ini untuk melihat kompetisi dan program VELORA.</div>';
+ host.innerHTML=rows.length?rows.map(item=>{
+  const ended=new Date(item.ends_at)<new Date(),started=new Date(item.starts_at)<=new Date(),joined=registered.has(item.id);
+  const adminActions=admin?'<div class="event-admin-row"><span class="event-admin-status">'+esc(item.status==="published"?"Terbit":item.status==="ended"?"Berakhir":"Draf")+'</span><button type="button" data-event-edit="'+esc(item.id)+'">Edit</button>'+(item.status==="published"?'<button type="button" data-event-end="'+esc(item.id)+'">Akhiri</button>':'')+'</div>':'';
+  const publicAction=item.status!=="published"?'':ended?'<span class="release-scheduled-tag">Berakhir</span>':item.registration_enabled?'<button type="button" data-event-register="'+esc(item.id)+'" '+(!session||joined?"disabled":"")+'>'+(joined?"Terdaftar":session?"Daftar":"Masuk untuk daftar")+'</button>':'<span class="release-scheduled-tag">'+(started?"Sedang berlangsung":"Akan datang")+'</span>';
+  return '<article class="velora-event-card"><div class="velora-event-date"><span>'+new Date(item.starts_at).toLocaleDateString("id-ID",{day:"2-digit",month:"short"})+'</span><small>'+new Date(item.starts_at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+' WIB</small></div><div class="velora-event-copy"><span class="velora-event-type">'+esc(item.event_type||"EVENT VELORA")+'</span><b>'+esc(item.title)+'</b><p>'+esc(item.description||"Informasi acara VELORA.")+'</p><small>'+new Date(item.starts_at).toLocaleString("id-ID")+' – '+new Date(item.ends_at).toLocaleString("id-ID")+'</small></div><div class="velora-event-action">'+publicAction+'</div>'+adminActions+'</article>';
+ }).join(""):'<div class="community-empty">Belum ada event yang diumumkan. Ikuti halaman ini untuk melihat kompetisi dan program VELORA.</div>';
+ if(admin){const drafts=rows.filter(item=>item.status!=="published");$("#eventAdminDrafts").innerHTML=drafts.length?'<h4>Draf & event berakhir</h4>'+drafts.map(item=>'<button type="button" class="event-admin-draft" data-event-edit="'+esc(item.id)+'">'+esc(item.title)+' · '+esc(item.status)+'</button>').join(""):"";}
 }
+async function saveVeloraEvent(statusValue){
+ if(!isVeloraAdmin()){openAuth();return;}
+ const title=$("#eventAdminTitle").value.trim(),starts=$("#eventAdminStarts").value,ends=$("#eventAdminEnds").value;
+ const startDate=new Date(starts),endDate=new Date(ends);
+ if(title.length<3){$("#eventAdminStatus").textContent="Nama event minimal 3 karakter.";return;}
+ if(!starts||!ends||!Number.isFinite(startDate.getTime())||!Number.isFinite(endDate.getTime())||endDate<=startDate){$("#eventAdminStatus").textContent="Periksa tanggal dan jam. Waktu selesai harus setelah waktu mulai.";return;}
+ const payload={title,description:$("#eventAdminDescription").value.trim(),event_type:$("#eventAdminType").value,starts_at:startDate.toISOString(),ends_at:endDate.toISOString(),registration_enabled:$("#eventAdminRegistration").checked,status:statusValue,updated_at:new Date().toISOString()};
+ const id=$("#eventAdminId").value,button=statusValue==="published"?$("#eventAdminPublish"):$("#eventAdminSave");
+ button.disabled=true;$("#eventAdminStatus").textContent="Menyimpan event...";
+ const result=id?await supabase.from("velora_events").update(payload).eq("id",id).select("id").single():await supabase.from("velora_events").insert(payload).select("id").single();
+ button.disabled=false;
+ if(result.error){$("#eventAdminStatus").textContent="Gagal menyimpan: "+result.error.message;return;}
+ $("#eventAdminStatus").textContent=statusValue==="published"?"Event berhasil diterbitkan.":"Draf event berhasil disimpan.";
+ resetEventAdminForm();await loadVeloraEvents();
+}
+$("#eventAdminForm")?.addEventListener("submit",event=>{event.preventDefault();saveVeloraEvent("draft");});
+$("#eventAdminPublish")?.addEventListener("click",()=>saveVeloraEvent("published"));
+$("#eventAdminReset")?.addEventListener("click",resetEventAdminForm);
+$("#eventsList").addEventListener("click",async event=>{
+ const edit=event.target.closest("[data-event-edit]");
+ if(edit){const {data,error}=await supabase.from("velora_events").select("id,title,description,event_type,starts_at,ends_at,registration_enabled,status").eq("id",edit.dataset.eventEdit).single();if(error){$("#eventsStatus").textContent="Gagal membuka event: "+error.message;return;}fillEventAdminForm(data);return;}
+ const end=event.target.closest("[data-event-end]");
+ if(end){if(!isVeloraAdmin())return;end.disabled=true;const {error}=await supabase.from("velora_events").update({status:"ended",updated_at:new Date().toISOString()}).eq("id",end.dataset.eventEnd);if(error){$("#eventsStatus").textContent="Gagal mengakhiri event: "+error.message;end.disabled=false;return;}await loadVeloraEvents();return;}
+ const button=event.target.closest("[data-event-register]");if(!button||button.disabled)return;
+ if(!session){openAuth();return;}button.disabled=true;
+ const {error}=await supabase.from("velora_event_registrations").insert({event_id:button.dataset.eventRegister,user_id:session.user.id});
+ if(error){$("#eventsStatus").textContent=error.code==="23505"?"Kamu sudah terdaftar pada event ini.":"Pendaftaran gagal: "+error.message;button.disabled=false;return;}
+ await loadVeloraEvents();
+});
 $("#eventsList").addEventListener("click",async event=>{
  const button=event.target.closest("[data-event-register]");if(!button||button.disabled)return;
  if(!session){openAuth();return;}button.disabled=true;
