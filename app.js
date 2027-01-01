@@ -1209,7 +1209,7 @@ async function loadReleaseCalendar(){
 function isVeloraAdmin(){return session?.user?.app_metadata?.role==="admin";}
 function resetEventAdminForm(){
  const form=$("#eventAdminForm");if(!form)return;
- form.reset();$("#eventAdminId").value="";$("#eventAdminSave").textContent="Simpan sebagai draf";$("#eventAdminPublish").textContent="Terbitkan event";
+ form.reset();delete form.dataset.currentStatus;$("#eventAdminId").value="";$("#eventAdminSave").textContent="Simpan sebagai draf";$("#eventAdminPublish").textContent="Terbitkan event";
 }
 function toLocalDateTimeValue(value){
  if(!value)return "";
@@ -1217,11 +1217,11 @@ function toLocalDateTimeValue(value){
  return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
 }
 function fillEventAdminForm(item){
- $("#eventAdminId").value=item.id;$("#eventAdminTitle").value=item.title||"";$("#eventAdminType").value=item.event_type||"Komunitas";$("#eventAdminDescription").value=item.description||"";
+ $("#eventAdminId").value=item.id;$("#eventAdminForm").dataset.currentStatus=item.status||"draft";$("#eventAdminTitle").value=item.title||"";$("#eventAdminType").value=item.event_type||"Komunitas";$("#eventAdminDescription").value=item.description||"";
  $("#eventAdminStarts").value=item.starts_at?toLocalDateTimeValue(item.starts_at):"";
  $("#eventAdminEnds").value=item.ends_at?toLocalDateTimeValue(item.ends_at):"";
  $("#eventAdminRegistration").checked=!!item.registration_enabled;
- $("#eventAdminSave").textContent="Perbarui draf";$("#eventAdminPublish").textContent="Simpan & terbitkan";
+ $("#eventAdminSave").textContent=item.status==="published"?"Simpan perubahan":"Perbarui draf";$("#eventAdminPublish").textContent="Simpan & terbitkan";
  $("#eventAdminStatus").textContent="Mengedit: "+item.title;
  $("#eventAdminForm").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -1261,7 +1261,7 @@ async function saveVeloraEvent(statusValue){
  $("#eventAdminStatus").textContent=statusValue==="published"?"Event berhasil diterbitkan.":"Draf event berhasil disimpan.";
  resetEventAdminForm();await loadVeloraEvents();
 }
-$("#eventAdminForm")?.addEventListener("submit",event=>{event.preventDefault();saveVeloraEvent("draft");});
+$("#eventAdminForm")?.addEventListener("submit",event=>{event.preventDefault();saveVeloraEvent(event.currentTarget.dataset.currentStatus==="published"?"published":"draft");});
 $("#eventAdminPublish")?.addEventListener("click",()=>saveVeloraEvent("published"));
 $("#eventAdminReset")?.addEventListener("click",resetEventAdminForm);
 $("#eventsList").addEventListener("click",async event=>{
