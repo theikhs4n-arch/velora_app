@@ -3000,3 +3000,15 @@ body.standalone-mode[data-page="events"] #eventsPage{
 #eventAdminPanel #eventAdminDrafts{width:100%!important;margin-top:22px!important;padding-top:16px!important;border-top:1px solid rgba(190,158,214,.2)!important;}
 #eventAdminPanel #eventAdminDrafts h4{margin:0 0 10px!important;color:var(--text)!important;font-size:15px!important;}
 @media(max-width:360px){#eventAdminPanel .event-admin-actions{grid-template-columns:1fr!important}#eventAdminPanel .event-admin-actions #eventAdminReset{grid-column:auto!important}}
+
+ 
+/* VELORA event participant management — compact, readable on Android. */
+#eventsList .event-participant-panel{width:100%;margin-top:2px;border-top:1px solid rgba(190,158,214,.16);padding-top:10px}
+#eventsList .event-participant-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:42px;padding:8px 2px;border:0;background:transparent;color:#e9d8f2;text-align:left;font-size:13px;font-weight:800}
+#eventsList .event-participant-toggle span{color:#e9c78a;font-size:19px}
+#eventsList .event-participant-list{display:grid;gap:7px;padding:4px 0 8px}
+#eventsList .event-participant-list[hidden]{display:none!important}
+#eventsList .event-participant-list>p{margin:6px 0;color:var(--muted);font-size:12px}
+#eventsList .event-participant-item{display:grid;gap:4px;padding:10px 11px;border:1px solid rgba(190,158,214,.16);border-radius:10px;background:rgba(135,69,185,.08)}
+#eventsList .event-participant-item>b{color:#e9c78a;font-size:11px}
+#eventsList .event-participant-item>code{color:#e9d8f2;font-size:10px;overflow-wrap:anywhere}
