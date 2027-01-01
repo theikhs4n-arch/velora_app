@@ -61,3 +61,10 @@ drop policy if exists "Admins read all VELORA event registrations" on public.vel
 create policy "Admins read all VELORA event registrations"
 on public.velora_event_registrations for select to authenticated
 using (public.velora_is_admin());
+
+ 
+-- Let admins read basic member profile labels for event participant management.
+drop policy if exists "Admins read VELORA member profiles" on public.profiles;
+create policy "Admins read VELORA member profiles"
+on public.profiles for select to authenticated
+using (public.velora_is_admin());
