@@ -1218,8 +1218,6 @@ $("#eventsList").addEventListener("click",async event=>{
  if(error){$("#eventsStatus").textContent=error.code==="23505"?"Kamu sudah terdaftar pada event ini.":"Pendaftaran gagal: "+error.message;button.disabled=false;return;}
  await loadVeloraEvents();
 });
-$("#calendarQuickOpen").addEventListener("click",async()=>{openStandalonePage("calendar","Kalender Terbit");$("#releaseCalendarPage").hidden=false;await loadReleaseCalendar();});
-$("#eventsQuickOpen").addEventListener("click",async()=>{openStandalonePage("events","Event VELORA");$("#eventsPage").hidden=false;await loadVeloraEvents();});
 async function loadCommunityFeed(){
  const host=$("#communityFeed"),status=$("#communityStatus");
  if(!supabase){status.textContent="Layanan komunitas belum terhubung.";host.innerHTML="";return;}
