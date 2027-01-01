@@ -1238,12 +1238,16 @@ async function loadVeloraEvents(){
  if(!admin)query=query.eq("status","published");
  const {data,error}=await query;
  if(error){status.textContent="Daftar event belum tersedia: "+error.message;host.innerHTML='<div class="community-empty">'+esc(error.message)+'</div>';return;}
- const rows=data||[];let registered=new Set();
+ const rows=data||[];let registered=new Set(),participantRows=[];
  const publicRows=rows.filter(row=>row.status==="published");
  if(session&&publicRows.length){const result=await supabase.from("velora_event_registrations").select("event_id").eq("user_id",session.user.id).in("event_id",publicRows.map(row=>row.id));if(!result.error)registered=new Set((result.data||[]).map(row=>row.event_id));}
+ if(admin&&rows.length){const result=await supabase.from("velora_event_registrations").select("event_id,user_id").in("event_id",rows.map(row=>row.id));if(result.error){console.warn("VELORA admin participants:",result.error.message);status.textContent="Event dimuat, tetapi daftar peserta belum dapat dibaca: "+result.error.message;}else participantRows=result.data||[];}
+ const participantCounts=participantRows.reduce((counts,row)=>{counts[row.event_id]=(counts[row.event_id]||0)+1;return counts;},{});
  status.textContent=rows.length?rows.length+" event":"Belum ada event aktif.";
  host.innerHTML=rows.length?rows.map(item=>{
   const ended=new Date(item.ends_at)<new Date(),started=new Date(item.starts_at)<=new Date(),joined=registered.has(item.id);
+  const eventParticipants=participantRows.filter(row=>row.event_id===item.id);
+  const participantPanel=admin?'<section class="event-participant-panel"><button type="button" class="event-participant-toggle" data-event-participants="'+esc(item.id)+'" aria-expanded="false">Peserta · '+(participantCounts[item.id]||0)+' akun <span>＋</span></button><div class="event-participant-list" data-participant-list="'+esc(item.id)+'" hidden>'+(eventParticipants.length?eventParticipants.map((row,index)=>'<div class="event-participant-item"><b>Peserta '+(index+1)+'</b><code>'+esc(row.user_id)+'</code></div>').join(""):'<p>Belum ada peserta terdaftar.</p>')+'</div></section>':'';
   const adminActions=admin?'<div class="event-admin-row"><span class="event-admin-status">'+esc(item.status==="published"?"Terbit":item.status==="ended"?"Berakhir":"Draf")+'</span><button type="button" data-event-edit="'+esc(item.id)+'">Edit</button>'+(item.status==="published"?'<button type="button" data-event-end="'+esc(item.id)+'">Akhiri</button>':'')+'</div>':'';
   const publicAction=item.status!=="published"?'':ended?'<span class="release-scheduled-tag">Berakhir</span>':item.registration_enabled?(joined?'<button type="button" data-event-cancel="'+esc(item.id)+'">Batalkan pendaftaran</button>':'<button type="button" data-event-register="'+esc(item.id)+'">'+(session?"Daftar":"Masuk untuk daftar")+'</button>'):'<span class="release-scheduled-tag">'+(started?"Sedang berlangsung":"Akan datang")+'</span>';
    const eventDate=new Date(item.starts_at),eventEnd=new Date(item.ends_at);
@@ -1276,6 +1280,8 @@ $("#eventAdminForm")?.addEventListener("submit",event=>{event.preventDefault();s
 $("#eventAdminPublish")?.addEventListener("click",()=>saveVeloraEvent("published"));
 $("#eventAdminReset")?.addEventListener("click",resetEventAdminForm);
 $("#eventsList").addEventListener("click",async event=>{
+ const participantToggle=event.target.closest("[data-event-participants]");
+ if(participantToggle){const panel=$("#eventsList").querySelector('[data-participant-list="'+participantToggle.dataset.eventParticipants+'"]');if(panel){const opening=panel.hidden;panel.hidden=!opening;participantToggle.setAttribute("aria-expanded",String(opening));participantToggle.querySelector("span").textContent=opening?"−":"＋";}return;}
  const edit=event.target.closest("[data-event-edit]");
  if(edit){const {data,error}=await supabase.from("velora_events").select("id,title,description,event_type,starts_at,ends_at,registration_enabled,status").eq("id",edit.dataset.eventEdit).single();if(error){$("#eventsStatus").textContent="Gagal membuka event: "+error.message;return;}fillEventAdminForm(data);return;}
  const end=event.target.closest("[data-event-end]");
