@@ -2922,3 +2922,52 @@ body.standalone-mode[data-page="detail"] #detail #saveStory.active:after{content
 #eventsList .event-admin-row button,#eventsList .velora-event-action button{
  flex:0 0 auto!important;min-width:92px!important;min-height:42px!important;
 }
+
+
+/* VELORA Events: immersive full-screen page, not a stack of boxed cards. */
+body.standalone-mode[data-page="events"]{
+ padding-left:0!important;padding-right:0!important;
+}
+body.standalone-mode[data-page="events"] main{
+ width:100%!important;max-width:none!important;margin:0!important;
+ padding-left:0!important;padding-right:0!important;
+}
+body.standalone-mode[data-page="events"] main>#pageTopline,
+body.standalone-mode[data-page="events"] #eventsPage{
+ width:min(100%,760px)!important;max-width:760px!important;
+ margin-left:auto!important;margin-right:auto!important;
+ padding-left:20px!important;padding-right:20px!important;
+ box-sizing:border-box!important;
+}
+body.standalone-mode[data-page="events"] #eventsPage{
+ padding-top:18px!important;padding-bottom:40px!important;
+}
+#eventsList.velora-events-list{
+ display:block!important;width:100%!important;max-width:100%!important;
+ margin:18px 0 0!important;padding:0!important;
+}
+#eventsList .velora-event-card{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ gap:13px!important;width:100%!important;max-width:100%!important;
+ margin:0!important;padding:18px 0 22px!important;
+ border:0!important;border-top:1px solid rgba(190,158,214,.2)!important;
+ border-bottom:1px solid rgba(190,158,214,.2)!important;
+ border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ overflow:visible!important;box-sizing:border-box!important;
+}
+#eventsList .velora-event-date{
+ align-self:flex-start!important;border:0!important;border-radius:0!important;
+ background:rgba(135,69,185,.16)!important;padding:7px 11px!important;
+}
+#eventsList .velora-event-copy{width:100%!important;max-width:100%!important}
+#eventsList .velora-event-copy>b{font-size:clamp(21px,5vw,27px)!important;line-height:1.25!important}
+#eventsList .velora-event-copy p{font-size:14px!important;line-height:1.7!important}
+#eventsList .velora-event-copy .velora-event-datetime{
+ display:block!important;margin-top:14px!important;color:#d8c4e4!important;
+ font-size:12px!important;line-height:1.6!important;
+}
+#eventsList .velora-event-action{margin-top:2px!important}
+#eventsList .velora-event-card>.event-admin-row{
+ margin-top:4px!important;padding-top:14px!important;
+ border-top:1px solid rgba(190,158,214,.16)!important;
+}
