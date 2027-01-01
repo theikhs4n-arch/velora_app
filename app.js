@@ -1324,11 +1324,11 @@ $("#eventsList").addEventListener("click",async event=>{
 
 document.addEventListener("click",event=>{
  const button=event.target.closest("[data-event-calendar]");if(!button)return;
- const toIcsDate=value=>new Date(value).toISOString().replace(/[-:]/g,"").replace(/\\.\\d{3}/,"");
- const icsText=value=>String(value||"").replace(/\\\\/g,"\\\\\\\\").replace(/\\n/g,"\\\\n").replace(/,/g,"\\\\,").replace(/;/g,"\\\\;");
+ const toIcsDate=value=>new Date(value).toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+ const icsText=value=>String(value||"").replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;");
  const uid="velora-"+toIcsDate(button.dataset.eventStart)+"-"+Math.random().toString(36).slice(2)+"@velora";
  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//VELORA//Event Calendar//ID","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:"+uid,"DTSTAMP:"+toIcsDate(new Date().toISOString()),"DTSTART:"+toIcsDate(button.dataset.eventStart),"DTEND:"+toIcsDate(button.dataset.eventEnd),"SUMMARY:"+icsText(button.dataset.eventTitle),"DESCRIPTION:"+icsText(button.dataset.eventDescription),"END:VEVENT","END:VCALENDAR"];
- const blob=new Blob([lines.join("\\r\\n")],{type:"text/calendar;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");
+ const blob=new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");
  link.href=url;link.download="velora-event-"+String(button.dataset.eventTitle||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".ics";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 
