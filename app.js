@@ -31,7 +31,7 @@ function renderDrafts(){
  list.innerHTML=drafts.length?drafts.map((d,i)=>{const status=d.status||"draft",published=status==="published";const label=({published:"Terbit",submitted:"Menunggu pemeriksaan",rejected:"Perlu revisi",archived:"Diarsipkan",draft:"Draf"})[status]||"Draf";return '<article class="draft-card '+(published?"work-published":"")+'"><div class="draft-info"><b>'+esc(d.title)+'</b><small>'+esc(d.typeLabel)+' · '+esc(d.genre||"Tanpa genre")+' · '+label+'</small></div><div class="draft-actions">'+(published?'<button type="button" data-preview-work="'+i+'">Lihat karya</button>':'<button type="button" data-edit-draft="'+i+'">Lanjutkan</button><button type="button" data-delete-draft="'+i+'">Hapus</button>')+'</div></article>';}).join(""):'<p class="empty-drafts">Belum ada karya. Mulai karya pertamamu sekarang.</p>';
 }
 function saveDrafts(){localStorage.setItem(DRAFTS_KEY,JSON.stringify(drafts));renderDrafts();}
-function collectChapters(){return [...document.querySelectorAll(".chapter-editor-item")].map((block,i)=>({title:block.querySelector("[data-chapter-title]").value.trim()||("Bab "+(i+1)),body:block.querySelector("[data-chapter-body]").value.trim()}));}
+function collectChapters(){return [...document.querySelectorAll(".chapter-editor-item")].map((block,i)=>({title:block.querySelector("[data-chapter-title]").value.trim()||("Bab "+(i+1)),body:block.querySelector("[data-chapter-body]").value.trim(),scheduledAt:block.querySelector("[data-chapter-schedule]")?.value||""}));}
 function updateChapterStats(){
  const blocks=[...document.querySelectorAll(".chapter-editor-item")];
  let words=0,chars=0;
@@ -47,7 +47,7 @@ function updateChapterStats(){
 }
 function renderChapters(){
  const host=$("#chapterEditorList");if(!host)return;
- host.innerHTML=chapterDrafts.map((ch,i)=>'<section class="chapter-editor-item"><div class="chapter-editor-head"><b>Bab '+(i+1)+'</b>'+(i?'<button type="button" class="chapter-remove" data-remove-chapter="'+i+'">Hapus bab</button>':'')+'</div><label>Judul bab</label><input data-chapter-title maxlength="120" value="'+esc(ch.title)+'" placeholder="Judul bab '+(i+1)+'"><label>Isi bab</label><textarea data-chapter-body rows="10" maxlength="100000" placeholder="Mulai menulis bab '+(i+1)+'...">'+esc(ch.body)+'</textarea><small class="chapter-writing-stats" data-chapter-stats></small></section>').join("");
+ host.innerHTML=chapterDrafts.map((ch,i)=>'<section class="chapter-editor-item"><div class="chapter-editor-head"><b>Bab '+(i+1)+'</b>'+(i?'<button type="button" class="chapter-remove" data-remove-chapter="'+i+'">Hapus bab</button>':'')+'</div><label>Judul bab</label><input data-chapter-title maxlength="120" value="'+esc(ch.title)+'" placeholder="Judul bab '+(i+1)+'"><label>Isi bab</label><textarea data-chapter-body rows="10" maxlength="100000" placeholder="Mulai menulis bab '+(i+1)+'...">'+esc(ch.body)+'</textarea><label>Jadwalkan terbit (opsional)</label><input data-chapter-schedule type="datetime-local" value="'+esc(ch.scheduledAt||"") +'"><small class="chapter-schedule-hint">Kosongkan untuk terbit langsung saat memilih Terbitkan karya.</small><small class="chapter-writing-stats" data-chapter-stats></small></section>').join("");
  updateChapterStats();
 }
 const demo = [
@@ -185,7 +185,7 @@ document.querySelectorAll(".quick-menu [data-quick], .category-nav [data-quick]"
  if(action==="popular"){activeKind="ranking";applyStoryFilters();$("#explore").scrollIntoView({behavior:"smooth"});return;}
  if(action==="latest"){activeKind="all";applyStoryFilters();$("#explore").scrollIntoView({behavior:"smooth"});return;}
  if(action==="premium"){$("#premiumBtn").click();return;}
- if(action==="community"){openStandalonePage("community","Komunitas");$("#communityPage").hidden=false;loadCommunityFeed();return;}if(action==="reward"){openStandalonePage("reward","Reward VELORA");$("#rewardPage").hidden=false;return;}if(action==="editor"){$("#editorPicksSection")?.scrollIntoView({behavior:"smooth",block:"start"});return;}toast(({event:"Program event dan pendaftaran akan dibuka setelah modul event siap."}[action]||"Segera hadir."));
+ if(action==="community"){openStandalonePage("community","Komunitas");$("#communityPage").hidden=false;loadCommunityFeed();return;}if(action==="reward"){openStandalonePage("reward","Reward VELORA");$("#rewardPage").hidden=false;return;}if(action==="editor"){$("#editorPicksSection")?.scrollIntoView({behavior:"smooth",block:"start"});return;}if(action==="event"){$("#eventsQuickOpen").click();return;}if(action==="calendar"){$("#calendarQuickOpen").click();return;}toast("Segera hadir.");
 }));
 document.addEventListener("click",event=>{
  const editorCard=event.target.closest("[data-editor-work]");
@@ -937,7 +937,7 @@ async function persistCreatorWork(nextStatus){
   if(type==="novel"){
    chapters=collectChapters().filter(ch=>ch.body);
    if(!chapters.length)throw new Error("Isi minimal satu bab sebelum menyimpan atau menerbitkan.");
-   const rows=chapters.map((ch,i)=>({work_id:saved.id,chapter_number:i+1,title:ch.title,body:ch.body,status:nextStatus==="published"?"published":"draft",published_at:nextStatus==="published"?new Date().toISOString():null}));
+   const rows=chapters.map((ch,i)=>{const scheduled=nextStatus==="published"&&ch.scheduledAt&&new Date(ch.scheduledAt).getTime()>Date.now();return {work_id:saved.id,chapter_number:i+1,title:ch.title,body:ch.body,status:nextStatus==="published"?(scheduled?"scheduled":"published"):"draft",published_at:nextStatus==="published"&&!scheduled?new Date().toISOString():null,scheduled_at:ch.scheduledAt?new Date(ch.scheduledAt).toISOString():null};});
    const {error}=await supabase.from("work_chapters").upsert(rows,{onConflict:"work_id,chapter_number"});
    if(error)throw error;
    // Deliberately do not delete chapters omitted from this editor submission.
@@ -947,7 +947,7 @@ async function persistCreatorWork(nextStatus){
   if(index===null)drafts.unshift(item);else drafts[index]=item;
   saveDrafts();$("#creatorStudio").refreshCreatorMetrics?.();editingDraftIndex=null;$("#creatorForm").reset();chapterDrafts=[{title:"Bab 1",body:""}];renderChapters();resetComicPages();updateCreatorType();
   $("#saveDraftBtn").textContent="Simpan Draf ke Akun";$("#cancelEditDraft").hidden=true;
-  $("#creatorStatus").textContent=nextStatus==="published"?"Karya langsung diterbitkan tanpa menunggu persetujuan admin.":"Draf berhasil disimpan ke akun VELORA.";
+  $("#creatorStatus").textContent=nextStatus==="published"?(chapters.some(ch=>ch.scheduledAt&&new Date(ch.scheduledAt)>new Date())?"Karya tersimpan. Bab terjadwal akan terbit otomatis sesuai kalender.":"Karya langsung diterbitkan tanpa menunggu persetujuan admin."):"Draf berhasil disimpan ke akun VELORA.";
   if(nextStatus==="published")$("#creatorStudio").showCreatorView?.("works");
  }catch(error){
   console.error("VELORA creator save:",error);
@@ -963,7 +963,7 @@ $("#draftList").addEventListener("click",async e=>{
  const edit=e.target.closest("[data-edit-draft]");
  if(edit){
   editingDraftIndex=Number(edit.dataset.editDraft);const d=drafts[editingDraftIndex];if(!d)return;
-  workType.value=d.type||"novel";resetComicPages(d.comicPages||[]);$("#workTitle").value=d.title||"";$("#workGenre").value=d.genre||"";$("#workSynopsis").value=d.synopsis||"";chapterDrafts=Array.isArray(d.chapters)&&d.chapters.length?d.chapters.map(ch=>({title:ch.title||"",body:ch.body||""})):[{title:"Bab 1",body:d.body||""}];renderChapters();$("#workCover").value="";
+  workType.value=d.type||"novel";resetComicPages(d.comicPages||[]);$("#workTitle").value=d.title||"";$("#workGenre").value=d.genre||"";$("#workSynopsis").value=d.synopsis||"";chapterDrafts=Array.isArray(d.chapters)&&d.chapters.length?d.chapters.map(ch=>({title:ch.title||"",body:ch.body||"",scheduledAt:ch.scheduled_at?new Date(ch.scheduled_at).toISOString().slice(0,16):ch.scheduledAt||""})):[{title:"Bab 1",body:d.body||""}];renderChapters();$("#workCover").value="";
   updateCreatorType();$("#saveDraftBtn").textContent="Perbarui Draf";$("#cancelEditDraft").hidden=false;
   $("#creatorStatus").textContent="Draf dibuka. Lanjutkan menulis, lalu simpan perubahan atau terbitkan karya.";
   $("#creatorStudio").showCreatorView?.("write");
@@ -986,9 +986,9 @@ async function loadCreatorWorks(){
  let chaptersByWork={},comicPagesByWork={};
  if(workIds.length){const {data:pages,error:pageError}=await supabase.from("comic_pages").select("work_id,page_number,image_url").in("work_id",workIds).order("page_number",{ascending:true});if(pageError){$("#creatorStatus").textContent="Karya dimuat, tetapi halaman komik belum dapat dibaca: "+pageError.message;return;}for(const page of (pages||[])){(comicPagesByWork[page.work_id] ||= []).push(page);}}
  if(workIds.length){
-  const {data:chapters,error:chapterError}=await supabase.from("work_chapters").select("work_id,body,title,chapter_number,status").in("work_id",workIds).order("chapter_number",{ascending:true});
+  const {data:chapters,error:chapterError}=await supabase.from("work_chapters").select("work_id,body,title,chapter_number,status,scheduled_at").in("work_id",workIds).order("chapter_number",{ascending:true});
   if(chapterError){$("#creatorStatus").textContent="Karya dimuat, tetapi isi bab belum bisa dibaca: "+chapterError.message;return;}
-  for(const chapter of (chapters||[])){(chaptersByWork[chapter.work_id] ||= []).push({title:chapter.title||("Bab "+chapter.chapter_number),body:chapter.body||"",status:chapter.status});}
+  for(const chapter of (chapters||[])){(chaptersByWork[chapter.work_id] ||= []).push({title:chapter.title||("Bab "+chapter.chapter_number),body:chapter.body||"",status:chapter.status,scheduled_at:chapter.scheduled_at||null});}
  }
  const cloud=works.map(w=>({cloudId:w.id,slug:w.slug,title:w.title,type:w.kind,typeLabel:w.kind==="novel"?"Novel":w.kind==="comic"?"Komik":"Video",genre:(w.genre||[]).join(", "),synopsis:w.synopsis||"",ageRating:w.age_rating||"general",chapters:chaptersByWork[w.id]||[],comicPages:comicPagesByWork[w.id]||[],body:chaptersByWork[w.id]?.[0]?.body||"",coverUrl:w.cover_url,status:w.status,savedAt:w.updated_at}));
  const localOnly=drafts.filter(d=>!d.cloudId);
@@ -1192,6 +1192,34 @@ $("#notificationList").addEventListener("click",event=>activateNotification(even
 $("#notificationList").addEventListener("keydown",event=>{
  if((event.key==="Enter"||event.key===" ")&&event.target.matches("[data-notification-id]")){event.preventDefault();activateNotification(event.target);}
 });
+async function loadReleaseCalendar(){
+ const status=$("#releaseCalendarStatus"),host=$("#releaseCalendarList");if(!status||!host)return;
+ status.textContent="Memuat jadwal terbit...";
+ const {data,error}=await supabase.from("work_chapters").select("id,title,chapter_number,scheduled_at,works(title,kind,status)").eq("status","scheduled").gte("scheduled_at",new Date().toISOString()).order("scheduled_at",{ascending:true}).limit(100);
+ if(error){status.textContent="Kalender belum tersedia. Jalankan pembaruan database VELORA terlebih dahulu.";host.innerHTML='<div class="community-empty">'+esc(error.message)+'</div>';return;}
+ const rows=(data||[]).filter(row=>row.works?.status==="published");
+ status.textContent=rows.length?rows.length+" bab terjadwal":"Belum ada jadwal terbit mendatang.";
+ host.innerHTML=rows.length?rows.map(row=>'<article class="release-calendar-card"><div class="release-date"><b>'+new Date(row.scheduled_at).toLocaleDateString("id-ID",{day:"2-digit"})+'</b><span>'+new Date(row.scheduled_at).toLocaleDateString("id-ID",{month:"short",year:"numeric"})+'</span></div><div class="release-calendar-copy"><b>'+esc(row.works.title)+'</b><span>'+esc(row.title||("Bab "+row.chapter_number))+' · '+(row.works.kind==="comic"?"Komik":"Novel")+'</span><small>'+new Date(row.scheduled_at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+' WIB</small></div><span class="release-scheduled-tag">Terjadwal</span></article>').join(""):'<div class="community-empty">Belum ada jadwal terbit. Kreator dapat mengatur jadwal melalui Creator Studio.</div>';
+}
+async function loadVeloraEvents(){
+ const status=$("#eventsStatus"),host=$("#eventsList");if(!status||!host)return;
+ status.textContent="Memuat event VELORA...";
+ const {data,error}=await supabase.from("velora_events").select("id,title,description,event_type,starts_at,ends_at,registration_enabled").eq("status","published").order("starts_at",{ascending:true}).limit(50);
+ if(error){status.textContent="Daftar event belum tersedia. Jalankan pembaruan database VELORA terlebih dahulu.";host.innerHTML='<div class="community-empty">'+esc(error.message)+'</div>';return;}
+ const rows=data||[];let registered=new Set();
+ if(session&&rows.length){const result=await supabase.from("velora_event_registrations").select("event_id").eq("user_id",session.user.id).in("event_id",rows.map(row=>row.id));if(!result.error)registered=new Set((result.data||[]).map(row=>row.event_id));}
+ status.textContent=rows.length?rows.length+" event":"Belum ada event aktif.";
+ host.innerHTML=rows.length?rows.map(event=>{const ended=new Date(event.ends_at)<new Date(),started=new Date(event.starts_at)<=new Date(),joined=registered.has(event.id);return '<article class="velora-event-card"><div class="velora-event-date"><span>'+new Date(event.starts_at).toLocaleDateString("id-ID",{day:"2-digit",month:"short"})+'</span><small>'+new Date(event.starts_at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+' WIB</small></div><div class="velora-event-copy"><span class="velora-event-type">'+esc(event.event_type||"EVENT VELORA")+'</span><b>'+esc(event.title)+'</b><p>'+esc(event.description||"Informasi acara VELORA.")+'</p><small>'+new Date(event.starts_at).toLocaleString("id-ID")+' – '+new Date(event.ends_at).toLocaleString("id-ID")+'</small></div><div class="velora-event-action">'+(ended?'<span class="release-scheduled-tag">Berakhir</span>':event.registration_enabled?'<button type="button" data-event-register="'+esc(event.id)+'" data-joined="'+joined+'" '+(!session||joined?"disabled":"")+'>'+(joined?"Terdaftar":session?"Daftar":"Masuk untuk daftar")+'</button>':'<span class="release-scheduled-tag">'+(started?"Sedang berlangsung":"Akan datang")+'</span>')+'</div></article>';}).join(""):'<div class="community-empty">Belum ada event yang diumumkan. Ikuti halaman ini untuk melihat kompetisi dan program VELORA.</div>';
+}
+$("#eventsList").addEventListener("click",async event=>{
+ const button=event.target.closest("[data-event-register]");if(!button||button.disabled)return;
+ if(!session){openAuth();return;}button.disabled=true;
+ const {error}=await supabase.from("velora_event_registrations").insert({event_id:button.dataset.eventRegister,user_id:session.user.id});
+ if(error){$("#eventsStatus").textContent=error.code==="23505"?"Kamu sudah terdaftar pada event ini.":"Pendaftaran gagal: "+error.message;button.disabled=false;return;}
+ await loadVeloraEvents();
+});
+$("#calendarQuickOpen").addEventListener("click",async()=>{openStandalonePage("calendar","Kalender Terbit");$("#releaseCalendarPage").hidden=false;await loadReleaseCalendar();});
+$("#eventsQuickOpen").addEventListener("click",async()=>{openStandalonePage("events","Event VELORA");$("#eventsPage").hidden=false;await loadVeloraEvents();});
 async function loadCommunityFeed(){
  const host=$("#communityFeed"),status=$("#communityStatus");
  if(!supabase){status.textContent="Layanan komunitas belum terhubung.";host.innerHTML="";return;}
@@ -1217,7 +1245,7 @@ function openStandalonePage(page,title){
  document.body.dataset.page=page;
  $("#pageTopline").hidden=false;
  $("#pageTitle").textContent=title;
- $("#creatorStudio").hidden=true;$("#userProfile").hidden=true;$("#library").hidden=true;$("#detail").hidden=true;$("#notifications").hidden=true;$("#publicCreator").hidden=true;$("#communityPage").hidden=true;$("#rewardPage").hidden=true;
+ $("#creatorStudio").hidden=true;$("#userProfile").hidden=true;$("#library").hidden=true;$("#detail").hidden=true;$("#notifications").hidden=true;$("#publicCreator").hidden=true;$("#communityPage").hidden=true;$("#rewardPage").hidden=true;$("#releaseCalendarPage").hidden=true;$("#eventsPage").hidden=true;
  if(page==="home"){$("#pageTopline").hidden=true;document.body.classList.remove("standalone-mode");delete document.body.dataset.page;}
 }
 $("#pageBack").addEventListener("click",()=>{
