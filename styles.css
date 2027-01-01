@@ -2824,3 +2824,6 @@ body.standalone-mode[data-page="detail"] #detail #saveStory.active:after{content
 
 /* Discovery controls: compact Android-first filter row */
 .search-box{flex-wrap:wrap}.search-box input{flex:1 1 150px}.search-box select{max-width:100%;min-width:0;padding:8px 26px 8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);color:var(--text);font:inherit;font-size:11px}.search-box select:focus{outline:1px solid var(--violet)}@media(max-width:420px){.search-box{gap:7px}.search-box select{flex:1 1 calc(50% - 8px);font-size:10px}.search-box input{flex:1 1 calc(100% - 48px)}}
+
+/* VELORA discovery type filter */
+.search-box select{appearance:auto;max-width:100%;min-width:0;padding:8px 24px 8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);color:var(--text);font:inherit;font-size:11px}.search-box select:focus-visible,.search-box input:focus-visible,.search-box button:focus-visible{outline:2px solid var(--violet);outline-offset:2px}@media(max-width:420px){.search-box select{flex:1 1 calc(50% - 8px)}}
