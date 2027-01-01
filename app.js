@@ -1197,9 +1197,9 @@ async function loadReleaseCalendar(){
  status.textContent="Memuat jadwal terbit...";
  const {data,error}=await supabase.rpc("velora_public_release_calendar");
  if(error){status.textContent="Kalender belum tersedia. Jalankan pembaruan database VELORA terlebih dahulu.";host.innerHTML='<div class="community-empty">'+esc(error.message)+'</div>';return;}
- const rows=(data||[]).filter(row=>true);
+ const rows=(data||[]).filter(row=>row.chapter_id&&row.work_title);
  status.textContent=rows.length?rows.length+" bab terjadwal":"Belum ada jadwal terbit mendatang.";
- host.innerHTML=rows.length?rows.map(row=>'<article class="release-calendar-card"><div class="release-date"><b>'+new Date(row.scheduled_at).toLocaleDateString("id-ID",{day:"2-digit"})+'</b><span>'+new Date(row.scheduled_at).toLocaleDateString("id-ID",{month:"short",year:"numeric"})+'</span></div><div class="release-calendar-copy"><b>'+esc(row.work_title)+'</b><span>'+esc(row.title||("Bab "+row.chapter_number))+' · '+(row.work_kind==="comic"?"Komik":"Novel")+'</span><small>'+new Date(row.scheduled_at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+' WIB</small></div><span class="release-scheduled-tag">Terjadwal</span></article>').join(""):'<div class="community-empty">Belum ada jadwal terbit. Kreator dapat mengatur jadwal melalui Creator Studio.</div>';
+ host.innerHTML=rows.length?rows.map(row=>'<article class="release-calendar-card"><div class="release-date"><b>'+new Date(row.scheduled_at).toLocaleDateString("id-ID",{day:"2-digit"})+'</b><span>'+new Date(row.scheduled_at).toLocaleDateString("id-ID",{month:"short",year:"numeric"})+'</span></div><div class="release-calendar-copy"><b>'+esc(row.work_title)+'</b><span>'+esc(row.chapter_title||("Bab "+row.chapter_number))+' · '+(row.work_kind==="comic"?"Komik":"Novel")+'</span><small>'+new Date(row.scheduled_at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+' WIB</small></div><span class="release-scheduled-tag">Terjadwal</span></article>').join(""):'<div class="community-empty">Belum ada jadwal terbit. Kreator dapat mengatur jadwal melalui Creator Studio.</div>';
 }
 async function loadVeloraEvents(){
  const status=$("#eventsStatus"),host=$("#eventsList");if(!status||!host)return;
