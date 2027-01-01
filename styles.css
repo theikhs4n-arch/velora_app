@@ -2861,3 +2861,64 @@ body.standalone-mode[data-page="detail"] #detail #saveStory.active:after{content
  .velora-event-copy p{font-size:13px;line-height:1.6}
  .velora-event-card>.event-admin-row{padding-top:10px}
 }
+
+
+/* VELORA event cards — single-column content flow at every viewport.
+   This deliberately avoids the narrow two-column layout that caused vertical
+   character wrapping and collisions on Android browsers with wider CSS viewports. */
+#eventsList .velora-event-card{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ gap:12px!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ box-sizing:border-box!important;padding:16px!important;overflow:hidden!important;
+}
+#eventsList .velora-event-date{
+ display:inline-flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:flex-start!important;align-self:flex-start!important;gap:10px!important;
+ width:auto!important;max-width:100%!important;min-height:0!important;
+ padding:8px 12px!important;box-sizing:border-box!important;
+}
+#eventsList .velora-event-date span,#eventsList .velora-event-date small{
+ display:inline!important;white-space:nowrap!important;word-break:normal!important;
+}
+#eventsList .velora-event-copy{
+ display:block!important;position:static!important;float:none!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ box-sizing:border-box!important;overflow:visible!important;
+}
+#eventsList .velora-event-copy .velora-event-type{
+ display:inline-block!important;width:auto!important;max-width:100%!important;
+ margin:0 0 8px!important;white-space:normal!important;word-break:normal!important;
+ overflow-wrap:break-word!important;letter-spacing:.08em!important;line-height:1.4!important;
+}
+#eventsList .velora-event-copy>b{
+ display:block!important;width:100%!important;max-width:100%!important;
+ white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;
+ font-size:20px!important;line-height:1.35!important;
+}
+#eventsList .velora-event-copy p{
+ display:block!important;width:100%!important;max-width:100%!important;
+ white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;
+ font-size:14px!important;line-height:1.65!important;margin:9px 0!important;
+}
+#eventsList .velora-event-copy>small{
+ display:block!important;width:100%!important;white-space:normal!important;
+ word-break:normal!important;overflow-wrap:break-word!important;
+}
+#eventsList .velora-event-action{
+ display:flex!important;position:static!important;float:none!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+ flex-wrap:wrap!important;gap:8px!important;
+}
+#eventsList .velora-event-card>.event-admin-row{
+ display:flex!important;position:static!important;float:none!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ grid-column:auto!important;grid-row:auto!important;
+ flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+ flex-wrap:wrap!important;gap:8px!important;padding:12px 0 0!important;
+ border-top:1px solid rgba(177,130,207,.22)!important;
+}
+#eventsList .event-admin-status{flex:1 1 100%!important;margin:0!important}
+#eventsList .event-admin-row button,#eventsList .velora-event-action button{
+ flex:0 0 auto!important;min-width:92px!important;min-height:42px!important;
+}
