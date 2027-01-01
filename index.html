@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#160b22"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="VELORA — Baca, tulis, dan tonton cerita. Rumah bagi pembaca dan kreator."><link rel="icon" type="image/svg+xml" href="assets/velora-mark.svg?v=14">
 <link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=120"><link rel="stylesheet" href="home.css?v=27"><title>VELORA — Enter a World of Stories</title>
+<link rel="stylesheet" href="styles.css?v=120"><link rel="stylesheet" href="home.css?v=28"><title>VELORA — Enter a World of Stories</title>
 </head>
 <body>
 <div id="appShell">
@@ -18,7 +18,8 @@
  <button data-kind="novel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A3.5 3.5 0 0 1 7.5 3H20v17H7.5A3.5 3.5 0 0 0 4 23z"/><path d="M4 4.5v15A3.5 3.5 0 0 1 7.5 16H20"/></svg>Novel</button>
  <button data-kind="video"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>Video</button>
  <button data-kind="ranking"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10l-1 8a4 4 0 0 1-8 0zM7 6H3v2a4 4 0 0 0 4 4M17 6h4v2a4 4 0 0 1-4 4"/></svg>Ranking</button>
- <button data-quick="event"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M12 13l1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2-1.5-1.4 2-.3z"/></svg>Event</button>
+ <button id="calendarQuickOpen" data-quick="calendar"><span aria-hidden="true">▦</span><b>Jadwal</b></button>
+  <button id="eventsQuickOpen" data-quick="event"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M12 13l1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2-1.5-1.4 2-.3z"/></svg>Event</button>
 </nav>
 <main><div id="pageTopline" class="page-topline" hidden><button type="button" id="pageBack" class="page-back">← Beranda</button><span id="pageTitle">VELORA</span></div>
  <section class="hero hero-carousel" aria-label="Banner cerita pilihan">
@@ -57,6 +58,7 @@
  <section class="premium">
   <div class="premium-art"><span>V.</span><i>✦</i></div><div class="premium-copy"><span class="eyebrow">SEGERA HADIR</span><h2>Lebih banyak dunia.<br>Lebih banyak cerita.</h2><p>Ruang istimewa untuk pengalaman membaca yang lebih kaya.</p><button id="premiumBtn" class="text-cta">Kenali VELORA <span>→</span></button></div>
  </section>
+ <section id="releaseCalendarPage" class="release-calendar-page" hidden><div class="community-heading"><span class="eyebrow muted">JADWAL KREATOR VELORA</span><h2>Kalender Terbit</h2><p>Pantau bab novel dan komik yang dijadwalkan terbit. Waktu ditampilkan dalam WIB.</p></div><p id="releaseCalendarStatus" aria-live="polite">Memuat kalender...</p><div id="releaseCalendarList" class="release-calendar-list"></div></section><section id="eventsPage" class="events-page" hidden><div class="community-heading"><span class="eyebrow muted">VELORA COMMUNITY</span><h2>Event & Kompetisi</h2><p>Ikuti tantangan menulis, kompetisi komik, dan program komunitas resmi VELORA.</p></div><p id="eventsStatus" aria-live="polite">Memuat event...</p><div id="eventsList" class="velora-events-list"></div></section>
  <section id="detail" hidden></section>
  <section id="publicCreator" class="public-creator-page" hidden><div class="public-creator-hero"><div class="public-creator-avatar" id="publicCreatorAvatar">V</div><div><span class="eyebrow">KREATOR VELORA</span><h2 id="publicCreatorName">Penulis</h2><p id="publicCreatorBio">Profil kreator</p></div></div><div class="public-creator-stats"><div><b id="publicCreatorFollowers">0</b><span>Pengikut</span></div><div><b id="publicCreatorWorksCount">0</b><span>Karya terbit</span></div></div><div class="public-creator-actions"><button id="publicCreatorFollow" type="button">＋ Ikuti Kreator</button></div><p id="publicCreatorStatus" aria-live="polite"></p><h3>Karya Kreator</h3><div id="publicCreatorWorks" class="story-grid"></div></section><section id="notifications" class="notifications-page" hidden><div class="notifications-heading"><div><span class="eyebrow muted">PUSAT NOTIFIKASI</span><h2>Aktivitas akunmu</h2><p>Kabar terbaru tentang karya dan komunitasmu.</p></div><button type="button" id="markAllNotifications">Tandai semua dibaca</button></div><p id="notificationStatus" aria-live="polite">Memuat notifikasi...</p><div id="notificationList"></div></section><section id="communityPage" class="community-page" hidden><div class="community-heading"><span class="eyebrow muted">VELORA COMMUNITY</span><h2>Ruang Diskusi Pembaca</h2><p>Temukan percakapan terbaru dari karya yang terbit di VELORA.</p></div><p id="communityStatus" aria-live="polite">Memuat diskusi...</p><div id="communityFeed" class="community-feed"></div></section><section id="rewardPage" class="reward-page" hidden><div class="community-heading"><span class="eyebrow muted">VELORA REWARD</span><h2>Apresiasi untuk Perjalananmu</h2><p>Bangun kebiasaan membaca dan dukung kreator. Pencapaianmu tercatat dari aktivitas nyata.</p></div><div class="reward-info-card"><span class="reward-symbol">✧</span><div><b>Milestone Kreator</b><p>Lihat target karya terbit, pengikut, suka, komentar, dan pembaca di Dashboard Kreator.</p><button type="button" id="openCreatorMilestones">Lihat pencapaian kreator</button></div></div><div class="reward-info-card"><span class="reward-symbol">◇</span><div><b>Program hadiah dan VELORA Coin</b><p>Belum diaktifkan. VELORA tidak menampilkan saldo atau hadiah uang sebelum aturan program, ledger, dan mekanisme penukaran siap diuji.</p><span class="reward-coming">Dalam pengembangan</span></div></div></section>
 
@@ -101,6 +103,6 @@
  </section>
 
 
-<script type="module" src="app.js?v=185"></script>
+<script type="module" src="app.js?v=186"></script>
 
 </body></html>
