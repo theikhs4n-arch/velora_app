@@ -397,6 +397,7 @@ function openAuth() {
     document.querySelector('[data-tab="account"]')?.click();
     return;
   }
+  document.body.classList.add("logged-out");
   $("#auth").hidden = false;
   $("#authMethods").hidden = false;
   $("#signedInPanel").hidden = true;
@@ -405,6 +406,7 @@ function openAuth() {
 }
 function closeAuth() {
   $("#auth").hidden = true;
+  document.body.classList.remove("logged-out");
 }
 let detailReturnPage="home";
 function closeStoryDetail(){
