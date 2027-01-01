@@ -2971,3 +2971,13 @@ body.standalone-mode[data-page="events"] #eventsPage{
  margin-top:4px!important;padding-top:14px!important;
  border-top:1px solid rgba(190,158,214,.16)!important;
 }
+
+
+/* Compact event schedule: two balanced date/time columns for mobile. */
+#eventsList .velora-event-schedule{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%!important;margin-top:14px!important;}
+#eventsList .velora-event-schedule-item{display:grid!important;grid-template-columns:1fr auto!important;align-items:center!important;column-gap:5px!important;row-gap:3px!important;min-width:0!important;padding:11px 12px!important;border:1px solid rgba(190,158,214,.2)!important;border-radius:12px!important;background:rgba(135,69,185,.10)!important;}
+#eventsList .velora-event-schedule-item>span{grid-column:1/-1!important;color:#e9c78a!important;font-size:9px!important;font-weight:800!important;letter-spacing:.13em!important;}
+#eventsList .velora-event-schedule-item>b{grid-column:1/-1!important;color:#d8c4e4!important;font-size:12px!important;font-weight:600!important;white-space:nowrap!important;}
+#eventsList .velora-event-schedule-item>strong{color:#fff!important;font-size:22px!important;line-height:1.1!important;font-weight:800!important;}
+#eventsList .velora-event-schedule-item>small{justify-self:end!important;color:#bcaacb!important;font-size:10px!important;}
+@media(max-width:360px){#eventsList .velora-event-schedule{gap:7px!important}#eventsList .velora-event-schedule-item{padding:9px 8px!important}#eventsList .velora-event-schedule-item>b{font-size:11px!important}#eventsList .velora-event-schedule-item>strong{font-size:19px!important}}
