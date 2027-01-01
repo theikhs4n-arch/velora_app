@@ -185,7 +185,7 @@ document.querySelectorAll(".quick-menu [data-quick], .category-nav [data-quick]"
  if(action==="popular"){activeKind="ranking";applyStoryFilters();$("#explore").scrollIntoView({behavior:"smooth"});return;}
  if(action==="latest"){activeKind="all";applyStoryFilters();$("#explore").scrollIntoView({behavior:"smooth"});return;}
  if(action==="premium"){$("#premiumBtn").click();return;}
- if(action==="community"){openStandalonePage("community","Komunitas");$("#communityPage").hidden=false;loadCommunityFeed();return;}if(action==="reward"){openStandalonePage("reward","Reward VELORA");$("#rewardPage").hidden=false;return;}if(action==="editor"){$("#editorPicksSection")?.scrollIntoView({behavior:"smooth",block:"start"});return;}if(action==="event"){$("#eventsQuickOpen").click();return;}if(action==="calendar"){$("#calendarQuickOpen").click();return;}toast("Segera hadir.");
+ if(action==="community"){openStandalonePage("community","Komunitas");$("#communityPage").hidden=false;loadCommunityFeed();return;}if(action==="reward"){openStandalonePage("reward","Reward VELORA");$("#rewardPage").hidden=false;return;}if(action==="editor"){$("#editorPicksSection")?.scrollIntoView({behavior:"smooth",block:"start"});return;}if(action==="event"){openStandalonePage("events","Event VELORA");$("#eventsPage").hidden=false;loadVeloraEvents();return;}if(action==="calendar"){openStandalonePage("calendar","Kalender Terbit");$("#releaseCalendarPage").hidden=false;loadReleaseCalendar();return;}toast("Segera hadir.");
 }));
 document.addEventListener("click",event=>{
  const editorCard=event.target.closest("[data-editor-work]");
