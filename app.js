@@ -185,9 +185,11 @@ document.querySelectorAll(".quick-menu [data-quick], .category-nav [data-quick]"
  if(action==="popular"){activeKind="ranking";applyStoryFilters();$("#explore").scrollIntoView({behavior:"smooth"});return;}
  if(action==="latest"){activeKind="all";applyStoryFilters();$("#explore").scrollIntoView({behavior:"smooth"});return;}
  if(action==="premium"){$("#premiumBtn").click();return;}
- if(action==="community"){openStandalonePage("community","Komunitas");$("#communityPage").hidden=false;loadCommunityFeed();return;}if(action==="reward"){openStandalonePage("reward","Reward VELORA");$("#rewardPage").hidden=false;return;}toast(({event:"Event VELORA akan segera hadir.",editor:"Pilihan Editor akan segera hadir."}[action]||"Segera hadir."));
+ if(action==="community"){openStandalonePage("community","Komunitas");$("#communityPage").hidden=false;loadCommunityFeed();return;}if(action==="reward"){openStandalonePage("reward","Reward VELORA");$("#rewardPage").hidden=false;return;}if(action==="editor"){$("#editorPicksSection")?.scrollIntoView({behavior:"smooth",block:"start"});return;}toast(({event:"Program event dan pendaftaran akan dibuka setelah modul event siap."}[action]||"Segera hadir."));
 }));
 document.addEventListener("click",event=>{
+ const editorCard=event.target.closest("[data-editor-work]");
+ if(editorCard){const work=stories.find(item=>String(item.id)===String(editorCard.dataset.editorWork));if(work)showDetail(work);return;}
  const featured=event.target.closest(".hero-read");
  if(!featured)return;
  const action=featured.dataset.action;
@@ -212,7 +214,7 @@ async function loadStories() {
     }
     stories = (data || []).map(work => ({...work, creatorName:creatorNames[work.creator_id]||"Penulis VELORA", cover_path:work.cover_url, rating:"Baru"}));
     $("#status").textContent = stories.length ? "" : "Belum ada cerita terbit. Jadilah kreator pertama yang menerbitkan karya di VELORA.";
-    await loadPopularity();populateGenreFilter();applyStoryFilters();loadRecommendations();loadContinueReading();buildFeaturedCarousel();
+    await loadPopularity();populateGenreFilter();applyStoryFilters();loadRecommendations();loadContinueReading();loadEditorPicks();buildFeaturedCarousel();
   } catch (error) {
     console.error("VELORA stories:", error);
     stories = demo;
@@ -221,6 +223,26 @@ async function loadStories() {
   }
 }
 
+async function loadEditorPicks(){
+ const section=$("#editorPicksSection"),host=$("#editorPicksGrid");
+ if(!section||!host)return;
+ const candidates=stories.filter(work=>!String(work.id).startsWith("demo-"));
+ if(!candidates.length){section.hidden=true;return;}
+ const now=Date.now();
+ const ranked=candidates.map((work,index)=>{
+  const published=work.published_at||work.created_at;
+  const ageDays=published?Math.max(0,(now-new Date(published).getTime())/86400000):45;
+  const freshness=Math.max(0,1-Math.min(ageDays,45)/45);
+  const likes=Math.max(0,Number(work.likeCount)||0);
+  return {...work,_editorScore:Math.log1p(likes)*2+freshness,_editorIndex:index};
+ }).sort((a,b)=>b._editorScore-a._editorScore||a._editorIndex-b._editorIndex).slice(0,4);
+ host.innerHTML=ranked.map(work=>{
+  const kind=({novel:"NOVEL",comic:"KOMIK",video:"VIDEO"}[work.kind]||"CERITA");
+  const genres=(work.genre||[]).slice(0,2).map(genreIndonesia).join(" · ");
+  return '<article class="editor-pick-card" data-editor-work="'+esc(work.id)+'" tabindex="0" role="button" aria-label="Buka pilihan editor '+esc(work.title)+'"><div class="editor-pick-cover"><img loading="lazy" src="'+esc(cover(work))+'" alt="Sampul '+esc(work.title)+'"><span>PILIHAN VELORA</span></div><div class="editor-pick-copy"><small>'+kind+' · '+esc(genres||"Karya VELORA")+'</small><b>'+esc(work.title)+'</b><span>Oleh '+esc(work.creatorName||"Kreator VELORA")+'</span><em>Jelajahi cerita →</em></div></article>';
+ }).join("");
+ section.hidden=false;
+}
 async function loadContinueReading(){
  const section=$("#continueReadingSection"),host=$("#continueReadingList");
  if(!section||!host)return;
