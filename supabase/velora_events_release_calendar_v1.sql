@@ -73,3 +73,30 @@ exception when others then
  raise notice 'Scheduler not installed: %. Enable pg_cron in Supabase Integrations > Cron and schedule public.velora_publish_due_chapters() every minute.',sqlerrm;
 end;
 $$;
+
+-- Public calendar exposes scheduling metadata only, never unpublished chapter bodies.
+create or replace function public.velora_public_release_calendar()
+returns table(
+ chapter_id uuid,
+ chapter_title text,
+ chapter_number integer,
+ scheduled_at timestamptz,
+ work_title text,
+ work_kind text
+)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+ select c.id,c.title,c.chapter_number,c.scheduled_at,w.title,w.kind
+ from public.work_chapters c
+ join public.works w on w.id=c.work_id
+ where c.status='scheduled'
+  and c.scheduled_at>=now()
+  and w.status='published'
+ order by c.scheduled_at asc
+ limit 100;
+$$;
+revoke all on function public.velora_public_release_calendar() from public;
+grant execute on function public.velora_public_release_calendar() to anon,authenticated;
