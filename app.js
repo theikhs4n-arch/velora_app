@@ -185,7 +185,7 @@ document.querySelectorAll(".quick-menu [data-quick], .category-nav [data-quick]"
  if(action==="popular"){activeKind="ranking";applyStoryFilters();$("#explore").scrollIntoView({behavior:"smooth"});return;}
  if(action==="latest"){activeKind="all";applyStoryFilters();$("#explore").scrollIntoView({behavior:"smooth"});return;}
  if(action==="premium"){$("#premiumBtn").click();return;}
- if(action==="community"){openStandalonePage("community","Komunitas");$("#communityPage").hidden=false;loadCommunityFeed();return;}if(action==="reward"){openStandalonePage("reward","Reward VELORA");$("#rewardPage").hidden=false;return;}if(action==="editor"){$("#editorPicksSection")?.scrollIntoView({behavior:"smooth",block:"start"});return;}if(action==="event"){openStandalonePage("events","Event VELORA");$("#eventsPage").hidden=false;loadVeloraEvents();return;}if(action==="calendar"){openStandalonePage("calendar","Kalender Terbit");$("#releaseCalendarPage").hidden=false;loadReleaseCalendar();return;}toast("Segera hadir.");
+ if(action==="community"){openStandalonePage("community","Komunitas");$("#communityPage").hidden=false;loadCommunityFeed();return;}if(action==="reward"){openStandalonePage("reward","Reward VELORA");$("#rewardPage").hidden=false;return;}if(action==="editor"){$("#editorPicksSection")?.scrollIntoView({behavior:"smooth",block:"start"});return;}if(action==="event"){openStandalonePage("events","Event VELORA");$("#eventsPage").hidden=false;loadVeloraEvents();return;}if(action==="calendar"){openStandalonePage("calendar","Kalender Terbit");$("#releaseCalendarPage").hidden=false;loadReleaseCalendar();return;}if(action==="universe"){openStandalonePage("universe","VELORA Universe");$("#universePage").hidden=false;loadUniversePage();return;}toast("Segera hadir.");
 }));
 document.addEventListener("click",event=>{
  const editorCard=event.target.closest("[data-editor-work]");
@@ -1218,6 +1218,49 @@ $("#eventsList").addEventListener("click",async event=>{
  if(error){$("#eventsStatus").textContent=error.code==="23505"?"Kamu sudah terdaftar pada event ini.":"Pendaftaran gagal: "+error.message;button.disabled=false;return;}
  await loadVeloraEvents();
 });
+
+let veloraUniverseWorks=[];
+async function loadUniversePage(){
+ const status=$("#universeStatus"),host=$("#universeList");if(!status||!host)return;
+ status.textContent="Memuat semesta cerita...";
+ const {data,error}=await supabase.from("velora_universes").select("id,title,slug,description,creator_id,created_at,velora_universe_works(reading_order,works(id,title,kind,genre,cover_url,status))").eq("status","published").order("created_at",{ascending:false}).limit(60);
+ if(error){status.textContent="Universe belum tersedia. Jalankan pembaruan database VELORA terlebih dahulu.";host.innerHTML='<div class="community-empty">'+esc(error.message)+'</div>';return;}
+ let mine=[];
+ if(session){const result=await supabase.from("works").select("id,title,kind,genre,cover_url").eq("creator_id",session.user.id).eq("status","published").order("title");if(!result.error)mine=result.data||[];}
+ veloraUniverseWorks=data||[];
+ status.textContent=veloraUniverseWorks.length?veloraUniverseWorks.length+" semesta cerita":"Belum ada semesta cerita yang diterbitkan.";
+ host.innerHTML=veloraUniverseWorks.length?veloraUniverseWorks.map(universe=>{
+ const works=(universe.velora_universe_works||[]).filter(link=>link.works?.status==="published").sort((a,b)=>a.reading_order-b.reading_order);
+ const owner=session?.user?.id===universe.creator_id;
+ return '<article class="universe-card"><div class="universe-card-top"><span class="universe-emblem">V.</span><div><span class="eyebrow muted">VELORA UNIVERSE</span><h3>'+esc(universe.title)+'</h3><p>'+esc(universe.description||"Sebuah semesta cerita VELORA.")+'</p></div></div><div class="universe-work-list">'+(works.length?works.map((link,index)=>'<button type="button" class="universe-work-item" data-universe-work="'+esc(link.works.id)+'"><span class="universe-order">'+(index+1)+'</span><span><b>'+esc(link.works.title)+'</b><small>'+(link.works.kind==="comic"?"Komik":"Novel")+' · '+esc(Array.isArray(link.works.genre)?link.works.genre.join(", "):"")+'</small></span><span class="universe-arrow">›</span></button>').join(""):'<p class="universe-empty">Belum ada karya yang ditambahkan.</p>')+'</div>'+(owner&&mine.length?'<div class="universe-add-work"><select aria-label="Pilih karya untuk ditambahkan" data-universe-select="'+esc(universe.id)+'"><option value="">Pilih karya terbit milikmu</option>'+mine.map(work=>'<option value="'+esc(work.id)+'">'+esc(work.title)+'</option>').join("")+'</select><button type="button" data-universe-add="'+esc(universe.id)+'">Tambahkan</button></div>':'')+'</article>';
+ }).join(""):'<div class="community-empty">Belum ada Universe yang diterbitkan. Kreator dapat membangun semesta cerita pertamanya di sini.</div>';
+ $("#universeCreatePanel").hidden=!session;
+}
+async function createVeloraUniverse(event){
+ event.preventDefault();if(!session){openAuth();return;}
+ const title=$("#universeTitle").value.trim(),description=$("#universeDescription").value.trim();
+ if(title.length<3){$("#universeFormStatus").textContent="Nama Universe minimal 3 karakter.";return;}
+ const button=$("#universeCreateButton");button.disabled=true;
+ const {error}=await supabase.from("velora_universes").insert({creator_id:session.user.id,title,slug:slugify(title)+"-"+Date.now(),description,status:"published"});
+ if(error){$("#universeFormStatus").textContent="Universe gagal dibuat: "+error.message;button.disabled=false;return;}
+ $("#universeFormStatus").textContent="Universe berhasil diterbitkan. Tambahkan karya terbit milikmu dari daftar semesta.";
+ $("#universeCreateForm").reset();button.disabled=false;await loadUniversePage();
+}
+$("#universeCreateForm").addEventListener("submit",createVeloraUniverse);
+$("#universeList").addEventListener("click",async event=>{
+ const workButton=event.target.closest("[data-universe-work]");
+ if(workButton){let story=stories.find(item=>String(item.id)===String(workButton.dataset.universeWork));if(!story){await loadStories();story=stories.find(item=>String(item.id)===String(workButton.dataset.universeWork));}if(story)showDetail(story);return;}
+ const addButton=event.target.closest("[data-universe-add]");if(!addButton)return;
+ if(!session){openAuth();return;}
+ const universeId=addButton.dataset.universeAdd,select=$("#universeList").querySelector('[data-universe-select="'+universeId+'"]'),workId=select?.value;
+ if(!workId){$("#universeStatus").textContent="Pilih karya terlebih dahulu.";return;}
+ addButton.disabled=true;
+ const current=veloraUniverseWorks.find(item=>item.id===universeId);
+ const order=(current?.velora_universe_works||[]).length+1;
+ const {error}=await supabase.from("velora_universe_works").insert({universe_id:universeId,work_id:workId,reading_order:order});
+ if(error){$("#universeStatus").textContent="Karya belum dapat ditambahkan: "+error.message;addButton.disabled=false;return;}
+ await loadUniversePage();
+});
 async function loadCommunityFeed(){
  const host=$("#communityFeed"),status=$("#communityStatus");
  if(!supabase){status.textContent="Layanan komunitas belum terhubung.";host.innerHTML="";return;}
@@ -1243,7 +1286,7 @@ function openStandalonePage(page,title){
  document.body.dataset.page=page;
  $("#pageTopline").hidden=false;
  $("#pageTitle").textContent=title;
- $("#creatorStudio").hidden=true;$("#userProfile").hidden=true;$("#library").hidden=true;$("#detail").hidden=true;$("#notifications").hidden=true;$("#publicCreator").hidden=true;$("#communityPage").hidden=true;$("#rewardPage").hidden=true;$("#releaseCalendarPage").hidden=true;$("#eventsPage").hidden=true;
+ $("#creatorStudio").hidden=true;$("#userProfile").hidden=true;$("#library").hidden=true;$("#detail").hidden=true;$("#notifications").hidden=true;$("#publicCreator").hidden=true;$("#communityPage").hidden=true;$("#rewardPage").hidden=true;$("#releaseCalendarPage").hidden=true;$("#eventsPage").hidden=true;$("#universePage").hidden=true;
  if(page==="home"){$("#pageTopline").hidden=true;document.body.classList.remove("standalone-mode");delete document.body.dataset.page;}
 }
 $("#pageBack").addEventListener("click",()=>{
