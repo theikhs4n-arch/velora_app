@@ -394,7 +394,12 @@ body.standalone-mode[data-page=account] #userProfile,
 body.standalone-mode[data-page=library] #library,
 body.standalone-mode[data-page=detail] #detail,
 body.standalone-mode[data-page=notifications] #notifications,
-body.standalone-mode[data-page=explore] .catalog-section{display:block!important}
+body.standalone-mode[data-page=explore] .catalog-section,
+body.standalone-mode[data-page=events] #eventsPage,
+body.standalone-mode[data-page=community] #communityPage,
+body.standalone-mode[data-page=reward] #rewardPage,
+body.standalone-mode[data-page=calendar] #releaseCalendarPage,
+body.standalone-mode[data-page=universe] #universePage{display:block!important}
 body.standalone-mode main>#pageTopline{display:flex!important}
 body.standalone-mode #userProfile,body.standalone-mode #library,body.standalone-mode #detail{margin:22px auto;max-width:900px}
 body.standalone-mode[data-page=explore] .catalog-section{padding-top:24px}
